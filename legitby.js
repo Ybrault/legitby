@@ -67,7 +67,7 @@ const objets = {
 const vitrine = (c) => `<div class="vitrine" style="--t:${c.teinte}"><svg viewBox="0 0 280 160" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><path d="${rosace(c.id, { points: 180 }).map((r) => chemin(r, 330)).join('')}" transform="translate(-25 -85)" fill="none" stroke="#fff" stroke-opacity=".5"/><ellipse cx="146" cy="150" rx="116" ry="9" fill="#2b0716" opacity=".18"/>${objets[c.id]}</svg></div>`;
 
 /* ---------- Pages ---------- */
-const { commerces } = await (await fetch('exemples.json')).json();
+const { commerces } = await (await fetch(`exemples.json${new URL(import.meta.url).search}`)).json();
 const trouver = (id) => commerces.find((c) => c.id === id);
 
 for (const m of document.querySelectorAll('.marque')) {
@@ -241,9 +241,23 @@ const pages = {
       const reponse = await navigator.credentials.get({ publicKey });
       const secret = reponse.getClientExtensionResults().prf?.results?.first;
       if (!secret) throw new Error('Cet appareil ne sait pas déchiffrer tes avis. Ouvre ton compte dans l’appli.');
-      compte = await appeler('entrer/fin', sansSecret(reponse)); cle = await preparerCle(secret); ({ avis, piece } = await dechiffrer(compte.avisChiffres));
+      compte = await appeler('entrer/fin', sansSecret(reponse)); cle = await preparerCle(secret); ({ avis, piece } = await dechiffrer(compte.avisChiffres)); await retenir();
     }
-    function oublier() { compte = cle = piece = null; avis = []; demande = false; }
+    // On reste connecté jusqu'à « Me déconnecter ». La clé est gardée sous une forme que même cette page ne peut pas lire, seulement utiliser.
+    const coffre = (mode, action) => new Promise((ok, non) => {
+      const o = indexedDB.open('legitby', 1);
+      o.onupgradeneeded = () => o.result.createObjectStore('session'); o.onerror = () => non(o.error);
+      o.onsuccess = () => { const t = o.result.transaction('session', mode), d = action(t.objectStore('session')); t.oncomplete = () => { o.result.close(); ok(d.result); }; t.onerror = t.onabort = () => { o.result.close(); non(t.error); }; };
+    });
+    const retenir = () => coffre('readwrite', (s) => s.put({ passkey: compte.passkey, cle }, 'ouverte')).catch(() => {});
+    async function reprendre() {
+      const s = await coffre('readonly', (x) => x.get('ouverte')).catch(() => null); if (!s) return;
+      try {
+        const c = await appeler('reprendre', { passkey: s.passkey }); if (c?.passkey !== s.passkey) return await oublier();
+        compte = c; cle = s.cle; ({ avis, piece } = await dechiffrer(c.avisChiffres)); montrer();
+      } catch { compte = cle = piece = null; avis = []; }
+    }
+    async function oublier() { await coffre('readwrite', (s) => s.delete('ouverte')).catch(() => {}); compte = cle = piece = null; avis = []; demande = false; }
     function montrerPiece() {
       const etat = piece ? 'ajoutee' : demande ? 'demande' : 'absente';
       for (const d of document.querySelectorAll('[data-piece]')) d.hidden = d.dataset.piece !== etat;
@@ -279,7 +293,7 @@ const pages = {
       }
       const cree = await appeler('creer/fin', sansSecret(reponse));
       if (!resultat.results?.first) return ouvrir(); // Certains appareils donnent le secret à la première ouverture seulement.
-      compte = cree; cle = await preparerCle(resultat.results.first); avis = []; piece = null;
+      compte = cree; cle = await preparerCle(resultat.results.first); avis = []; piece = null; await retenir();
     });
     agir('#entrer', ouvrir);
     agir('#exemples', async () => {
@@ -290,10 +304,11 @@ const pages = {
     $('#ajouter-piece').addEventListener('click', () => demander(true));
     $('#annuler-piece').addEventListener('click', () => demander(false));
     agir('#simuler-piece', async () => { await garder({ piece: new Date().toLocaleDateString('sv-SE') }); etatFocus = '#piece h2'; });
-    agir('#sortir', async () => { await appeler('sortir'); oublier(); });
+    reprendre();
+    agir('#sortir', async () => { await appeler('sortir'); await oublier(); });
     agir('#supprimer', async () => {
       if (!confirm('Supprimer ton compte ? C’est définitif. Tes avis publiés restent en ligne : retire-les d’abord dans l’appli si tu le souhaites.')) return;
-      const { passkey } = compte; await appeler('supprimer'); oublier();
+      const { passkey } = compte; await appeler('supprimer'); await oublier();
       await PublicKeyCredential.signalUnknownCredential?.({ rpId: location.hostname, credentialId: passkey }).catch(() => {});
     });
   },
@@ -319,6 +334,7 @@ function sansServeur() {
     'creer/fin': (r) => { const c = { passkey: r.id, clePublique: r.response.publicKey, avisChiffres: null, creeLe: new Date().toLocaleDateString('sv-SE') }; ecrire({ ...lire(), [r.id]: c }); ouvert = r.id; return c; },
     'entrer/debut': () => ({ challenge: alea(), rpId: location.hostname, userVerification: 'required', allowCredentials: [] }),
     'entrer/fin': (r) => { const c = lire()[r.id]; if (!c) throw new Error('Compte introuvable. Cette démonstration le garde seulement dans le navigateur où il a été créé.'); ouvert = r.id; return c; },
+    reprendre: ({ passkey }) => { const c = lire()[passkey] ?? null; if (c) ouvert = passkey; return c; },
     avis: ({ avisChiffres }) => { const tous = lire(); tous[ouvert].avisChiffres = avisChiffres; ecrire(tous); return tous[ouvert]; },
     sortir: () => { ouvert = null; return null; },
     supprimer: () => { const tous = lire(); delete tous[ouvert]; ecrire(tous); ouvert = null; return null; },
