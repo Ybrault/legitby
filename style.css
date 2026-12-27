@@ -183,9 +183,4 @@ textarea { width: 100%; min-height: 96px; border: 1.5px solid var(--trait); bord
 @media not (pointer: coarse) { .tactile { display: none; } }
 #piece details { margin-top: 14px; }
 
-/* Mon compte : la pièce occupe la colonne de droite, le reste s'empile à gauche. */
-#compte .espace { grid-template: "avis piece" auto "voit piece" 1fr "actions actions" auto / minmax(0, 1.5fr) minmax(0, 1fr); }
-#avis-moi { grid-area: avis; } #piece { grid-area: piece; } #voit { grid-area: voit; } #actions { grid-area: actions; display: flex; flex-wrap: wrap; gap: 12px; }
-@media (max-width: 900px) { #compte .espace { display: flex; flex-direction: column; align-items: stretch; } #actions { display: grid; } }
-#compte .espace h2 { font-size: 1.5rem; } #mes-avis .avis:last-child { border-bottom: 0; padding-bottom: 6px; }
 .titre + .liste, h2 + .liste { margin-top: 20px; }
