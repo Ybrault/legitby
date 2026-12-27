@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>LegitBy : des avis de vraies personnes</title>
+<meta name="description" content="Des avis écrits par de vraies personnes, réellement clientes, sans que personne ne sache qui elles sont.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#4a0f26">
+<link rel="icon" href="icone.svg" type="image/svg+xml">
+<link rel="preload" href="polices/mona-sans.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+<script type="module" src="legitby.js"></script>
+</head>
+<body data-page="accueil">
+<a class="saut" href="#contenu">Aller au contenu</a>
+<nav class="nav sur sombre" aria-label="Principale"><a class="marque" href="index.html" translate="no">LegitBy</a><a href="index.html#explorer">Explorer</a><a href="promesse.html">La promesse</a><a href="age.html">Preuve d’âge</a><a href="commercants.html">Commerçants</a><a class="compte" href="compte.html">Mon compte</a></nav>
+<main id="contenu">
+
+<header class="heros sombre"><div class="heros-grille">
+  <div class="texte">
+    <h1>Une vraie personne a écrit cet avis. Nous ne savons pas qui.</h1>
+    <p class="intro">Chaque auteur prouve qu’il existe avec sa pièce d’identité, sans nous donner son nom. Moins de données, plus de confiance.</p>
+    <form class="recherche" id="recherche" role="search"><label class="cache" for="q">Chercher un commerce ou une ville</label><input id="q" type="search" name="q" placeholder="Boulangerie, hôtel, Nantes…" autocomplete="off"><button class="bouton">Chercher</button></form>
+  </div>
+  <div class="scene"><canvas id="toile" aria-hidden="true"></canvas><div class="scene-carte" id="carte-scene"></div></div>
+</div></header>
+
+<section class="bande"><div class="titre"><h2>Un dessin à la place de ton nom</h2>
+<p class="intro">Chaque avis est signé par un dessin. Prenons Camille, qui note trois commerces :</p></div>
+<ul class="dessins" id="dessins"></ul>
+<div class="titre"><p class="intro">Trois commerces, trois dessins. Personne ne peut deviner que c’est toujours Camille, même pas nous. Dans un même commerce, son dessin ne change jamais : Camille ne peut donc pas voter deux fois.</p></div></section>
+
+<section class="bande rosee" id="explorer"><div class="titre"><h2>Explorer les avis</h2><p class="doux" id="resultat" role="status" style="margin-top:10px"></p></div>
+<div class="commerces" id="commerces"></div></section>
+
+<section class="bande" id="appli"><div class="titre"><h2>Un avis en moins d’une minute</h2><p class="intro">Ta pièce se vérifie une seule fois, à l’inscription. Ensuite, Face ID ou Touch ID suffit.</p></div>
+<ol class="etapes">
+<li><img class="ecran" src="ecrans/scanner.jpg" alt="L’appli LegitBy prête à scanner le code d’un ticket" width="600" height="1304" loading="lazy"><h3>Scanne quand tu veux</h3><p class="doux">Le code imprimé sur ton ticket confirme ton achat, même une fois chez toi. Personne ne te demande rien.</p></li>
+<li><img class="ecran" src="ecrans/avis.jpg" alt="Le choix de la note dans l’appli" width="600" height="1304" loading="lazy"><h3>Donne ta note</h3><p class="doux">Une note, quelques mots si tu veux. L’appli te prévient si un détail peut te faire reconnaître.</p></li>
+<li><img class="ecran" src="ecrans/carnet.jpg" alt="Le carnet des lieux, sur le téléphone" width="600" height="1304" loading="lazy"><h3>Garde ton carnet</h3><p class="doux">Tes lieux restent sur ton téléphone. Tes avis sont aussi dans ton compte, chiffrés : nous ne pouvons pas les lire.</p></li>
+</ol><p class="fictif">L’appli iPhone est en préparation. Elle n’est pas encore sur l’App Store.</p></section>
+
+<section class="bande sombre"><div class="titre"><h2>Vous tenez un commerce ?</h2><p class="intro">Page, réponses et codes d’achat sont gratuits et illimités. Payer ne change jamais une note.</p><p style="margin-top:28px;display:flex;flex-wrap:wrap;gap:12px"><a class="bouton fibre" href="commercants.html">Voir les offres</a><a class="bouton leger" href="espace.html">Essayer l’espace commerçant</a></p></div></section>
+
+</main>
+<footer class="pied"><a class="marque" href="index.html" translate="no">LegitBy</a><span>Site de démonstration. Commerces, avis et chiffres fictifs.</span><a href="promesse.html">La promesse</a><a href="espace.html">Espace commerçant</a></footer>
+</body>
+</html>

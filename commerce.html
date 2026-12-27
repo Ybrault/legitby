@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Avis | LegitBy</title>
+<meta name="description" content="Les avis d’un commerce, avec la preuve de chacun.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#4a0f26">
+<link rel="icon" href="icone.svg" type="image/svg+xml">
+<link rel="preload" href="polices/mona-sans.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+<script type="module" src="legitby.js"></script>
+</head>
+<body data-page="commerce">
+<a class="saut" href="#contenu">Aller au contenu</a>
+<nav class="nav" aria-label="Principale"><a class="marque" href="index.html" translate="no">LegitBy</a><a href="index.html#explorer">Explorer</a><a href="promesse.html">La promesse</a><a href="age.html">Preuve d’âge</a><a href="commercants.html">Commerçants</a><a class="compte" href="compte.html">Mon compte</a></nav>
+<main id="contenu">
+
+<header class="fiche-tete bande" id="tete" style="padding-block:0"></header>
+<div class="bande" style="padding-top:clamp(32px,5vw,56px)"><div class="fiche">
+<aside><div id="note"></div>
+  <div class="encadre"><h3>Qui a noté ?</h3><div class="filtres" id="axes" role="group" aria-label="Regrouper par"></div><div id="groupes"></div></div>
+  <p class="doux" id="codes" style="margin-top:18px"></p>
+</aside>
+<section><div class="ligne" style="flex-wrap:wrap;align-items:center"><h2 style="font-size:1.8rem">Avis confirmés</h2><div class="filtres" id="tri" role="group" aria-label="Trier"><button data-t="recent">Récents</button><button data-t="haut">Meilleurs</button><button data-t="bas">Plus critiques</button></div></div>
+  <p class="doux">Extraits de démonstration.</p><div id="avis"></div>
+  <details style="margin-top:20px" class="encadre"><summary id="sans-titre"></summary><p class="doux">L’auteur est une vraie personne, mais rien ne prouve son achat. Ces avis ne comptent pas dans la note.</p><div id="sans"></div></details>
+  <details style="margin-top:14px" class="encadre"><summary>Comment ces avis sont contrôlés</summary><ul class="liste" style="padding-bottom:10px"><li>Une pièce d’identité à puce par auteur, et un seul avis par commerce.</li><li>Contrôle automatique avant publication, puis relecture humaine des cas douteux, sous 72 h.</li><li>Classement par date de publication, sauf si tu choisis un autre tri.</li><li>Aucune contrepartie n’est autorisée en échange d’un avis.</li><li>Un auteur peut modifier ou retirer son avis. En cas de refus, il reçoit le motif dans l’appli.</li></ul></details>
+</section></div></div>
+
+</main>
+<footer class="pied"><a class="marque" href="index.html" translate="no">LegitBy</a><span>Site de démonstration. Commerces, avis et chiffres fictifs.</span><a href="promesse.html">La promesse</a><a href="espace.html">Espace commerçant</a></footer>
+</body>
+</html>

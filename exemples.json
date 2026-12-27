@@ -1,0 +1,64 @@
+{
+  "avertissement": "Commerces, avis et chiffres fictifs, pour la démonstration.",
+  "commerces": [
+    {
+      "id": "fournil", "nom": "Le Fournil des Tilleuls", "type": "Boulangerie", "adresse": "14 rue des Tilleuls", "ville": "Nantes", "lat": 47.2189, "lon": -1.5592, "teinte": "#e9b872",
+      "repartition": [2, 3, 9, 38, 71], "sansPreuve": 17, "codes": 412,
+      "groupes": { "Âge": [["15 à 29 ans", 24, 4.5], ["30 à 49 ans", 41, 4.4], ["50 ans et plus", 33, 4.2]], "Sexe": [["Femmes", 52, 4.4], ["Hommes", 40, 4.3]], "Profession": [["Employés", 28, 4.5], ["Cadres", 22, 4.2], ["Retraités", 14, null]] },
+      "avis": [
+        { "id": "f1", "note": 5, "preuve": "achat", "vecu": "2026-12-19", "publie": "2026-12-21", "texte": "Baguette encore tiède à 18 h, et la vendeuse a proposé de trancher le pain sans qu’on demande. La file avance vite." },
+        { "id": "f2", "note": 4, "preuve": "achat", "vecu": "2026-12-12", "publie": "2026-12-14", "texte": "Très bon pain au levain. La galette était un peu sèche ce jour-là.", "reponse": "Merci pour ce retour. La fournée du 12 a trop cuit, nous avons corrigé le réglage du four." },
+        { "id": "f3", "note": 5, "preuve": "visite", "vecu": "2026-12-06", "publie": "2026-12-07", "texte": "Boutique propre, prix affichés partout, allergènes indiqués sur chaque étiquette." },
+        { "id": "f4", "note": 2, "preuve": "achat", "vecu": "2026-11-28", "publie": "2026-11-30", "texte": "Commande de gâteau prête avec 40 minutes de retard. Le gâteau était bon, mais l’attente a gâché la surprise." },
+        { "id": "f5", "note": 1, "preuve": "aucune", "vecu": "2026-11-20", "publie": "2026-11-21", "texte": "Pain trop cuit et accueil froid." }
+      ]
+    },
+    {
+      "id": "garage", "nom": "Garage Bellevue", "type": "Garage automobile", "adresse": "3 quai de Bellevue", "ville": "Nantes", "lat": 47.2051, "lon": -1.5473, "teinte": "#8fb7d9",
+      "repartition": [4, 5, 8, 22, 29], "sansPreuve": 9, "codes": 188,
+      "groupes": { "Âge": [["15 à 29 ans", 11, null], ["30 à 49 ans", 27, 4.1], ["50 ans et plus", 21, 3.9]], "Sexe": [["Femmes", 23, 3.8], ["Hommes", 34, 4.1]], "Profession": [["Employés", 21, 4.0], ["Cadres", 12, null], ["Retraités", 9, null]] },
+      "avis": [
+        { "id": "g1", "note": 5, "preuve": "achat", "vecu": "2026-12-15", "publie": "2026-12-16", "texte": "Devis respecté à l’euro près. On m’a montré les plaquettes usées avant de les changer." },
+        { "id": "g2", "note": 3, "preuve": "achat", "vecu": "2026-12-03", "publie": "2026-12-05", "texte": "Travail sérieux, mais la voiture a été rendue un jour plus tard que prévu et personne n’a appelé." },
+        { "id": "g3", "note": 4, "preuve": "achat", "vecu": "2026-11-18", "publie": "2026-11-19", "texte": "Contrôle avant contrôle technique fait en une heure. Explications claires.", "reponse": "Merci. Le rendez-vous d’une heure est maintenant proposé tous les matins." }
+      ]
+    },
+    {
+      "id": "hotel", "nom": "Hôtel du Quai Blanc", "type": "Hôtel", "adresse": "27 quai Blanc", "ville": "Saint-Malo", "lat": 48.6493, "lon": -2.0257, "teinte": "#9ccfc4",
+      "repartition": [1, 2, 6, 31, 52], "sansPreuve": 22, "codes": 240,
+      "groupes": { "Âge": [["15 à 29 ans", 20, 4.6], ["30 à 49 ans", 38, 4.4], ["50 ans et plus", 25, 4.3]], "Sexe": [["Femmes", 44, 4.5], ["Hommes", 37, 4.4]], "Profession": [["Employés", 23, 4.5], ["Cadres", 31, 4.3], ["Retraités", 12, null]] },
+      "avis": [
+        { "id": "h1", "note": 5, "preuve": "achat", "vecu": "2026-12-08", "publie": "2026-12-11", "texte": "Chambre au calme côté cour, exactement comme sur les photos. Petit déjeuner avec du vrai beurre salé." },
+        { "id": "h2", "note": 4, "preuve": "achat", "vecu": "2026-11-23", "publie": "2026-11-25", "texte": "Très bon lit. L’ascenseur est étroit, à savoir si l’on vient avec une poussette." }
+      ]
+    },
+    {
+      "id": "table", "nom": "La Table d’Inès", "type": "Restaurant", "adresse": "8 rue du Bouffay-Neuf", "ville": "Nantes", "lat": 47.2146, "lon": -1.5531, "teinte": "#e88f7a",
+      "repartition": [3, 6, 14, 40, 33], "sansPreuve": 31, "codes": 355,
+      "groupes": { "Âge": [["15 à 29 ans", 26, 4.2], ["30 à 49 ans", 39, 4.0], ["50 ans et plus", 20, 3.7]], "Sexe": [["Femmes", 45, 4.0], ["Hommes", 38, 4.0]], "Profession": [["Employés", 25, 4.1], ["Cadres", 33, 3.9], ["Retraités", 10, null]] },
+      "avis": [
+        { "id": "t1", "note": 4, "preuve": "achat", "vecu": "2026-12-17", "publie": "2026-12-18", "texte": "Menu du midi copieux et servi en 40 minutes. La salle est bruyante quand elle est pleine." },
+        { "id": "t2", "note": 5, "preuve": "visite", "vecu": "2026-12-10", "publie": "2026-12-12", "texte": "Le plat végétarien n’est pas une simple assiette de légumes. Enfin." },
+        { "id": "t3", "note": 2, "preuve": "achat", "vecu": "2026-11-29", "publie": "2026-12-01", "texte": "Réservation perdue à l’arrivée, 25 minutes d’attente. La cuisine, elle, était bonne." }
+      ]
+    },
+    {
+      "id": "librairie", "nom": "Librairie Grand Large", "type": "Librairie", "adresse": "19 rue de la Marine", "ville": "Lorient", "lat": 47.7482, "lon": -3.3661, "teinte": "#c9b3e0",
+      "repartition": [0, 0, 1, 1, 1], "sansPreuve": 6, "codes": 12,
+      "groupes": { "Âge": [["15 à 29 ans", 1, null], ["30 à 49 ans", 2, null], ["50 ans et plus", 0, null]] },
+      "avis": [
+        { "id": "l1", "note": 5, "preuve": "achat", "vecu": "2026-12-20", "publie": "2026-12-22", "texte": "J’ai décrit un livre dont j’avais oublié le titre. Trouvé en deux minutes." },
+        { "id": "l2", "note": 4, "preuve": "aucune", "vecu": "2026-12-13", "publie": "2026-12-13", "texte": "Beau rayon jeunesse, avec des fauteuils pour lire sur place." }
+      ]
+    },
+    {
+      "id": "cave", "nom": "Cave du Vieux Pont", "type": "Caviste", "adresse": "2 place du Vieux Pont", "ville": "Angers", "lat": 47.4729, "lon": -0.5561, "teinte": "#d98ca4",
+      "repartition": [1, 1, 5, 19, 27], "sansPreuve": 8, "codes": 131,
+      "groupes": { "Âge": [["18 à 29 ans", 12, null], ["30 à 49 ans", 24, 4.4], ["50 ans et plus", 13, null]], "Sexe": [["Femmes", 21, 4.3], ["Hommes", 27, 4.4]] },
+      "avis": [
+        { "id": "c1", "note": 5, "preuve": "achat", "vecu": "2026-12-22", "publie": "2026-12-23", "texte": "Conseil juste, pour un budget de 12 €. Aucune insistance pour prendre plus cher." },
+        { "id": "c2", "note": 4, "preuve": "achat", "vecu": "2026-12-05", "publie": "2026-12-08", "texte": "Bonne sélection de petits producteurs. Horaires d’ouverture un peu courts." }
+      ]
+    }
+  ]
+}

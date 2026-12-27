@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Mon compte | LegitBy</title>
+<meta name="description" content="Un compte sans e-mail, sans numéro et sans mot de passe.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#4a0f26">
+<link rel="icon" href="icone.svg" type="image/svg+xml">
+<link rel="preload" href="polices/mona-sans.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+<script type="module" src="legitby.js"></script>
+</head>
+<body data-page="compte">
+<a class="saut" href="#contenu">Aller au contenu</a>
+<nav class="nav sur sombre" aria-label="Principale"><a class="marque" href="index.html" translate="no">LegitBy</a><a href="index.html#explorer">Explorer</a><a href="promesse.html">La promesse</a><a href="age.html">Preuve d’âge</a><a href="commercants.html">Commerçants</a><a class="compte" href="compte.html" aria-current=page>Mon compte</a></nav>
+<main id="contenu">
+
+<div id="compte">
+<section class="bande sombre" data-etat="dehors"><div class="age"><div><h1>Un compte. Ni e‑mail, ni numéro, ni mot de passe.</h1><p class="intro">Retrouve tous tes avis. Ton appareil crée une passkey, et Face ID, Touch ID ou le code de ton appareil l’ouvre.</p></div>
+<div class="carte" style="color:var(--encre)"><h2 tabindex="-1" style="font-size:1.6rem">Ton compte LegitBy</h2><p class="doux" style="margin:10px 0 22px">Rien à remplir. Rien à retenir.</p><div class="pile"><button class="bouton" id="creer">Créer mon compte</button><button class="bouton leger" id="entrer">J’ai déjà un compte</button></div></div></div></section>
+<section class="bande rosee" data-etat="dedans" hidden><div class="espace">
+<div class="carte"><h2 tabindex="-1" style="font-size:1.8rem">Mes avis</h2><p class="doux" style="margin-top:8px">Personne d’autre ne peut lire cette liste. Pour modifier ou retirer un avis, ouvre l’appli.</p><div id="mes-avis"></div><button class="bouton leger" id="exemples" style="margin-top:18px">Ajouter des avis d’exemple</button></div>
+<div style="display:grid;gap:22px;align-content:start"><div class="carte"><h2 style="font-size:1.35rem">Ce que LegitBy voit</h2><p class="doux" style="margin:8px 0 16px">Voici tout ce que le serveur garde. Tes avis y sont chiffrés par ta passkey : nous ne pouvons pas les lire.</p><dl class="recu" id="garde"></dl></div>
+<div class="pile"><button class="bouton leger" id="sortir">Me déconnecter</button><button class="bouton lien" id="supprimer">Supprimer mon compte</button></div></div>
+</div></section>
+<p id="erreur-compte" role="alert"></p>
+<p id="sans-serveur" class="bande rosee doux" style="padding-block:20px" hidden>Version en ligne de démonstration : il n’y a pas de serveur. La passkey et le chiffrement sont réels, mais ton compte reste dans ce navigateur.</p>
+</div>
+<section class="bande"><div class="titre"><h2>Comment nous te parlons</h2></div><div class="commerces" style="gap:36px">
+<div><h3>Dans l’appli, et nulle part ailleurs</h3><p class="doux" style="margin-top:8px">Une réponse à ton avis arrive dans tes messages. Nous ne pouvons pas t’écrire autrement : nous n’avons aucune adresse.</p></div>
+<div><h3>Un faux message se voit tout de suite</h3><p class="doux" style="margin-top:8px">Un e-mail ou un SMS signé LegitBy est toujours une arnaque. Nous n’en envoyons jamais.</p></div>
+<div><h3>Tu changes de téléphone</h3><p class="doux" style="margin-top:8px">La passkey te suit si ton trousseau est synchronisé, et tes avis reviennent avec elle. Si tu perds tout, tu relis ta pièce et tu repars avec un compte neuf. Personne ne peut le récupérer à ta place, même nous.</p></div>
+</div></section>
+
+</main>
+<footer class="pied"><a class="marque" href="index.html" translate="no">LegitBy</a><span>Site de démonstration. Commerces, avis et chiffres fictifs.</span><a href="promesse.html">La promesse</a><a href="espace.html">Espace commerçant</a></footer>
+</body>
+</html>
