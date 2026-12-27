@@ -201,7 +201,7 @@ const pages = {
       const j = await r.json(); if (!r.ok) throw new Error(j.erreur); return j;
     } : sansServeur();
     if (location.hostname !== 'localhost') $('#sans-serveur').hidden = false;
-    const erreur = $('#erreur-compte'), boutons = [...document.querySelectorAll('#creer, #entrer, #sortir, #supprimer, #exemples')];
+    const erreur = $('#erreur-compte'), boutons = [...document.querySelectorAll('#creer, #entrer, #sortir, #supprimer, #exemples, #simuler-piece')];
     const enB64 = (o) => btoa(Array.from(o, (x) => String.fromCharCode(x)).join('')).replaceAll('+', '-').replaceAll('/', '_').replaceAll('=', '');
     const deB64 = (s) => Uint8Array.from(atob(s.replaceAll('-', '+').replaceAll('_', '/')), (x) => x.charCodeAt(0));
     const octets = (s) => new TextEncoder().encode(s);
@@ -209,23 +209,28 @@ const pages = {
     // La passkey fournit un secret que le serveur ne reçoit jamais. Il chiffre les avis, ici, dans le navigateur.
     const SEL = octets('legitby-avis-v1'), prf = { prf: { eval: { first: SEL } } };
     const PAGE = 8192; // Taille arrondie : le serveur ne peut pas compter les avis.
-    let compte = null, cle = null, avis = [];
+    let compte = null, cle = null, avis = [], piece = null, demande = false; // piece : date de vérification, rien d'autre.
 
     async function preparerCle(secret) {
       const base = await crypto.subtle.importKey('raw', secret, 'HKDF', false, ['deriveKey']);
       return crypto.subtle.deriveKey({ name: 'HKDF', hash: 'SHA-256', salt: new Uint8Array(), info: SEL }, base, { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']);
     }
-    async function chiffrer(liste) {
-      const clair = octets(JSON.stringify(liste)), page = new Uint8Array(Math.ceil((clair.length + 1) / PAGE) * PAGE).fill(32), iv = crypto.getRandomValues(new Uint8Array(12));
+    async function chiffrer(contenu) {
+      const clair = octets(JSON.stringify(contenu)), page = new Uint8Array(Math.ceil((clair.length + 1) / PAGE) * PAGE).fill(32), iv = crypto.getRandomValues(new Uint8Array(12));
       page.set(clair);
       const secret = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv, additionalData: octets(compte.passkey) }, cle, page));
       return enB64([...iv, ...secret]);
     }
     async function dechiffrer(texte) {
-      if (!texte) return [];
+      if (!texte) return { avis: [], piece: null };
       const tout = deB64(texte);
       const clair = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: tout.slice(0, 12), additionalData: octets(compte.passkey) }, cle, tout.slice(12));
-      return JSON.parse(new TextDecoder().decode(clair));
+      const lu = JSON.parse(new TextDecoder().decode(clair));
+      return Array.isArray(lu) ? { avis: lu, piece: null } : lu; // Les premiers comptes ne contenaient que la liste d'avis.
+    }
+    async function garder(neuf) {
+      const contenu = { avis, piece, ...neuf };
+      compte = await appeler('avis', { avisChiffres: await chiffrer(contenu) }); ({ avis, piece } = contenu);
     }
     /** Retire le secret de chiffrement avant tout envoi au serveur. */
     const sansSecret = (reponse) => ({ ...reponse.toJSON(), clientExtensionResults: {} });
@@ -236,15 +241,23 @@ const pages = {
       const reponse = await navigator.credentials.get({ publicKey });
       const secret = reponse.getClientExtensionResults().prf?.results?.first;
       if (!secret) throw new Error('Cet appareil ne sait pas déchiffrer tes avis. Ouvre ton compte dans l’appli.');
-      compte = await appeler('entrer/fin', sansSecret(reponse)); cle = await preparerCle(secret); avis = await dechiffrer(compte.avisChiffres);
+      compte = await appeler('entrer/fin', sansSecret(reponse)); cle = await preparerCle(secret); ({ avis, piece } = await dechiffrer(compte.avisChiffres));
     }
-    function oublier() { compte = cle = null; avis = []; }
+    function oublier() { compte = cle = piece = null; avis = []; demande = false; }
+    function montrerPiece() {
+      const etat = piece ? 'ajoutee' : demande ? 'demande' : 'absente';
+      for (const d of document.querySelectorAll('[data-piece]')) d.hidden = d.dataset.piece !== etat;
+      if (piece) $('#piece-date').innerHTML = `Vérifiée le ${date(piece)}.<br>Tu n’auras plus à la montrer.`;
+    }
+    function demander(oui) { demande = oui; montrerPiece(); $('#piece h2').focus({ preventScroll: true }); }
+    const VUE = '[data-etat]:not([hidden]) h2'; let etatFocus = VUE;
     function montrer() {
       for (const d of document.querySelectorAll('[data-etat]')) d.hidden = (d.dataset.etat === 'dedans') !== !!compte;
       $('#mes-avis').innerHTML = avis.map((a) => { const c = trouver(a.commerce); return `<article class="avis">${sceau(a.sceau)}<div><h3><a href="commerce.html?id=${encodeURIComponent(c.id)}">${e(c.nom)}</a></h3>${note(a.note)}<p class="texte">${e(a.texte)}</p><p class="doux">Vécu le ${date(a.vecu)}</p></div></article>`; }).join('') || '<p class="doux">Tu n’as pas encore laissé d’avis.</p>';
+      montrerPiece();
       $('#exemples').hidden = avis.length > 0;
-      $('#garde').innerHTML = compte ? [['Nom de la passkey', compte.passkey], ['Clé publique', compte.clePublique], ['Créé le', date(compte.creeLe)], ['Tes avis', compte.avisChiffres ? `${compte.avisChiffres.slice(0, 120)}…` : 'aucun']].map(([k, v]) => `<dt>${k}</dt><dd>${e(v)}</dd>`).join('') : '';
-      $('[data-etat]:not([hidden]) h2').focus({ preventScroll: true });
+      $('#garde').innerHTML = compte ? [['Nom de la passkey', compte.passkey], ['Clé publique', compte.clePublique], ['Créé le', date(compte.creeLe)], ['Tes avis et ta pièce', compte.avisChiffres ? `${compte.avisChiffres.slice(0, 120)}…` : 'rien']].map(([k, v]) => `<dt>${k}</dt><dd>${e(v)}</dd>`).join('') : '';
+      $(etatFocus).focus({ preventScroll: true }); etatFocus = VUE;
     }
     const agir = (id, action) => $(id).addEventListener('click', async () => {
       erreur.textContent = ''; for (const b of boutons) b.disabled = true;
@@ -266,14 +279,17 @@ const pages = {
       }
       const cree = await appeler('creer/fin', sansSecret(reponse));
       if (!resultat.results?.first) return ouvrir(); // Certains appareils donnent le secret à la première ouverture seulement.
-      compte = cree; cle = await preparerCle(resultat.results.first); avis = [];
+      compte = cree; cle = await preparerCle(resultat.results.first); avis = []; piece = null;
     });
     agir('#entrer', ouvrir);
     agir('#exemples', async () => {
       const liste = [['fournil', 5, 'Baguette encore tiède, service rapide.', '2026-12-25'], ['table', 4, 'Menu du midi copieux.', '2026-12-18'], ['librairie', 5, 'De bons conseils pour un cadeau.', '2026-11-30']]
         .map(([commerce, n, texte, vecu]) => ({ commerce, note: n, texte, vecu, sceau: enB64(crypto.getRandomValues(new Uint8Array(16))) }));
-      compte = await appeler('avis', { avisChiffres: await chiffrer(liste) }); avis = liste;
+      await garder({ avis: liste });
     });
+    $('#ajouter-piece').addEventListener('click', () => demander(true));
+    $('#annuler-piece').addEventListener('click', () => demander(false));
+    agir('#simuler-piece', async () => { await garder({ piece: new Date().toLocaleDateString('sv-SE') }); etatFocus = '#piece h2'; });
     agir('#sortir', async () => { await appeler('sortir'); oublier(); });
     agir('#supprimer', async () => {
       if (!confirm('Supprimer ton compte ? C’est définitif. Tes avis publiés restent en ligne : retire-les d’abord dans l’appli si tu le souhaites.')) return;
@@ -300,7 +316,7 @@ function sansServeur() {
       challenge: alea(), pubKeyCredParams: [-8, -7, -257].map((alg) => ({ type: 'public-key', alg })), attestation: 'none',
       authenticatorSelection: { residentKey: 'required', requireResidentKey: true, userVerification: 'required' },
     }),
-    'creer/fin': (r) => { const c = { passkey: r.id, clePublique: r.response.publicKey, avisChiffres: null, creeLe: new Date().toISOString().slice(0, 10) }; ecrire({ ...lire(), [r.id]: c }); ouvert = r.id; return c; },
+    'creer/fin': (r) => { const c = { passkey: r.id, clePublique: r.response.publicKey, avisChiffres: null, creeLe: new Date().toLocaleDateString('sv-SE') }; ecrire({ ...lire(), [r.id]: c }); ouvert = r.id; return c; },
     'entrer/debut': () => ({ challenge: alea(), rpId: location.hostname, userVerification: 'required', allowCredentials: [] }),
     'entrer/fin': (r) => { const c = lire()[r.id]; if (!c) throw new Error('Compte introuvable. Cette démonstration le garde seulement dans le navigateur où il a été créé.'); ouvert = r.id; return c; },
     avis: ({ avisChiffres }) => { const tous = lire(); tous[ouvert].avisChiffres = avisChiffres; ecrire(tous); return tous[ouvert]; },

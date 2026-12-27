@@ -177,3 +177,7 @@ textarea { width: 100%; min-height: 96px; border: 1.5px solid var(--trait); bord
   .carte { padding: 20px; }
 }
 @media (prefers-reduced-motion: reduce) { *, ::before, ::after { transition: none !important; animation: none !important; } }
+
+/* Utile seulement sur un téléphone : on ne peut pas scanner son propre écran. */
+@media not (pointer: coarse) { .tactile { display: none; } }
+#piece details { margin-top: 14px; }
