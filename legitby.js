@@ -131,7 +131,7 @@ const pages = {
       grille.innerHTML = vus.map((c) => {
         const m = moyenne(c);
         return `<a class="commerce" href="commerce.html?id=${c.id}">${vitrine(c)}<div class="corps"><div class="ligne"><h3>${e(c.nom)}</h3>${m ? `<b>${fr(m)}</b>` : ''}</div><div class="ligne doux"><span>${e(c.type)}, ${e(c.ville)}</span><span>${m ? `${total(c)} avis` : 'Pas encore de note'}</span></div></div></a>`;
-      }).join('') || `<p>Aucun commerce trouvé pour « ${e(champ.value)} ». Essaie « boulangerie », « hôtel » ou « Nantes ».</p>`;
+      }).join('') || `<p>Aucun commerce trouvé pour « ${e(champ.value)} ». Essaie « boulangerie », « hôtel » ou « Nantes ».</p>`;
       $('#resultat').textContent = q ? `${vus.length} résultat${vus.length > 1 ? 's' : ''}` : '';
     }
     champ.value = new URLSearchParams(location.search).get('q') || '';
