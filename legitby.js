@@ -77,6 +77,12 @@ function marque() {
   return [0, 1].map((k) => chemin(Array.from({ length: 180 }, (_, i) => 0.68 + 0.24 * Math.cos(8 * (2 * Math.PI * i / 180) + k * Math.PI)), 100)).join('');
 }
 
+/** Une carte qui avance écran par écran. */
+function parPas() {
+  const pas = [...document.querySelectorAll('[data-pas]')];
+  return (n) => { for (const p of pas) p.hidden = p.dataset.pas !== n; $(`[data-pas="${n}"] h2`).focus({ preventScroll: true }); };
+}
+
 const pages = {
   accueil() {
     const scenes = [
@@ -314,9 +320,45 @@ const pages = {
   },
 
   age() {
-    const pas = [...document.querySelectorAll('[data-pas]')];
-    const aller = (n) => { for (const p of pas) p.hidden = p.dataset.pas !== n; $(`[data-pas="${n}"] h2`).focus({ preventScroll: true }); };
+    const aller = parPas();
     document.addEventListener('click', (ev) => { const b = ev.target.closest('[data-vers]'); if (b) aller(b.dataset.vers); });
+  },
+
+  /** Deux messages presque identiques. La ligne de preuve est vraiment calculée et vérifiée ici, comme dans CodeProche.swift. */
+  async fuites() {
+    const aller = parPas(), liste = $('#recus'), signes = '0123456789ABCDEFGHJKMNPQRSTVWXYZ', annonce = 'Preuve LegitBy\u00a0: ';
+    const cle = await crypto.subtle.generateKey({ name: 'HMAC', hash: 'SHA-256' }, false, ['sign']), jour = new Date().toLocaleDateString('sv-SE');
+    const preuve = async (essentiel) => {
+      const o = new Uint8Array(await crypto.subtle.sign('HMAC', cle, new TextEncoder().encode(`${jour} ${essentiel}`)));
+      const lettres = [...o.slice(0, 8)].map((x) => signes[x & 31]).join(''); return `${lettres.slice(0, 4)}-${lettres.slice(4)}`;
+    };
+    const lire = async (recu) => { const m = recu.match(/Preuve LegitBy\s: (.+) \[(.{9})\]/); return m && await preuve(m[1]) === m[2] ? m[1] : null; };
+    const canaux = {
+      sms: ['Commande 48213, livraison demain', (site) => `Bonjour Camille, votre commande 48213 arrive demain au 12 rue des Lilas.\nSuivi\u00a0: ${site}/s?u=8f3a`],
+      mail: ['Commande 48213, remboursée, 89\u00a0€', (site) => `Bonjour Camille,\nVotre commande 48213 est remboursée.\nRecevoir mes 89\u00a0€\u00a0: ${site}/r?u=8f3a`],
+      appel: ['Appel en cours, commande 48213', () => '« Bonjour Camille, ici Livraisons Martinet. Votre commande 48213 est bloquée. »\nPendant l’appel, tu reçois ce SMS :'],
+    };
+    let canal = 'sms', recus = [];
+    async function montrer() {
+      const [essentiel, texte] = canaux[canal], ligne = (p) => `\n${annonce}${essentiel} [${p}]`, inventee = [...crypto.getRandomValues(new Uint8Array(8))].map((x) => signes[x & 31]).join('');
+      recus = [texte('martinet.example') + ligne(await preuve(essentiel)), texte('martinet-colis.example') + ligne(`${inventee.slice(0, 4)}-${inventee.slice(4)}`)];
+      if (crypto.getRandomValues(new Uint8Array(1))[0] & 1) recus.reverse();
+      liste.innerHTML = recus.map((r, i) => `<div class="encadre"><p>${e(r).replaceAll('&#10;', '<br>').replaceAll('\n', '<br>')}</p><button class="bouton" data-recu="${i}" aria-label="Vérifier le message ${i + 1}" style="margin-top:14px">Vérifier ce message</button></div>`).join('');
+      for (const b of document.querySelectorAll('[data-canal]')) b.setAttribute('aria-pressed', b.dataset.canal === canal);
+    }
+    document.addEventListener('click', async (ev) => {
+      const c = ev.target.closest('[data-canal]'), r = ev.target.closest('[data-recu]');
+      if (c) { canal = c.dataset.canal; montrer(); }
+      if (!r) return;
+      const signe = await lire(recus[r.dataset.recu]), appel = canal === 'appel';
+      $('#verdict h2').textContent = !signe ? 'Aucune preuve.' : appel ? 'C’est bien Livraisons Martinet.' : 'Livraisons Martinet t’a bien écrit.';
+      $('#signe').hidden = !signe; $('#signe').innerHTML = signe ? `<strong>${e(signe)}</strong><br>Le ${date(jour)}` : '';
+      $('#conseil').innerHTML = !signe ? (appel ? 'Raccroche.<br>Rappelle au numéro inscrit sur ta facture.' : 'Ne clique pas.<br>Ne paie pas.<br>Ouvre toi-même le site de l’entreprise.')
+        : appel ? 'Tu peux continuer l’appel.' : 'Si le message dit autre chose, ne le crois pas.<br>L’appli ouvre le vrai site\u00a0: martinet.example';
+      aller('2');
+    });
+    $('#encore').addEventListener('click', async () => { await montrer(); aller('1'); });
+    await montrer();
   },
 };
 /** En ligne, la démonstration n'a pas de serveur : le compte reste dans ce navigateur et la signature n'est pas contrôlée. */

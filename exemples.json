@@ -6,10 +6,10 @@
       "repartition": [2, 3, 9, 38, 71], "sansPreuve": 17, "codes": 412,
       "groupes": { "Âge": [["15 à 29 ans", 24, 4.5], ["30 à 49 ans", 41, 4.4], ["50 ans et plus", 33, 4.2]], "Sexe": [["Femmes", 52, 4.4], ["Hommes", 40, 4.3]], "Profession": [["Employés", 28, 4.5], ["Cadres", 22, 4.2], ["Retraités", 14, null]] },
       "avis": [
-        { "id": "f1", "note": 5, "preuve": "achat", "vecu": "2026-12-19", "publie": "2026-12-21", "texte": "Baguette encore tiède à 18 h, et la vendeuse a proposé de trancher le pain sans qu’on demande. La file avance vite." },
+        { "id": "f1", "note": 5, "preuve": "achat", "vecu": "2026-12-19", "publie": "2026-12-21", "texte": "Baguette encore tiède à 18 h, et la vendeuse a proposé de trancher le pain sans qu’on demande. La file avance vite." },
         { "id": "f2", "note": 4, "preuve": "achat", "vecu": "2026-12-12", "publie": "2026-12-14", "texte": "Très bon pain au levain. La galette était un peu sèche ce jour-là.", "reponse": "Merci pour ce retour. La fournée du 12 a trop cuit, nous avons corrigé le réglage du four." },
         { "id": "f3", "note": 5, "preuve": "visite", "vecu": "2026-12-06", "publie": "2026-12-07", "texte": "Boutique propre, prix affichés partout, allergènes indiqués sur chaque étiquette." },
-        { "id": "f4", "note": 2, "preuve": "achat", "vecu": "2026-11-28", "publie": "2026-11-30", "texte": "Commande de gâteau prête avec 40 minutes de retard. Le gâteau était bon, mais l’attente a gâché la surprise." },
+        { "id": "f4", "note": 2, "preuve": "achat", "vecu": "2026-11-28", "publie": "2026-11-30", "texte": "Commande de gâteau prête avec 40 minutes de retard. Le gâteau était bon, mais l’attente a gâché la surprise." },
         { "id": "f5", "note": 1, "preuve": "aucune", "vecu": "2026-11-20", "publie": "2026-11-21", "texte": "Pain trop cuit et accueil froid." }
       ]
     },
@@ -37,9 +37,9 @@
       "repartition": [3, 6, 14, 40, 33], "sansPreuve": 31, "codes": 355,
       "groupes": { "Âge": [["15 à 29 ans", 26, 4.2], ["30 à 49 ans", 39, 4.0], ["50 ans et plus", 20, 3.7]], "Sexe": [["Femmes", 45, 4.0], ["Hommes", 38, 4.0]], "Profession": [["Employés", 25, 4.1], ["Cadres", 33, 3.9], ["Retraités", 10, null]] },
       "avis": [
-        { "id": "t1", "note": 4, "preuve": "achat", "vecu": "2026-12-17", "publie": "2026-12-18", "texte": "Menu du midi copieux et servi en 40 minutes. La salle est bruyante quand elle est pleine." },
+        { "id": "t1", "note": 4, "preuve": "achat", "vecu": "2026-12-17", "publie": "2026-12-18", "texte": "Menu du midi copieux et servi en 40 minutes. La salle est bruyante quand elle est pleine." },
         { "id": "t2", "note": 5, "preuve": "visite", "vecu": "2026-12-10", "publie": "2026-12-12", "texte": "Le plat végétarien n’est pas une simple assiette de légumes. Enfin." },
-        { "id": "t3", "note": 2, "preuve": "achat", "vecu": "2026-11-29", "publie": "2026-12-01", "texte": "Réservation perdue à l’arrivée, 25 minutes d’attente. La cuisine, elle, était bonne." }
+        { "id": "t3", "note": 2, "preuve": "achat", "vecu": "2026-11-29", "publie": "2026-12-01", "texte": "Réservation perdue à l’arrivée, 25 minutes d’attente. La cuisine, elle, était bonne." }
       ]
     },
     {
@@ -56,7 +56,7 @@
       "repartition": [1, 1, 5, 19, 27], "sansPreuve": 8, "codes": 131,
       "groupes": { "Âge": [["18 à 29 ans", 12, null], ["30 à 49 ans", 24, 4.4], ["50 ans et plus", 13, null]], "Sexe": [["Femmes", 21, 4.3], ["Hommes", 27, 4.4]] },
       "avis": [
-        { "id": "c1", "note": 5, "preuve": "achat", "vecu": "2026-12-22", "publie": "2026-12-23", "texte": "Conseil juste, pour un budget de 12 €. Aucune insistance pour prendre plus cher." },
+        { "id": "c1", "note": 5, "preuve": "achat", "vecu": "2026-12-22", "publie": "2026-12-23", "texte": "Conseil juste, pour un budget de 12 €. Aucune insistance pour prendre plus cher." },
         { "id": "c2", "note": 4, "preuve": "achat", "vecu": "2026-12-05", "publie": "2026-12-08", "texte": "Bonne sélection de petits producteurs. Horaires d’ouverture un peu courts." }
       ]
     }

@@ -31,6 +31,9 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .sombre { background: var(--bordeaux); color: #fff; }
 .rosee { background: var(--rose-pale); }
 .intro { max-width: 62ch; color: var(--encre-2); margin-top: 16px; font-size: 1.125rem; }
+/* Une promesse courte, puis son détail : deux lignes, pas plus, sur ordinateur. */
+.suite { display: block; margin-top: 14px; font-size: clamp(1.1rem, 1.9vw, 1.5rem); line-height: 1.25; letter-spacing: -.015em; }
+@media (max-width: 900px) { .suite { font-size: 1.35rem; } }
 .sombre .intro { color: #f3cfd9; }
 .titre > * { max-width: 760px; }
 
@@ -172,7 +175,8 @@ textarea { width: 100%; min-height: 96px; border: 1.5px solid var(--trait); bord
 }
 @media (max-width: 720px) {
   .nav { flex-wrap: wrap; row-gap: 0; padding-block: 8px 4px; } .nav .marque { flex: 1 0 36%; order: -2; } .nav a:is([href$="#explorer"], .compte) { order: -1; }
-  .nav { gap: 0 16px; } .nav a:not(.marque, .bouton) { font-size: .95rem; }
+  .nav { gap: 0 clamp(6px, 1.9vw, 16px); } .nav a:not(.marque, .bouton) { font-size: clamp(.8rem, 3.55vw, .95rem); }
+  .nav .large { display: none; }
   .recherche { padding-left: 18px; } .recherche .bouton { padding-inline: 18px; }
   .avis { grid-template-columns: 44px 1fr; } .avis .sceau { width: 44px; height: 44px; }
   .carte { padding: 20px; }
@@ -183,4 +187,4 @@ textarea { width: 100%; min-height: 96px; border: 1.5px solid var(--trait); bord
 @media not (pointer: coarse) { .tactile { display: none; } }
 #piece details { margin-top: 14px; }
 
-.titre + .liste, h2 + .liste { margin-top: 20px; }
+.titre + .liste, h2 + .liste, .intro + .liste { margin-top: 20px; }
