@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Site officiel, vérifié par LegitBy</title>
+<meta name="description" content="Ce que veut dire le logo LegitBy sur un site, et comment reconnaître une copie.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#4a0f26">
+<link rel="icon" href="icone.svg" type="image/svg+xml">
+<link rel="preload" href="polices/mona-sans.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css?v=09ed6f2dd3">
+<script type="module" src="legitby.js?v=09ed6f2dd3"></script>
+<script type="module" src="officiel.js?v=09ed6f2dd3"></script>
+</head>
+<body data-page="officiel">
+<a class="saut" href="#contenu">Aller au contenu</a>
+<nav class="nav sur sombre" aria-label="Principale"><a class="marque" href="index.html" translate="no">LegitBy</a><a href="index.html#explorer">Explorer</a><a href="promesse.html"><span class="large">La promesse</span><span class="court">Promesse</span></a><a href="fuites.html">Fuites<span class="large"> de données</span></a><a href="commercants.html">Commerçants</a><a href="entreprises.html">Entreprises</a><a href="age.html"><span class="large">Preuve d’âge</span><span class="court">Âge</span></a><a class="compte" href="compte.html">Mon compte</a></nav>
+<main id="contenu">
+
+<section class="bande sombre officiel"><div><h1 tabindex="-1">Vérification du site…</h1><p class="intro" id="reponse" aria-live="polite"></p>
+<div class="constat" id="constat" role="status" hidden></div>
+<p style="margin-top:22px"><a class="bouton fibre" id="lien" hidden rel="noopener"></a></p>
+<noscript><p class="intro">Cette page a besoin de JavaScript pour lire la liste des sites vérifiés.</p></noscript></div>
+<img id="logo" alt="" hidden></section>
+
+<section class="bande" data-officiel hidden><div class="titre"><h2>Ce que nous avons vérifié</h2></div><div class="commerces" style="gap:36px">
+<div><h3>L’entreprise existe</h3><p class="doux" style="margin-top:8px">Une personne a contrôlé qui elle est,<br>et qui la représente.</p></div>
+<div><h3>Le site est à elle</h3><p class="doux" id="relu" style="margin-top:8px"></p></div>
+<div><h3>Le contrôle continue</h3><p class="doux" style="margin-top:8px">Si la clé disparaît du site,<br>il sort de la liste au contrôle suivant.</p></div>
+</div><p class="fictif" id="lie" hidden></p></section>
+
+<section class="bande rosee"><div class="titre"><h2>Ce que ce logo ne dit pas</h2><p class="intro">Il dit qui est derrière le site, rien de plus.</p></div><div class="commerces" style="gap:36px">
+<div><h3>Ce n’est pas une note</h3><p class="doux" style="margin-top:8px">Il ne juge ni les produits,<br>ni les prix, ni le service.</p></div>
+<div><h3>Ce n’est pas un antivirus</h3><p class="doux" style="margin-top:8px">Un site officiel peut être piraté.<br>Nous ne surveillons pas ses pages.</p></div>
+<div><h3>Ce n’est pas de la publicité</h3><p class="doux" style="margin-top:8px">Une entreprise ne peut pas payer<br>pour éviter le contrôle.</p></div>
+</div></section>
+
+<section class="bande"><div class="titre"><h2>Reconnaître une copie</h2><p class="intro">Une image se copie. L’adresse legitby.you, non.</p></div><div class="commerces" style="gap:36px">
+<div><h3>1. Touchez le logo</h3><p class="doux" style="margin-top:8px">Il doit ouvrir une page sur legitby.you.<br>Sinon, c’est un faux.</p></div>
+<div><h3>2. Lisez l’adresse</h3><p class="doux" style="margin-top:8px">Le logo porte le nom du site vérifié.<br>Il doit être le même dans votre navigateur.</p></div>
+<div><h3>3. Regardez cette page</h3><p class="doux" style="margin-top:8px">Elle vous prévient si votre navigateur<br>indique un autre site.</p></div>
+</div>
+<form id="verifier" style="margin-top:48px;max-width:560px"><label for="adresse" style="font-weight:600">Vérifier un autre site</label><input class="champ" id="adresse" inputmode="url" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="253" placeholder="exemple.fr" aria-describedby="aide" required><p id="aide" role="alert" class="doux"></p><button class="bouton">Vérifier</button></form>
+<p class="doux" style="margin-top:22px">Cette page ne dépose aucun cookie.<br>Elle ne compte pas votre visite.</p></section>
+
+<section class="bande sombre"><div class="titre"><h2>Votre site mérite aussi son logo</h2><p class="intro">Il est à votre nom, et chaque visiteur peut le vérifier.</p></div><p style="margin-top:26px"><a class="bouton fibre" href="acces.html">Demander l’accès</a></p></section>
+
+</main>
+<footer class="pied"><a class="marque" href="index.html" translate="no">LegitBy</a><span>Service en préparation.</span><a href="promesse.html">La promesse</a><a href="espace.html">Espace commerçant</a></footer>
+</body>
+</html>

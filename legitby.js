@@ -329,7 +329,7 @@ const pages = {
     const actions = (attribut, id, lieu) => `<div class="actions"><button type="button" data-modifier="${attribut}" data-id="${e(id)}" aria-label="Modifier l’avis sur ${e(lieu)}">Modifier</button><button type="button" data-retirer="${attribut}" data-id="${e(id)}" aria-label="Retirer l’avis sur ${e(lieu)}">Retirer</button></div>`;
     function lister() {
       const vrais = tickets().filter((t) => t.etat !== 'aEcrire').sort((a, b) => (b.date ?? '').localeCompare(a.date ?? ''));
-      $('#mes-avis').innerHTML = vrais.map((t) => `<article class="avis">${sceau(t.id)}<div><h3><a href="lieu.html?id=${encodeURIComponent(t.lieu.id)}">${e(t.lieu.nom)}</a></h3>${t.note ? note(t.note) : ''}${t.texte ? `<p class="texte">${e(t.texte).replaceAll('&#10;', '<br>').replaceAll('\n', '<br>')}</p>` : ''}${t.date ? `<p class="doux">Vécu le ${date(t.date)}</p>` : ''}${t.visite && t.etat !== 'retire' ? '<p class="doux">Visite confirmée.<br>Elle ne compte pas dans la note.</p>' : ''}<p class="doux">${resume[t.etat]?.(t) ?? ''}</p>${t.reponse ? `<div class="reponse"><strong>Réponse du commerce</strong>${e(t.reponse.texte).replaceAll('\n', '<br>')}</div>` : ''}${t.etat === 'retire' ? '' : actions('ticket', t.id, t.lieu.nom)}</div></article>`).join('')
+      $('#mes-avis').innerHTML = vrais.map((t) => `<article class="avis">${sceau(t.id)}<div><h3><a href="lieu.html?id=${encodeURIComponent(t.lieu.id)}">${e(t.lieu.nom)}</a></h3>${t.note ? note(t.note) : ''}${t.texte ? `<p class="texte">${e(t.texte).replaceAll('&#10;', '<br>').replaceAll('\n', '<br>')}</p>` : ''}${t.date ? `<p class="doux">Vécu le ${date(t.date)}</p>` : ''}${t.visite && t.etat !== 'retire' ? '<p class="doux">Visite confirmée.<br>Elle ne compte pas dans la note.</p>' : ''}${t.sansTicket && t.etat !== 'retire' ? '<p class="doux">Achat non prouvé.<br>Affiché à part, il ne compte pas dans la note.</p>' : ''}<p class="doux">${resume[t.etat]?.(t) ?? ''}</p>${t.reponse ? `<div class="reponse"><strong>Réponse du commerce</strong>${e(t.reponse.texte).replaceAll('\n', '<br>')}</div>` : ''}${t.etat === 'retire' ? '' : actions('ticket', t.id, t.lieu.nom)}</div></article>`).join('')
         + avis.map((a) => { const c = trouver(a.commerce); return `<article class="avis">${sceau(a.sceau)}<div><h3><a href="commerce.html?id=${encodeURIComponent(c.id)}">${e(c.nom)}</a></h3>${note(a.note)}<p class="texte">${e(a.texte)}</p><p class="doux">Vécu le ${date(a.vecu)}</p>${actions('exemple', a.commerce, c.nom)}</div></article>`; }).join('')
         || '<p class="doux" style="margin-top:18px">Tu n’as pas encore laissé d’avis.</p>';
     }
@@ -345,7 +345,8 @@ const pages = {
     const ATTENTE = 'Rien ne part tout de suite.<br>Le moment est tiré au hasard, entre 1 et 48\u00a0h.<br>Personne ne peut deviner qui écrit d’après l’heure.';
     function editerExemple(id, preuve) { const c = trouver(id), a = avis.find((x) => x.commerce === id); edition = { exemple: id, preuve: a?.preuve ?? preuve }; remplir({ nom: c.nom, adresse: c.adresse, n: a?.note, texte: a?.texte, jour: a?.vecu, suite: 'Commerce fictif\u00a0: cet avis reste dans ton compte.', bouton: 'Enregistrer mon avis' }); }
     const finDeMois = (mois) => { const [a, m] = mois.split('-').map(Number); return new Date(Date.UTC(a, m, 0)).toISOString().slice(0, 10); };
-    function editerTicket(t) { edition = { ticket: t }; const parti = enLigne(t); remplir({ nom: t.lieu.nom, adresse: t.lieu.adresse, n: t.note, texte: t.texte, jour: t.date, min: `${t.mois}-01`, dateFixe: parti, max: t.visite ? finDeMois(t.mois) : '', suite: parti ? 'Le nouveau texte est relu avant d’être visible.<br>L’ancien disparaît tout de suite.' : (t.visite ? 'Une visite ne compte pas dans la note.<br><br>' : '') + ATTENTE, bouton: parti ? 'Envoyer la modification' : 'Enregistrer mon avis' }); }
+    const ilYA11Mois = () => { const j = new Date(); return new Date(Date.UTC(j.getFullYear(), j.getMonth() - 11, 1)).toISOString().slice(0, 10); };
+    function editerTicket(t) { edition = { ticket: t }; const parti = enLigne(t); remplir({ nom: t.lieu.nom, adresse: t.lieu.adresse, n: t.note, texte: t.texte, jour: t.date, min: t.sansTicket ? ilYA11Mois() : `${t.mois}-01`, dateFixe: parti, max: t.visite ? finDeMois(t.mois) : '', suite: parti ? 'Le nouveau texte est relu avant d’être visible.<br>L’ancien disparaît tout de suite.' : (t.visite ? 'Une visite ne compte pas dans la note.<br><br>' : t.sansTicket ? 'Sans ticket, ton avis est affiché à part.<br>Il ne compte pas dans la note.<br><br>' : '') + ATTENTE, bouton: parti ? 'Envoyer la modification' : 'Enregistrer mon avis' }); }
 
     /** Ce que le QR code ouvre. Lire un code ne l'utilise pas. */
     async function ouvrirCode(lu) {
@@ -368,7 +369,7 @@ const pages = {
       const m = await charger(); fusion = m.fusionner; let t = tickets().find((x) => x.id === edition.ticket.id) ?? edition.ticket;
       if (m.du(t)) t = await m.suivre(t).catch((x) => { if (x.statut !== 404) throw x; return t; }); // Peut-être déjà envoyé par un autre appareil.
       if (enLigne(t)) return apprendre(await m.modifier(t, n, texte));
-      if (!t.achat || !t.personne || !m.encoreBon(t.personne) || t.etat === 'echec') { // Chaque étape est gardée avant la suivante : une coupure ne perd pas le ticket.
+      if ((!t.achat && !t.sansTicket) || !t.personne || !m.encoreBon(t.personne) || t.etat === 'echec') { // Chaque étape est gardée avant la suivante : une coupure ne perd pas le ticket.
         const poser = async (neuf) => { t = neuf; await garderIci({ chantiers: remplacer(ici.chantiers, t) }); };
         await poser(t); await poser(await m.echanger(t));
         await prendreBons(m); const bons = ici.bons.filter((b) => m.encoreBon(b)), personne = bons.pop(); await garderIci({ bons }); await poser({ ...t, personne });
@@ -379,7 +380,7 @@ const pages = {
     async function retirer(genre, id) {
       if (genre === 'exemple') { if (confirm('Retirer cet avis d’exemple ?')) await garder((c) => ({ avis: c.avis.filter((a) => a.commerce !== id) })); return; }
       const m = await charger(); fusion = m.fusionner; let t = tickets().find((x) => x.id === id); if (!t) return;
-      if (!confirm(`Retirer ton avis ?\n${enLigne(t) ? 'Il disparaîtra de la page du commerce.' : 'Il n’est pas encore parti.'}\nTon code a déjà servi : tu ne pourras pas en écrire un autre sur ${t.visite ? 'cette visite' : 'cet achat'}.`)) return;
+      if (!confirm(`Retirer ton avis ?\n${enLigne(t) ? 'Il disparaîtra de la page du commerce.' : 'Il n’est pas encore parti.'}${t.sansTicket ? '' : `\nTon code a déjà servi : tu ne pourras pas en écrire un autre sur ${t.visite ? 'cette visite' : 'cet achat'}.`}`)) return;
       if (m.du(t)) t = await m.suivre(t).catch((x) => { if (x.statut !== 404) throw x; return t; });
       if (enLigne(t)) return apprendre(await m.effacer(t));
       const fin = m.annuler(t); await garder((c) => ({ tickets: m.fusionner([fin], c.tickets ?? []) }));

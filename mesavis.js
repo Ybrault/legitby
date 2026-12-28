@@ -86,8 +86,8 @@ export function creerAuteur({ appeler = parReseau, maintenant = Date.now, attent
     },
     /** Signe l'avis et tire son départ au hasard. Le serveur recevra ce contenu, à l'octet près. */
     async preparer(t, { note, texte, date, personne }) {
-      const quoi = t.visite ? 'visite' : 'achat', propre = nettoyer(texte), signe = ['legitby-avis-1', t.lieu.id, note, date, url(t.achat.message), propre].join('\n');
-      const corps = { avis: { commerce: t.lieu.id, note, date, texte: propre }, personne: json(personne), [quoi]: json(t.achat), signatures: { personne: await signer(personne, signe), [quoi]: await signer(t.achat, signe) } };
+      const quoi = t.sansTicket ? null : t.visite ? 'visite' : 'achat', propre = nettoyer(texte), signe = ['legitby-avis-1', t.lieu.id, note, date, quoi ? url(t.achat.message) : '-', propre].join('\n');
+      const corps = { avis: { commerce: t.lieu.id, note, date, texte: propre }, personne: json(personne), ...(quoi && { [quoi]: json(t.achat) }), signatures: { personne: await signer(personne, signe), ...(quoi && { [quoi]: await signer(t.achat, signe) }) } };
       return sansVide({ ...t, personne, note, texte: propre, date, etat: 'enAttente', motif: undefined, envoi: b64(octets(JSON.stringify(corps))), depart: swift(maintenant() + attente()), ecrit: apres(t) });
     },
     async envoyer(t) {
