@@ -9,16 +9,16 @@
 <meta name="theme-color" content="#4a0f26">
 <link rel="icon" href="icone.svg" type="image/svg+xml">
 <link rel="preload" href="polices/mona-sans.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="style.css?v=2b90f17d8e">
-<script type="module" src="legitby.js?v=2b90f17d8e"></script>
-<script type="module" src="assistant.js?v=2b90f17d8e"></script>
+<link rel="stylesheet" href="style.css?v=7a06bacbab">
+<script type="module" src="legitby.js?v=7a06bacbab"></script>
+<script type="module" src="assistant.js?v=7a06bacbab"></script>
 </head>
 <body data-page="developpeurs">
 <a class="saut" href="#contenu">Aller au contenu</a>
 <nav class="nav sur sombre" aria-label="Principale"><a class="marque" href="index.html" translate="no">LegitBy</a><a href="index.html#explorer">Explorer</a><a href="promesse.html"><span class="large">La promesse</span><span class="court">Promesse</span></a><a href="fuites.html">Fuites<span class="large"> de données</span></a><a href="commercants.html">Commerçants</a><a href="entreprises.html">Entreprises</a><a href="age.html"><span class="large">Preuve d’âge</span><span class="court">Âge</span></a><a class="compte" href="compte.html">Mon compte</a></nav>
 <main id="contenu">
 
-<section class="bande sombre"><div class="titre"><h1>LegitBy sur votre site</h1><p class="intro">Affichez vos avis confirmés.<br>Donnez un code à chaque commande.</p></div></section>
+<section class="bande sombre"><div class="titre"><h1>LegitBy sur votre site</h1><p class="intro">Affichez vos avis confirmés.<br>Donnez un code à chaque commande.<br><a href="#ticket">Posez le ticket de votre site officiel.</a></p></div></section>
 <section class="bande"><div class="titre"><h2>Afficher vos avis</h2><p class="intro">Copiez ces lignes là où vous voulez les voir.<br>Votre identifiant est dans « Vos codes de ticket ».</p></div>
 <pre tabindex="0"><code>&lt;iframe src="https://legitby.you/encart.html?id=VOTRE_IDENTIFIANT"
   title="Avis LegitBy" loading="lazy"
@@ -79,6 +79,31 @@ await age.etat(suivi); // 'attente', 'oui' ou 'expire'</code></pre>
 <ul class="liste"><li>Votre serveur vérifie seul, avec notre clé publique : <code>GET https://legitby.you/v1/age/18</code>. L’outil la relit une fois par jour.</li><li>Un refus, ou un visiteur trop jeune, ne vous envoie rien. La demande expire.</li><li>Deux réponses de la même personne ne se ressemblent pas. N’essayez pas de les relier.</li><li>Le visage n’est pas comparé : une pièce prêtée passe. Un adulte peut aussi répondre à la place d’un mineur.</li><li>Ce service n’est pas certifié, et nous n’affirmons pas qu’il suit le référentiel de l’Arcom. Si la loi vous impose un contrôle, vérifiez d’abord qu’il suffit.</li></ul></section>
 <section class="bande"><div class="titre"><h2>Limites et erreurs</h2></div><ul class="liste"><li>120 demandes par minute.</li><li>200 codes par demande, 2 000 par jour.</li><li><code>401</code> : clé absente ou annulée.</li><li><code>404</code> : commerce inconnu.</li><li><code>429</code> : trop de demandes, réessayez plus tard.</li><li>Chaque erreur contient une phrase dans <code>erreur</code>.</li></ul>
 <p class="fictif">Service en préparation. Ces adresses ne répondent pas encore.</p></section>
+<section class="bande rosee" id="ticket"><div class="titre"><h2>Poser le ticket du site officiel</h2><p class="intro">Remplacez <code>exemple.fr</code> par votre adresse.<br>Le nom ouvre la page de contrôle.<br>Le talon agrandit la fleur, sans script.</p></div>
+<pre tabindex="0"><code>&lt;div class="logo-legitby"&gt;
+  &lt;a href="https://legitby.you/officiel.html#exemple.fr" target="_blank" rel="noopener" referrerpolicy="origin"&gt;
+    &lt;img src="/legitby-clair.svg" height="56" alt="exemple.fr, site officiel vérifié par LegitBy"&gt;
+  &lt;/a&gt;
+  &lt;button type="button" popovertarget="fleur-legitby" aria-label="Agrandir la fleur LegitBy pour la scanner"&gt;&lt;/button&gt;
+  &lt;div id="fleur-legitby" popover&gt;
+    &lt;img src="/legitby-fleur.svg" width="300" height="300" alt=""&gt;
+    &lt;p&gt;&lt;strong&gt;exemple.fr&lt;/strong&gt;&lt;br&gt;À scanner avec l’appli LegitBy.&lt;/p&gt;
+    &lt;button type="button" popovertarget="fleur-legitby" popovertargetaction="hide"&gt;Fermer&lt;/button&gt;
+  &lt;/div&gt;
+&lt;/div&gt;
+&lt;style&gt;
+.logo-legitby { position: relative; width: fit-content; }
+.logo-legitby &gt; a, .logo-legitby &gt; a img { display: block; }
+.logo-legitby &gt; button { position: absolute; inset: 0 auto 0 0; width: 23%; border: 0; background: none; cursor: zoom-in; }
+#fleur-legitby { margin: auto; padding: 24px; border: 0; border-radius: 20px; background: #fff; color: #2b0a17; text-align: center; }
+#fleur-legitby img { width: min(300px, 100%); height: auto; }
+@supports not selector(:popover-open) { .logo-legitby &gt; button, #fleur-legitby { display: none; } }
+&lt;/style&gt;</code></pre>
+<ul class="liste"><li>Mettez <code>legitby-clair.svg</code>, <code>legitby-sombre.svg</code> et <code>legitby-fleur.svg</code> à la racine de votre site.</li><li>Sur un fond sombre, prenez <code>legitby-sombre.svg</code>.</li><li>Gardez <code>referrerpolicy="origin"</code> : notre page compare le site d’où vient la personne avec celui du ticket. Elle reçoit l’adresse du site, jamais celle de la page.</li><li>Si votre site refuse les styles dans la page, mettez-les dans votre feuille de style.</li></ul>
+<h3 style="margin-top:44px">Les règles à respecter</h3>
+<ul class="liste" style="margin-top:14px"><li>Le ticket sert pour une seule adresse. Chaque site a le sien.</li><li>Gardez l’image telle quelle : ni recadrée, ni recolorée, ni posée sur une photo.</li><li>Gardez 56 px de haut, et jamais moins de 44.</li><li>Le nom doit toujours ouvrir la page de contrôle, sur legitby.you.</li><li>Laissez votre clé publique en ligne. Sans elle, votre site sort de la liste.</li><li>N’écrivez pas « certifié », « sécurisé » ou « avis vérifiés » à côté. Le ticket dit seulement que ce site est bien le vôtre.</li><li>Si votre site sort de la liste, retirez le ticket.</li></ul>
+<h3 style="margin-top:44px">Vérifier que tout est en place</h3>
+<ul class="liste" style="margin-top:14px"><li><code>https://votre-site.fr/.well-known/legitby.txt</code> affiche votre clé publique, sans redirection.</li><li>Un clic sur le nom affiche « Vous venez bien de ce site ».</li><li>Un clic sur la fleur l’ouvre en grand.</li></ul></section>
 
 </main>
 <footer class="pied"><a class="marque" href="index.html" translate="no">LegitBy</a><span>Site de démonstration. Commerces, avis et chiffres fictifs.</span><a href="promesse.html">La promesse</a><a href="espace.html">Espace commerçant</a></footer>

@@ -17,7 +17,7 @@ export function juger(adresse, liste, venuDe, ici = 'legitby.you') {
   return { etat: 'officiel', domaine, nom: e.nom, origine, source, nous, relu: liste?.controle };
 }
 // À dire tant que c'est vrai : ces sites ne sont pas des clients indépendants.
-const lies = { 'abcdetour.fr': ['ABCDétour et LegitBy ont le même créateur.', 'Ce n’est pas un client indépendant.'] };
+const lies = { 'abcdetour.fr': ['ABCDétour et LegitBy ont le même créateur.', 'Ce n’est pas un client indépendant.'], 'by-qa.fr': ['BY-QA et LegitBy ont le même créateur.', 'Ce n’est pas un client indépendant.'] };
 
 if (typeof document !== 'undefined') {
   const { $, el, jourFr, lignes } = await import(`./commun.js${new URL(import.meta.url).search}`);
