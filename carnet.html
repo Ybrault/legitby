@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Mon carnet | LegitBy</title>
+<meta name="description" content="Vérifie un message ou un QR code, et relie tes proches et tes entreprises.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#4a0f26">
+<link rel="icon" href="icone.svg" type="image/svg+xml">
+<link rel="preload" href="polices/mona-sans.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="alternate" hreflang="fr" href="https://legitby.you/carnet.html">
+<link rel="alternate" hreflang="en" href="https://legitby.you/en/carnet.html">
+<link rel="stylesheet" href="style.css?v=8b5e01b418">
+<script src="theme.js?v=8b5e01b418"></script>
+<script type="module" src="legitby.js?v=8b5e01b418"></script>
+<script type="module" src="carnet.js?v=8b5e01b418"></script>
+</head>
+<body data-page="carnet">
+<a class="saut" href="#contenu">Aller au contenu</a>
+<nav class="nav sur sombre" aria-label="Principale"><a class="marque" href="index.html" translate="no">LegitBy</a><div class="pages"><a href="index.html#explorer">Explorer</a><a href="promesse.html"><span class="large">La promesse</span><span class="court">Promesse</span></a><a href="fuites.html">Fuites<span class="large"> de données</span></a><a href="commercants.html">Commerçants</a><a href="entreprises.html">Entreprises</a><a href="age.html"><span class="large">Preuve d’âge</span><span class="court">Âge</span></a></div><button class="burger" type="button" aria-expanded="false" aria-controls="volet" aria-label="Menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button><div class="volet" id="volet"><a class="compte" href="compte.html">Mon compte</a><a class="compte" href="carnet.html" aria-current=page>Mon carnet</a><div class="reglages"><p>Langue</p><span class="langues"><span aria-current="true" lang="fr">Français</span><a class="langue" href="en/carnet.html" hreflang="en" lang="en">English</a></span><p>Affichage</p></div></div></nav>
+<main id="contenu">
+
+<section class="bande sombre"><div class="salut"><h1>Mon carnet</h1><p class="intro">Vérifie avant de cliquer.<br>Tout se passe dans ton navigateur : LegitBy ne voit rien.</p></div>
+<div class="espace">
+<div class="carte" id="message" data-etat="dedans" hidden><h2 style="font-size:1.8rem">Vérifier un message</h2><p class="doux" style="margin:8px 0 16px">SMS, e-mail ou WhatsApp : copie-le, puis colle-le ici.<br>N’ouvre aucun lien avant la réponse.</p>
+<form id="verifier"><label class="cache" for="recu">Le message reçu</label><textarea id="recu" maxlength="20000" style="min-height:150px" placeholder="Colle le message ici"></textarea><button class="bouton" style="margin-top:12px">Vérifier</button></form>
+<div id="reponse"></div>
+<div class="essai" id="essais" hidden><h3>Essayer avec un exemple</h3><div class="filtres"><button type="button" id="vrai">Un vrai message</button><button type="button" id="faux">Un faux message</button></div></div></div>
+<div class="carte" data-etat="dehors"><h2 style="font-size:1.8rem">Ouvre d’abord ton compte</h2><p class="doux" style="margin:8px 0 18px">Tu pourras relier tes proches et tes entreprises.<br>Tu sauras ensuite si un SMS ou un e-mail vient vraiment d’eux.<br>Ni e-mail, ni numéro, ni mot de passe.</p><p><a class="bouton" href="compte.html">Ouvrir mon compte</a></p></div>
+<div style="display:grid;gap:22px;align-content:start"><div class="carte" id="contacts" data-etat="dedans" hidden><h2 style="font-size:1.35rem">Mes contacts de confiance</h2>
+<p class="doux" id="aucun" style="margin-top:8px">Relie un proche ou une entreprise.<br>Tu sauras si un SMS ou un e-mail vient vraiment d’eux.</p><ul class="contacts" id="liste"></ul>
+<div class="pile" style="margin-top:16px"><button class="bouton" id="ajouter-proche" type="button">Relier un proche</button><button class="bouton leger" id="ajouter-entreprise" type="button">Relier une entreprise</button></div>
+<p class="doux" style="margin-top:14px">Ils restent dans ce navigateur, chiffrés.<br>Sur ton téléphone, relie-les aussi dans l’appli.</p></div>
+<div class="carte" id="qr"><h2 style="font-size:1.35rem">Vérifier un QR code</h2><p class="doux" style="margin:8px 0 16px">Sur une table, une affiche, un colis ou un courrier.<br>Rien ne s’ouvre tout seul.</p><div class="pile"><button class="bouton" id="filmer" type="button">Ouvrir l’appareil photo</button><label class="bouton leger" for="image">Choisir une image</label><input class="cache" type="file" id="image" accept="image/*"></div><div id="reponse-qr" aria-live="polite"></div></div></div>
+</div></section>
+<dialog class="feuille" id="feuille" aria-labelledby="feuille-titre"><button class="croix" id="feuille-fermer" type="button" aria-label="Fermer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button><div id="dedans"></div></dialog>
+<section class="bande"><div class="titre"><h2>Ce que fait seulement l’appli</h2></div><div class="commerces" style="gap:36px">
+<div><h3>Prévenir à l’arrivée d’un SMS</h3><p class="doux" style="margin-top:8px">Un site n’a pas accès à tes messages.<br>Ici, tu les colles toi-même.</p></div>
+<div><h3>Lire la puce de ta pièce</h3><p class="doux" style="margin-top:8px">Il faut un téléphone posé dessus.<br>C’est aussi le cas pour prouver ton âge.</p></div>
+<div><h3>Relier en approchant deux téléphones</h3><p class="doux" style="margin-top:8px">Ici, chacun scanne le code de l’autre.<br>Le lien est le même.</p></div>
+</div></section>
+
+</main>
+<footer class="pied"><a class="marque" href="index.html" translate="no">LegitBy</a><span>Site de démonstration. Commerces, avis et chiffres fictifs.</span><a href="promesse.html">La promesse</a><a href="espace.html">Espace commerçant</a><a href="developpeurs.html">Page technique</a><a href="contact.html">Contact</a></footer>
+</body>
+</html>

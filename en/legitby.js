@@ -1,5 +1,6 @@
 // LegitBy, site de démonstration. Un seul appel vers l'extérieur : le comptage des visites (compteur.js).
 
+import { coffre, NOMS } from '../coffre.js';
 import { clePremiere, fermerCle, ouvrirCle } from './secours.js';
 import { enAnglais } from './erreurs.js';
 import { compter } from '../compteur.js';
@@ -209,7 +210,7 @@ const pages = {
     const essai = serveur && location.hostname === 'localhost';
     if (essai) $('#sans-serveur').innerHTML = 'Test version, on this computer.<br>It has its own accounts: those of legitby.you do not open here.';
     if (!serveur || essai) $('#sans-serveur').hidden = false;
-    const erreur = $('#erreur-compte'), boutons = [...document.querySelectorAll('#creer, #entrer, #sortir, #supprimer, #exemples, #simuler-piece, #nommer, #ajouter-avis, #envoyer-avis')];
+    const erreur = $('#erreur-compte'), boutons = [...document.querySelectorAll('#creer, #entrer, #sortir, #supprimer, #exemples, #simuler-piece, #nommer, #choisir-nom, #passer-nom, #ajouter-avis, #envoyer-avis')];
     const enB64 = (o) => btoa(Array.from(o, (x) => String.fromCharCode(x)).join('')).replaceAll('+', '-').replaceAll('/', '_').replaceAll('=', '');
     const deB64 = (s) => Uint8Array.from(atob(s.replaceAll('-', '+').replaceAll('_', '/')), (x) => x.charCodeAt(0));
     const octets = (s) => new TextEncoder().encode(s);
@@ -217,7 +218,7 @@ const pages = {
     // La passkey fournit un secret que le serveur ne reçoit jamais. Il chiffre les avis, ici, dans le navigateur.
     const SEL = octets('legitby-avis-v1'), prf = { prf: { eval: { first: SEL } } };
     const PAGE = 8192; // Taille arrondie : le serveur ne peut pas compter les avis.
-    let compte = null, cle = null, contenu = {}, avis = [], piece = null, demande = false; // piece : date de vérification, rien d'autre.
+    let compte = null, cle = null, contenu = {}, avis = [], piece = null, demande = false, accueil = false; // accueil : on demande le prénom, juste après la création. piece : date de vérification, rien d'autre.
 
     const utilisable = (brute) => crypto.subtle.importKey('raw', brute, 'AES-GCM', false, ['encrypt', 'decrypt']), preparerCle = async (secret) => utilisable(await clePremiere(secret));
     /** La clé des avis, depuis n'importe quelle passkey du compte. */
@@ -254,15 +255,10 @@ const pages = {
       const reponse = await navigator.credentials.get({ publicKey });
       const secret = reponse.getClientExtensionResults().prf?.results?.first;
       if (!secret) throw new Error('This device cannot decrypt your reviews. Open your account in the app.');
-      const { enveloppe, ...lu } = await appeler('entrer/fin', sansSecret(reponse)); compte = lu; cle = await utilisable(await cleDepuis(secret, reponse.id, enveloppe)); lire(await dechiffrer(compte.avisChiffres)); await retenir(); await lireIci(); suivreOuverture();
+      const { enveloppe, ...lu } = await appeler('entrer/fin', sansSecret(reponse)); compte = lu; cle = await utilisable(await cleDepuis(secret, reponse.id, enveloppe)); lire(await dechiffrer(compte.avisChiffres)); await retenir(reponse.id); await lireIci(); suivreOuverture();
     }
     // On reste connecté jusqu'à « Me déconnecter ». La clé est gardée sous une forme que même cette page ne peut pas lire, seulement utiliser.
-    const coffre = (mode, action) => new Promise((ok, non) => {
-      const o = indexedDB.open('legitby', 1);
-      o.onupgradeneeded = () => o.result.createObjectStore('session'); o.onerror = () => non(o.error);
-      o.onsuccess = () => { const t = o.result.transaction('session', mode), d = action(t.objectStore('session')); t.oncomplete = () => { o.result.close(); ok(d.result); }; t.onerror = t.onabort = () => { o.result.close(); non(t.error); }; };
-    });
-    const retenir = () => coffre('readwrite', (s) => s.put({ passkey: compte.passkey, cle }, 'ouverte')).catch(() => {});
+    const retenir = (utilisee) => coffre('readwrite', (s) => s.put({ passkey: compte.passkey, utilisee, cle }, 'ouverte')).catch(() => {});
     async function reprendre() {
       const s = await coffre('readonly', (x) => x.get('ouverte')).catch(() => null); if (!s) return;
       try {
@@ -270,7 +266,7 @@ const pages = {
         compte = c; cle = s.cle; lire(await dechiffrer(c.avisChiffres)); await lireIci(); montrer(); ouvrirLien(); enFile(avancer);
       } catch { compte = cle = piece = null; avis = []; contenu = {}; }
     }
-    async function oublier() { await coffre('readwrite', (s) => s.delete('ouverte')).catch(() => {}); compte = cle = piece = null; avis = []; contenu = {}; demande = false; ici = rienIci(); clearTimeout(reveil); fermerSaisie(); }
+    async function oublier() { await coffre('readwrite', (s) => s.delete('ouverte')).catch(() => {}); compte = cle = piece = null; avis = []; contenu = {}; demande = accueil = false; ici = rienIci(); clearTimeout(reveil); fermerSaisie(); }
     function montrerPiece() {
       const etat = piece ? 'ajoutee' : demande ? 'demande' : 'absente';
       for (const d of document.querySelectorAll('[data-piece]')) d.hidden = d.dataset.piece !== etat;
@@ -336,7 +332,7 @@ const pages = {
     const copie = (k) => (k?.copiee === true ? 'copied to your devices' : k?.copiee === false ? 'on one device only' : 'not known yet');
     const VUE = '[data-etat]:not([hidden]) h2'; let etatFocus = VUE;
     function montrer() {
-      for (const d of document.querySelectorAll('[data-etat]')) d.hidden = (d.dataset.etat === 'dedans') !== !!compte;
+      for (const d of document.querySelectorAll('[data-etat]')) d.hidden = d.dataset.etat !== (!compte ? 'dehors' : accueil ? 'nom' : 'dedans');
       lister();
       montrerPiece();
       montrerPasskeys();
@@ -480,9 +476,9 @@ const pages = {
         await PublicKeyCredential.signalUnknownCredential?.({ rpId: location.hostname, credentialId: reponse.id }).catch(() => {});
         throw new Error('This device cannot encrypt your reviews. No account was created.');
       }
-      const cree = await appeler('creer/fin', sansSecret(reponse));
+      const cree = await appeler('creer/fin', sansSecret(reponse)); accueil = true;
       if (!resultat.results?.first) return ouvrir(); // Certains appareils donnent le secret à la première ouverture seulement.
-      compte = cree; cle = await preparerCle(resultat.results.first); lire({}); await retenir(); suivreOuverture();
+      compte = cree; cle = await preparerCle(resultat.results.first); lire({}); await retenir(reponse.id); suivreOuverture();
     });
     // Le navigateur ne dit pas s'il n'y a aucune passkey ici ou si la personne a annulé : on couvre les deux cas.
     agir('#entrer', () => ouvrir().catch((x) => { throw x.name === 'NotAllowedError' ? new Error('No account opened.\nA passkey only works at the address where it was created.\nNo account here yet? Choose “Create my account”.') : x; }));
@@ -494,14 +490,18 @@ const pages = {
     $('#ajouter-piece').addEventListener('click', () => demander(true));
     $('#annuler-piece').addEventListener('click', () => demander(false));
     agir('#simuler-piece', async () => { await garder({ piece: new Date().toLocaleDateString('sv-SE') }); etatFocus = '#piece h2'; });
+    const nomPropre = (t) => t.trim().replace(/\s+/g, ' ').slice(0, 30);
     // Rangé avec les avis, dans le bloc chiffré : le serveur ne peut pas le lire.
     $('#nom form').addEventListener('submit', (ev) => ev.preventDefault());
-    agir('#nommer', async () => { const nom = $('#nom-champ').value.trim().replace(/\s+/g, ' ').slice(0, 30); await garder({ nom: nom || undefined }); $('#nom').open = false; etatFocus = '#nom summary'; });
+    agir('#nommer', async () => { const nom = nomPropre($('#nom-champ').value); await garder({ nom: nom || undefined }); $('#nom').open = false; etatFocus = '#nom summary'; });
+    $('#accueil').addEventListener('submit', (ev) => ev.preventDefault());
+    agir('#choisir-nom', async () => { const nom = nomPropre($('#accueil-nom').value); if (nom) await garder({ nom }); accueil = false; $('#accueil-nom').value = ''; etatFocus = '#bonjour'; });
+    agir('#passer-nom', async () => { accueil = false; $('#accueil-nom').value = ''; etatFocus = '#bonjour'; });
     reprendre();
     agir('#sortir', async () => { await appeler('sortir'); await oublier(); });
     agir('#supprimer', async () => {
       if (!confirm('Delete your account? This is permanent. Your published reviews stay online: remove them first if you wish.')) return;
-      const { passkey, passkeys = [{ id: passkey }] } = compte; await appeler('supprimer'); await coffre('readwrite', (s) => s.delete(`ici:${passkey}`)).catch(() => {}); await oublier();
+      const { passkey, passkeys = [{ id: passkey }] } = compte; await appeler('supprimer'); await coffre('readwrite', (s) => { for (const n of Object.values(NOMS(passkey))) s.delete(n); return s.delete(`ici:${passkey}`); }).catch(() => {}); await oublier();
       for (const k of passkeys) await oublierPasskey(k.id);
     });
   },

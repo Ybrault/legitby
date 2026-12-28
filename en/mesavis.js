@@ -1,7 +1,8 @@
 // Les vrais avis, écrits depuis le site. Même trajet et même format que l'appli (Avis.swift, Bons.swift).
 // Rien ici ne connaît le compte : ces demandes partent sans cookie, le serveur ne doit pas savoir qui écrit.
+import { lireImage } from './camera.js';
 import { enAnglais } from './erreurs.js';
-import { lireQR, RSABSSA } from '../outils.js';
+import { RSABSSA } from '../outils.js';
 
 const suite = RSABSSA.SHA384.PSS.Randomized(), SWIFT = 978_307_200; // Les dates de Swift partent du 01 01 2001.
 const b64 = (o) => btoa(Array.from(new Uint8Array(o), (x) => String.fromCharCode(x)).join('')), url = (s) => s.replaceAll('+', '-').replaceAll('/', '_').replaceAll('=', '');
@@ -31,15 +32,7 @@ export function lireAdresse(texte, hote) {
 
 /** La photo est lue ici, dans le navigateur. Elle n'est jamais envoyée. */
 export async function lirePhoto(fichier, hote) {
-  const photo = await createImageBitmap(fichier).catch(() => { throw new Error('This image can’t be read here.\nChoose a JPEG or PNG photo.'); });
-  const lus = new Set(), garder = (texte) => { lus.add(texte); return lireAdresse(texte, hote); };
-  if ('BarcodeDetector' in globalThis) for (const c of await new BarcodeDetector({ formats: ['qr_code'] }).detect(photo).catch(() => [])) { const a = garder(c.rawValue); if (a) return a; }
-  // Une grande photo se lit mieux réduite, un petit code se lit mieux en grand : on essaie plusieurs tailles.
-  for (const cote of [1200, 2400, 700, 400]) {
-    const k = Math.min(1, cote / Math.max(photo.width, photo.height)), toile = document.createElement('canvas'), d = toile.getContext('2d', { willReadFrequently: true });
-    toile.width = Math.max(1, Math.round(photo.width * k)); toile.height = Math.max(1, Math.round(photo.height * k)); d.fillStyle = '#fff'; d.fillRect(0, 0, toile.width, toile.height); d.drawImage(photo, 0, 0, toile.width, toile.height);
-    try { const a = garder(lireQR(d.getImageData(0, 0, toile.width, toile.height))); if (a) return a; } catch { /* rien à cette taille */ }
-  }
+  const lus = new Set(), a = await lireImage(fichier, (texte) => lireAdresse(texte, hote), lus); if (a) return a;
   throw new Error(lus.size ? 'This QR code is not a LegitBy code.' : 'No QR code found.\nTake the photo again, closer and in focus.');
 }
 

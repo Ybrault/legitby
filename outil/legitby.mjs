@@ -140,6 +140,9 @@ export function creerService({ domaine, privee, accord, registre, prevenir, horl
     /** Les deux adresses que le téléphone appelle. Rend false si la requête ne le concerne pas. */
     async repondre(requete, reponse) {
       const action = { '/.well-known/legitby/relier': relier, '/.well-known/legitby/accorder': accorder }[requete.url]; if (!action) return false;
+      // Un client peut aussi relier son navigateur, depuis LegitBy. Aucun cookie n'est accepté : seules les clés et le jeton comptent.
+      reponse.setHeader('access-control-allow-origin', '*');
+      if (requete.method === 'OPTIONS') { reponse.writeHead(204, { 'access-control-allow-methods': 'POST', 'access-control-allow-headers': 'content-type', 'access-control-max-age': '600' }).end(); return true; }
       let r;
       try {
         if (requete.method !== 'POST') r = refus(405, 'POST seulement');

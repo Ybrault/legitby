@@ -305,3 +305,19 @@ body:has(> .assistant) .pied { padding-bottom: 104px; }
 .constat.bon { background: var(--fibre); color: var(--nuit); }
 .constat.alerte { box-shadow: inset 0 0 0 3px #d4213d; } .constat.alerte strong { color: var(--alerte); }
 @media (max-width: 900px) { .officiel { grid-template-columns: minmax(0, 1fr); } .billet { justify-self: start; width: min(100%, 340px); } }
+
+/* « Mon carnet » */
+.raccourcis { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 28px; }
+#reponse:not(:empty) { margin-top: 24px; } .message > .verdict:first-child { margin-top: -20px; }
+.contacts { list-style: none; margin: 14px 0 0; padding: 0; } .contacts:empty { display: none; }
+.contacts button { display: grid; grid-template-columns: 44px minmax(0, 1fr) 14px; gap: 14px; align-items: center; width: 100%; min-height: 64px; padding: 10px 0; border: 0; border-top: 1.5px solid var(--trait); background: none; text-align: left; cursor: pointer; }
+.contacts strong, .contacts .doux { display: block; overflow-wrap: anywhere; } .contacts .doux { font-size: .97rem; } .rond { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: var(--rose); color: var(--action); font-weight: 640; } .fleche { color: var(--vif); font-size: 1.6rem; line-height: 1; }
+.essai { margin-top: 22px; padding-top: 18px; border-top: 1.5px solid var(--trait); } .essai h3 { margin-bottom: 6px; } .essai .bouton { margin-top: 12px; }
+.carte .constat { margin-top: 18px; background: var(--rose-pale); } .carte .constat.bon { background: var(--fibre); } .constat.bon .doux { color: inherit; } .constat .petit { margin-top: 12px; font-size: .92rem; } .constat .lu { margin: 6px 0 10px; font-size: 1.15rem; overflow-wrap: anywhere; } #reponse-qr > .doux { margin-top: 16px; }
+.feuille { width: min(520px, 100vw - 24px); max-height: calc(100dvh - 24px); padding: 28px 26px 26px; border: 0; border-radius: 24px; background: var(--carte); color: var(--encre); overflow: auto; overscroll-behavior: contain; } .feuille::backdrop { background: rgb(20 4 10 / .72); }
+.feuille h2 { font-size: 1.7rem; padding-right: 48px; outline: 0; overflow-wrap: anywhere; } #dedans { display: grid; gap: 18px; } #dedans > .filtres, #dedans > .pas-a-pas { margin: 0; } #dedans > .essai { margin-top: 4px; } #dedans > div:empty, #dedans > .alerte:empty { display: none; } .feuille .alerte:not(:empty) { margin-top: 0; }
+.croix { position: absolute; top: 16px; right: 16px; width: 44px; height: 44px; padding: 10px; border: 0; border-radius: 50%; background: var(--rose-pale); cursor: pointer; } .croix svg { fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; }
+.camera { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 18px; background: #160509; }
+.chiffres-code { min-height: 60px; font-size: 1.7rem; font-weight: 640; letter-spacing: .3em; font-variant-numeric: tabular-nums; } .grand-code { font-size: clamp(2.4rem, 11vw, 3.4rem); font-weight: 660; text-align: center; font-variant-numeric: tabular-nums; line-height: 1.2; } .code-vif { margin-top: 14px; } .code-vif .qr { padding: 0 0 12px; background: none; }
+label:has(+ input.cache:focus-visible) { outline: 3px solid var(--vif); outline-offset: 3px; }
+.salut h1:focus { outline: 0; }
