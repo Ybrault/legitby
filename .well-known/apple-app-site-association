@@ -1,2 +1,2 @@
 { "webcredentials": { "apps": ["A35G6UXP77.fr.legitby.demo"] },
-  "applinks": { "details": [{ "appIDs": ["A35G6UXP77.fr.legitby.demo"], "components": [{ "/": "/ticket.html" }] }] } }
+  "applinks": { "details": [{ "appIDs": ["A35G6UXP77.fr.legitby.demo"], "components": [{ "/": "/ticket.html" }, { "/": "/visite.html" }] }] } }

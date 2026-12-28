@@ -4,14 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Développeurs | LegitBy</title>
-<meta name="description" content="Afficher ses avis LegitBy sur son site, et créer les codes de sa boutique en ligne.">
+<meta name="description" content="Afficher ses avis LegitBy sur son site, créer les codes de sa boutique en ligne, et demander l’âge.">
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#4a0f26">
 <link rel="icon" href="icone.svg" type="image/svg+xml">
 <link rel="preload" href="polices/mona-sans.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="style.css?v=fd84f7ed79">
-<script type="module" src="legitby.js?v=fd84f7ed79"></script>
-<script type="module" src="assistant.js?v=fd84f7ed79"></script>
+<link rel="stylesheet" href="style.css?v=fe3ebcdfd3">
+<script type="module" src="legitby.js?v=fe3ebcdfd3"></script>
+<script type="module" src="assistant.js?v=fe3ebcdfd3"></script>
 </head>
 <body data-page="developpeurs">
 <a class="saut" href="#contenu">Aller au contenu</a>
@@ -35,7 +35,7 @@
   ],
   "suite": true
 }</code></pre>
-<ul class="liste"><li>Du plus récent au plus ancien, bons ou mauvais. Il n’existe pas de tri par note.</li><li>La moyenne est vide tant qu’il n’y a pas assez d’avis confirmés.</li><li>Ne cachez pas les avis négatifs, et gardez le lien vers la page LegitBy.</li><li>Un avis retiré par son auteur doit disparaître aussi chez vous : relisez la liste au moins une fois par jour.</li></ul></section>
+<ul class="liste"><li>Du plus récent au plus ancien, bons ou mauvais. Il n’existe pas de tri par note.</li><li>La moyenne est vide tant qu’il n’y a pas assez d’avis avec un achat confirmé.</li><li>Ajoutez <code>&amp;badge=visite</code> pour les avis après une visite, ou <code>&amp;badge=non_prouve</code> pour ceux sans preuve. Ni les uns ni les autres ne comptent dans la note&nbsp;: montrez-les à part.</li><li>Ne cachez pas les avis négatifs, et gardez le lien vers la page LegitBy.</li><li>Un avis retiré par son auteur doit disparaître aussi chez vous : relisez la liste au moins une fois par jour.</li></ul></section>
 <section class="bande"><div class="titre"><h2>Retrouver un commerce</h2><p class="intro">Votre site connaît déjà des lieux OpenStreetMap ?<br>Demandez lesquels sont sur LegitBy, jusqu’à 50 à la fois.</p></div>
 <pre tabindex="0"><code>GET https://legitby.you/v1/lieux?osm=node/123,way/456</code></pre>
 <pre tabindex="0"><code>{
@@ -57,6 +57,25 @@
   -d '{"nombre":1}'</code></pre>
 <pre tabindex="0"><code>{ "fin": "2027-01-27", "codes": ["https://legitby.you/ticket.html#…"] }</code></pre>
 <ul class="liste"><li>La clé se crée dans « Vos codes de ticket ». Elle reste sur votre serveur, jamais dans une page.</li><li>Donnez un code à tous vos clients, pas seulement aux clients contents.</li><li>Un code sert une fois, pendant 30 jours. Nous ne vous disons pas s’il a servi.</li><li>N’enregistrez pas quel client a reçu quel code : ce serait le suivre.</li></ul></section>
+<section class="bande" id="age"><div class="titre"><h2>Demander l’âge</h2><p class="intro">Votre site demande « plus de 18 ans ? »<br>Le téléphone du visiteur répond à votre serveur, sans passer par nous.</p></div>
+<pre tabindex="0"><code>import { creerAge, rangementSQLite } from './legitby-age.mjs';
+
+const age = creerAge({
+  domaine: 'boutique.fr',
+  rangement: rangementSQLite('age.db'),
+});
+
+// 1. Dans votre serveur : la réponse du téléphone arrive ici.
+if (await age.repondre(requete, reponse)) return;
+
+// 2. Pour chaque visiteur : une demande neuve.
+const { lien, suivi } = await age.demander();
+
+// 3. Votre page redemande où en est ce visiteur.
+await age.etat(suivi); // 'attente', 'oui' ou 'expire'</code></pre>
+<ul class="liste"><li>L’outil est un seul fichier, <code>legitby-age.mjs</code>, sans rien d’autre à installer. Il faut Node 24.</li><li>Montrez <code>lien</code> en QR code sur ordinateur, en bouton sur téléphone. Dessinez le QR code vous-même, pas avec un service en ligne.</li><li>Gardez <code>suivi</code> dans la session du visiteur, jamais dans la page. Lui seul doit entrer.</li><li>L’appli appelle <code>https://boutique.fr/.well-known/legitby/age</code>. Le domaine est celui de la page, en https, sans port. Une redirection n’est pas suivie.</li><li>Une demande dure 10 minutes et sert une fois.</li></ul></section>
+<section class="bande rosee"><div class="titre"><h2>Ce que vaut une réponse</h2><p class="intro">« Oui » veut dire : une vraie pièce, encore valable, d’une personne de 18 ans ou plus, a été lue avec ce téléphone.</p></div>
+<ul class="liste"><li>Votre serveur vérifie seul, avec notre clé publique : <code>GET https://legitby.you/v1/age/18</code>. L’outil la relit une fois par jour.</li><li>Un refus, ou un visiteur trop jeune, ne vous envoie rien. La demande expire.</li><li>Deux réponses de la même personne ne se ressemblent pas. N’essayez pas de les relier.</li><li>Le visage n’est pas comparé : une pièce prêtée passe. Un adulte peut aussi répondre à la place d’un mineur.</li><li>Ce service n’est pas certifié, et nous n’affirmons pas qu’il suit le référentiel de l’Arcom. Si la loi vous impose un contrôle, vérifiez d’abord qu’il suffit.</li></ul></section>
 <section class="bande"><div class="titre"><h2>Limites et erreurs</h2></div><ul class="liste"><li>120 demandes par minute.</li><li>200 codes par demande, 2 000 par jour.</li><li><code>401</code> : clé absente ou annulée.</li><li><code>404</code> : commerce inconnu.</li><li><code>429</code> : trop de demandes, réessayez plus tard.</li><li>Chaque erreur contient une phrase dans <code>erreur</code>.</li></ul>
 <p class="fictif">Service en préparation. Ces adresses ne répondent pas encore.</p></section>
 

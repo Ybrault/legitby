@@ -18,9 +18,10 @@ try {
   const { moyenne, total, repartition, seuil } = l.note, max = Math.max(...repartition, 1);
   $('#note').replaceChildren(...(moyenne === null ? [el('h2', {}, 'Pas encore de note'), el('p', { class: 'doux', style: 'margin:12px 0 22px' }, ...lignes(`Il faut ${seuil} avis confirmés.`, `Ce commerce en a ${total}.`))] : [
     el('div', { class: 'grande-note' }, `${fr(moyenne)} `, el('small', {}, 'sur 5')),
-    el('p', { class: 'doux', style: 'margin-top:12px' }, ...lignes(`C’est la moyenne simple de ${total} avis confirmés.`, 'Seuls les avis des 24 derniers mois comptent.')),
+    el('p', { class: 'doux', style: 'margin-top:12px' }, ...lignes(`C’est la moyenne simple de ${total} avis avec achat confirmé.`, 'Seuls les avis des 24 derniers mois comptent.')),
     el('div', { class: 'barres' }, ...[5, 4, 3, 2, 1].map((i) => el('div', {}, el('span', {}, mots[i - 1]), el('span', {}, el('i', { style: `width:${(repartition[i - 1] / max) * 100}%` })), el('span', {}, String(repartition[i - 1])))))]));
-  $('#codes').replaceChildren(...lignes(`${l.codes} codes de ticket créés.`, `${l.nombre.achat} avis confirmés en ligne.`));
+  $('#codes').replaceChildren(...lignes(`${l.codes} codes de ticket créés.`, `${l.nombre.achat} avis avec achat confirmé en ligne.`));
   $('#sans-titre').textContent = `Avis sans achat prouvé (${l.nombre.non_prouve})`; $('#motifs').replaceChildren(...lignes(...Object.values(motifs)));
-  await page('achat', 0, l); $('#sans').addEventListener('toggle', () => page('non_prouve', 0).catch(() => {}), { once: true }); $('#fiche').hidden = false;
+  $('#visites-titre').textContent = `Avis après une visite (${l.nombre.visite})`;
+  await page('achat', 0, l); for (const [id, badge] of [['#visites', 'visite'], ['#sans', 'non_prouve']]) $(id).addEventListener('toggle', () => page(badge, 0).catch(() => {}), { once: true }); $('#fiche').hidden = false;
 } catch (x) { $('#adresse').textContent = x.message; }

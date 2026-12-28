@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Demander l’accès, pour les entreprises | LegitBy</title>
+<meta name="description" content="Demander à être contrôlé par LegitBy, pour prouver vos messages à vos clients.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#4a0f26">
+<link rel="icon" href="icone.svg" type="image/svg+xml">
+<link rel="preload" href="polices/mona-sans.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css?v=fe3ebcdfd3">
+<script type="module" src="legitby.js?v=fe3ebcdfd3"></script>
+<script type="module" src="acces.js?v=fe3ebcdfd3"></script>
+</head>
+<body data-page="acces">
+<a class="saut" href="#contenu">Aller au contenu</a>
+<nav class="nav sur sombre" aria-label="Principale"><a class="marque" href="index.html" translate="no">LegitBy</a><a href="index.html#explorer">Explorer</a><a href="promesse.html"><span class="large">La promesse</span><span class="court">Promesse</span></a><a href="fuites.html">Fuites<span class="large"> de données</span></a><a href="commercants.html">Commerçants</a><a href="entreprises.html" aria-current=page>Entreprises</a><a href="age.html"><span class="large">Preuve d’âge</span><span class="court">Âge</span></a><a class="compte" href="compte.html">Mon compte</a></nav>
+<main id="contenu">
+
+<section class="bande rosee" style="padding-top:36px"><h1 style="font-size:clamp(1.9rem,4vw,2.8rem)">Demander l’accès</h1><p class="intro">Nous contrôlons votre entreprise et votre site.<br>Une personne lit ensuite votre demande.</p>
+<p id="erreur-acces" role="alert" style="margin-top:20px;font-weight:560"></p>
+<div class="espace" style="margin-top:28px">
+<div class="carte" data-vue="absent"><h2 style="font-size:1.5rem">Bientôt</h2><p class="doux" style="margin-top:8px">Les demandes ne sont pas encore ouvertes.</p><p style="margin-top:18px"><a class="bouton leger" href="entreprises.html">Voir le service</a></p></div>
+<div class="carte" data-vue="dehors" hidden><h2 style="font-size:1.5rem">Ouvrez d’abord votre compte</h2><p class="doux" style="margin-top:8px">Ni e-mail, ni mot de passe : une passkey suffit.<br>Créez un compte réservé à votre entreprise, puis revenez ici.</p><p style="margin-top:18px"><a class="bouton" href="compte.html">Ouvrir mon compte</a></p></div>
+<form class="carte" data-vue="nouveau" id="form-acces" hidden><h2 style="font-size:1.5rem">Votre entreprise</h2><p class="doux" style="margin:8px 0 18px">Nous cherchons son nom dans l’annuaire public de l’État.</p><label for="siret" style="font-weight:600">Numéro SIRET</label><input class="champ" id="siret" inputmode="numeric" autocomplete="off" maxlength="20" required aria-describedby="aide-siret erreur-acces"><p class="doux" id="aide-siret" style="margin-bottom:16px">14 chiffres, indiqués sur vos factures.</p><label for="domaine" style="font-weight:600">Adresse de votre site</label><input class="champ" id="domaine" inputmode="url" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="253" required aria-describedby="aide-domaine erreur-acces"><p class="doux" id="aide-domaine" style="margin-bottom:16px">Par exemple : votre-site.fr</p><button class="bouton">Continuer</button></form>
+<div class="carte" data-vue="a_prouver" hidden><h2 style="font-size:1.5rem">Prouvez que ce site est à vous</h2><ol class="liste" style="margin-top:14px"><li>Créez vos clés avec l’outil LegitBy.</li><li>Mettez la clé publique, et rien d’autre, dans ce fichier :<br><strong id="adresse-fichier" style="overflow-wrap:anywhere"></strong></li><li>Revenez ici et lancez le contrôle.</li></ol><p class="doux" style="margin:16px 0 18px">Ne publiez jamais vos clés privées.<br>L’adresse doit répondre en https, sans redirection.</p><div style="display:flex;flex-wrap:wrap;gap:10px"><button class="bouton" type="button" id="controler">Contrôler mon site</button><button class="bouton leger" type="button" data-abandonner>Changer de site</button></div></div>
+<div class="carte" data-vue="a_verifier" hidden><h2 style="font-size:1.5rem">Vérification en cours</h2><p class="doux" style="margin-top:8px">Votre clé est bien en ligne.<br>Une personne vérifie maintenant votre entreprise.<br>Si besoin, nous vous appelons à son numéro public.<br>La réponse s’affichera ici.</p><p class="doux" style="margin-top:14px">Clé lue sur votre site :<br><strong id="cle-lue" style="overflow-wrap:anywhere"></strong><br>Si ce n’est pas la vôtre, annulez la demande.</p><p style="margin-top:18px"><button class="bouton leger" type="button" data-abandonner>Annuler la demande</button></p></div>
+<div class="carte" data-vue="acceptee" hidden><h2 style="font-size:1.5rem">Votre entreprise est acceptée</h2><p class="doux" style="margin-top:8px">Vos clients peuvent maintenant vous relier.<br>Laissez la clé en ligne sur votre site.<br>Clé perdue ou volée ? Prévenez-nous tout de suite.</p></div>
+<div class="carte" data-vue="refusee" hidden><h2 style="font-size:1.5rem">Demande refusée</h2><p class="doux" style="margin-top:8px">Nous n’avons pas pu vérifier que vous représentez cette entreprise.</p><p style="margin-top:18px"><button class="bouton leger" type="button" data-abandonner>Faire une autre demande</button></p></div>
+<div class="carte" data-vue="retiree" hidden><h2 style="font-size:1.5rem">Votre entreprise a été retirée</h2><p class="doux" style="margin-top:8px">L’appli prévient les clients qui vous avaient relié.<br>Vos preuves ne sont plus reconnues.</p><p style="margin-top:18px"><button class="bouton leger" type="button" data-abandonner id="recommencer">Faire une autre demande</button></p></div>
+<div><div class="carte" id="ma-fiche" hidden style="margin-bottom:28px"><h2 style="font-size:1.35rem" id="fiche-nom"></h2><p class="doux" id="fiche-detail" style="margin-top:8px"></p></div>
+<div class="carte"><h2 style="font-size:1.35rem">Ce que nous gardons</h2><p class="doux" style="margin-top:8px">Votre SIRET, votre nom public, votre site et votre clé publique.<br>Ni e-mail, ni téléphone.<br>Ni vos clients, ni vos messages.</p></div></div>
+</div></section>
+
+</main>
+<footer class="pied"><a class="marque" href="index.html" translate="no">LegitBy</a><span>Site de démonstration. Commerces, avis et chiffres fictifs.</span><a href="promesse.html">La promesse</a><a href="espace.html">Espace commerçant</a></footer>
+</body>
+</html>

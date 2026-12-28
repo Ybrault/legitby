@@ -39,7 +39,7 @@ const objets = {
   librairie: '<path d="M66 44h26v106H66z" fill="#4d2f86"/><path d="M94 58h20v92H94z" fill="#f3c14b"/><path d="M116 38h30v112h-30z" fill="#fff"/><path d="M148 64h22v86h-22z" fill="#b8472f"/><path d="M174 62l24-7 26 88-24 7z" fill="#2b5f8a"/><path d="M66 60h26M66 132h26M116 58h30M116 66h30" stroke="#cdb9ea" stroke-width="4"/>',
   cave: '<path d="M110 22h20v34c0 10 14 16 14 34v60H96V90c0-18 14-24 14-34z" fill="#23452f"/><path d="M96 96h48v34H96z" fill="#fbeedd"/><path d="M110 22h20v12h-20z" fill="#7d1b41"/><path d="M166 74h42c2 26-4 42-21 42s-23-16-21-42z" fill="#fff" opacity=".9"/><path d="M168 88h38c-1 18-7 26-19 26s-18-8-19-26z" fill="#7d1b41"/><path d="M185 114h5v28h12v6h-29v-6h12z" fill="#fff"/>',
 };
-const vitrine = (c) => `<div class="vitrine" style="--t:${c.teinte}"><svg viewBox="0 0 280 160" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><path d="${rosace(c.id, { points: 180 }).map((r) => chemin(r, 330)).join('')}" transform="translate(-25 -85)" fill="none" stroke="#fff" stroke-opacity=".5"/><ellipse cx="146" cy="150" rx="116" ry="9" fill="#2b0716" opacity=".18"/>${objets[c.id]}</svg></div>`;
+const vitrine = (c) => `<div class="vitrine" style="--t:${c.teinte}"><svg viewBox="0 0 280 160" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><path d="${rosace(c.id, { points: 180 }).map((r) => chemin(r, 330)).join('')}" transform="translate(-25 -85)" fill="none" stroke="#fff" stroke-opacity=".5"/>${c.vrai ? '' : `<ellipse cx="146" cy="150" rx="116" ry="9" fill="#2b0716" opacity=".18"/>${objets[c.id]}`}</svg>${c.vrai ? '' : '<span class="exemple">Exemple fictif</span>'}</div>`;
 
 /* ---------- Pages ---------- */
 const { commerces } = await (await fetch(`exemples.json${new URL(import.meta.url).search}`)).json();
@@ -106,19 +106,39 @@ const pages = {
     $('#dessins').innerHTML = [['À la boulangerie', 'camille-1'], ['À l’hôtel', 'camille-2'], ['Au garage', 'camille-3']].map(([lieu, p]) => `<li>${sceau(p)}<span>${lieu}</span></li>`).join('');
 
     const grille = $('#commerces'), champ = $('#q');
+    // Les vrais commerces viennent du serveur, sans cookie. La version sans serveur ne montre que les exemples.
+    const serveur = document.body.hasAttribute('data-serveur'), rien = { commerces: [], suite: false }; let vrais = rien, etat = '', tour = 0, attente;
+    const nombre = (n, un, plusieurs) => `${n} ${n > 1 ? plusieurs : un}`;
+    function chercher(delai) {
+      const q = champ.value.trim(), n = ++tour; clearTimeout(attente); etat = '';
+      if (!serveur || q.length < 2) vrais = rien;
+      else {
+        etat = 'cherche';
+        attente = setTimeout(async () => {
+          const lus = await fetch('/api/avis/chercher', { method: 'POST', credentials: 'omit', body: JSON.stringify({ q }) }).then((r) => (r.ok ? r.json() : null)).catch(() => null);
+          if (n !== tour) return;
+          vrais = lus ?? rien; etat = lus ? '' : 'panne'; lister();
+        }, delai);
+      }
+      lister();
+    }
+    const carteVraie = (c) => `<a class="commerce" href="lieu.html?id=${encodeURIComponent(c.id)}">${vitrine({ id: c.id, teinte: '#8f1d48', vrai: true })}<div class="corps"><div class="ligne"><h3>${e(c.nom)}</h3>${c.note ? `<b>${fr(c.note)}</b>` : ''}</div><div class="ligne doux"><span>${e(c.adresse)}</span><span>${c.note ? `${c.avis}\u00a0avis` : 'Pas\u00a0encore de\u00a0note'}</span></div></div></a>`;
     function lister() {
       const q = sansAccent(champ.value.trim());
       const vus = commerces.filter((c) => sansAccent([c.nom, c.type, c.ville].join(' ')).includes(q));
-      grille.innerHTML = vus.map((c) => {
+      grille.innerHTML = vrais.commerces.map(carteVraie).join('') + vus.map((c) => {
         const m = moyenne(c);
         return `<a class="commerce" href="commerce.html?id=${c.id}">${vitrine(c)}<div class="corps"><div class="ligne"><h3>${e(c.nom)}</h3>${m ? `<b>${fr(m)}</b>` : ''}</div><div class="ligne doux"><span>${e(c.type)}, ${e(c.ville)}</span><span>${m ? `${total(c)} avis` : 'Pas encore de note'}</span></div></div></a>`;
-      }).join('') || `<p>Aucun commerce trouvé pour « ${e(champ.value)} ». Essayez « boulangerie », « hôtel » ou « Nantes ».</p>`;
-      $('#resultat').textContent = q ? `${vus.length} résultat${vus.length > 1 ? 's' : ''}` : '';
+      }).join('') || etat === 'cherche' && ' ' || `<p>Aucun commerce trouvé pour « ${e(champ.value)} ». Essayez « boulangerie », « hôtel » ou « Nantes ».</p>`;
+      const exemples = nombre(vus.length, 'exemple fictif', 'exemples fictifs');
+      $('#resultat').innerHTML = !q ? '' : etat === 'cherche' ? 'Recherche en cours…' : etat === 'panne' ? `La recherche des vrais commerces ne répond pas.<br>${exemples}`
+        : !serveur ? exemples : `${vrais.suite ? 'Les 12 premiers commerces' : nombre(vrais.commerces.length, 'commerce', 'commerces')}, ${exemples}${vrais.suite ? '<br>Ajoutez une rue ou une ville pour préciser.' : ''}`;
     }
-    champ.value = new URLSearchParams(location.search).get('q') || '';
-    champ.addEventListener('input', () => { lister(); history.replaceState(null, '', champ.value.trim() ? `?q=${encodeURIComponent(champ.value.trim())}` : location.pathname); });
-    $('#recherche').addEventListener('submit', (ev) => { ev.preventDefault(); lister(); $('#explorer').scrollIntoView({ behavior: calme.matches ? 'auto' : 'smooth' }); });
-    lister();
+    // Après le « # », la recherche ne part jamais au serveur, même en rechargeant la page.
+    champ.value = new URLSearchParams(location.hash.slice(1)).get('q') || new URLSearchParams(location.search).get('q') || '';
+    champ.addEventListener('input', () => { chercher(300); history.replaceState(null, '', champ.value.trim() ? `${location.pathname}#q=${encodeURIComponent(champ.value.trim())}` : location.pathname); });
+    $('#recherche').addEventListener('submit', (ev) => { ev.preventDefault(); chercher(0); $('#explorer').scrollIntoView({ behavior: calme.matches ? 'auto' : 'smooth' }); });
+    chercher(0);
   },
 
   commerce() {
@@ -148,13 +168,15 @@ const pages = {
     const adresse = new URL(location.href);
     let tri = ['haut', 'bas'].includes(adresse.searchParams.get('tri')) ? adresse.searchParams.get('tri') : 'recent';
     function avis() {
-      const ok = c.avis.filter((a) => a.preuve !== 'aucune');
+      const ok = c.avis.filter((a) => a.preuve === 'achat');
       ok.sort((x, y) => (tri === 'bas' ? x.note - y.note : tri === 'haut' ? y.note - x.note : 0) || y.publie.localeCompare(x.publie));
       $('#avis').innerHTML = ok.map(bloc).join('');
       for (const b of document.querySelectorAll('#tri button')) b.setAttribute('aria-pressed', b.dataset.t === tri);
     }
     $('#tri').addEventListener('click', (ev) => { const b = ev.target.closest('button'); if (b) { tri = b.dataset.t; adresse.searchParams.set('tri', tri); history.replaceState(null, '', adresse); avis(); } });
     avis();
+    const visites = c.avis.filter((a) => a.preuve === 'visite');
+    $('#visites-titre').textContent = `Avis après une visite (${visites.length})`; $('#visites').innerHTML = visites.map(bloc).join('') || '<p class="doux">Aucun extrait dans cette démonstration.</p>';
     const sans = c.avis.filter((a) => a.preuve === 'aucune');
     $('#sans-titre').textContent = `Avis sans achat prouvé (${c.sansPreuve})`;
     $('#sans').innerHTML = sans.map(bloc).join('') || '<p class="doux">Aucun extrait dans cette démonstration.</p>';
@@ -185,7 +207,7 @@ const pages = {
     const essai = serveur && location.hostname === 'localhost';
     if (essai) $('#sans-serveur').innerHTML = 'Version d’essai, sur cet ordinateur.<br>Elle a ses propres comptes : ceux de legitby.you ne s’ouvrent pas ici.';
     if (!serveur || essai) $('#sans-serveur').hidden = false;
-    const erreur = $('#erreur-compte'), boutons = [...document.querySelectorAll('#creer, #entrer, #sortir, #supprimer, #exemples, #simuler-piece, #nommer')];
+    const erreur = $('#erreur-compte'), boutons = [...document.querySelectorAll('#creer, #entrer, #sortir, #supprimer, #exemples, #simuler-piece, #nommer, #ajouter-avis, #envoyer-avis')];
     const enB64 = (o) => btoa(Array.from(o, (x) => String.fromCharCode(x)).join('')).replaceAll('+', '-').replaceAll('/', '_').replaceAll('=', '');
     const deB64 = (s) => Uint8Array.from(atob(s.replaceAll('-', '+').replaceAll('_', '/')), (x) => x.charCodeAt(0));
     const octets = (s) => new TextEncoder().encode(s);
@@ -214,7 +236,7 @@ const pages = {
     }
     async function garder(neuf) {
       for (let essai = 0; ; essai++) {
-        const suite = { ...contenu, avis, piece, ...neuf }; // L'appli range d'autres choses dans ce bloc : on les garde.
+        const ici = { ...contenu, avis, piece }, suite = { ...ici, ...(typeof neuf === 'function' ? neuf(ici) : neuf) }; // L'appli range d'autres choses dans ce bloc : on les garde.
         try { compte = await appeler('avis', { avisChiffres: await chiffrer(suite), version: compte.version }); return lire(suite); } catch (x) {
           if (x.statut !== 409 || essai > 2) throw x;
           compte = await appeler('reprendre', { passkey: compte.passkey }); lire(await dechiffrer(compte.avisChiffres)); // Un autre appareil vient d'écrire.
@@ -231,7 +253,7 @@ const pages = {
       const reponse = await navigator.credentials.get({ publicKey });
       const secret = reponse.getClientExtensionResults().prf?.results?.first;
       if (!secret) throw new Error('Cet appareil ne sait pas déchiffrer tes avis. Ouvre ton compte dans l’appli.');
-      compte = await appeler('entrer/fin', sansSecret(reponse)); cle = await preparerCle(secret); lire(await dechiffrer(compte.avisChiffres)); await retenir();
+      compte = await appeler('entrer/fin', sansSecret(reponse)); cle = await preparerCle(secret); lire(await dechiffrer(compte.avisChiffres)); await retenir(); await lireIci(); suivreOuverture();
     }
     // On reste connecté jusqu'à « Me déconnecter ». La clé est gardée sous une forme que même cette page ne peut pas lire, seulement utiliser.
     const coffre = (mode, action) => new Promise((ok, non) => {
@@ -244,10 +266,10 @@ const pages = {
       const s = await coffre('readonly', (x) => x.get('ouverte')).catch(() => null); if (!s) return;
       try {
         const c = await appeler('reprendre', { passkey: s.passkey }); if (c?.passkey !== s.passkey) return await oublier();
-        compte = c; cle = s.cle; lire(await dechiffrer(c.avisChiffres)); montrer();
+        compte = c; cle = s.cle; lire(await dechiffrer(c.avisChiffres)); await lireIci(); montrer(); ouvrirLien(); enFile(avancer);
       } catch { compte = cle = piece = null; avis = []; contenu = {}; }
     }
-    async function oublier() { await coffre('readwrite', (s) => s.delete('ouverte')).catch(() => {}); compte = cle = piece = null; avis = []; contenu = {}; demande = false; }
+    async function oublier() { await coffre('readwrite', (s) => s.delete('ouverte')).catch(() => {}); compte = cle = piece = null; avis = []; contenu = {}; demande = false; ici = rienIci(); clearTimeout(reveil); fermerSaisie(); }
     function montrerPiece() {
       const etat = piece ? 'ajoutee' : demande ? 'demande' : 'absente';
       for (const d of document.querySelectorAll('[data-piece]')) d.hidden = d.dataset.piece !== etat;
@@ -257,17 +279,133 @@ const pages = {
     const VUE = '[data-etat]:not([hidden]) h2'; let etatFocus = VUE;
     function montrer() {
       for (const d of document.querySelectorAll('[data-etat]')) d.hidden = (d.dataset.etat === 'dedans') !== !!compte;
-      $('#mes-avis').innerHTML = avis.map((a) => { const c = trouver(a.commerce); return `<article class="avis">${sceau(a.sceau)}<div><h3><a href="commerce.html?id=${encodeURIComponent(c.id)}">${e(c.nom)}</a></h3>${note(a.note)}<p class="texte">${e(a.texte)}</p><p class="doux">Vécu le ${date(a.vecu)}</p></div></article>`; }).join('') || '<p class="doux">Tu n’as pas encore laissé d’avis.</p>';
+      lister();
       montrerPiece();
       $('#nom-titre').textContent = contenu.nom ? `Bonjour ${contenu.nom}` : 'Ajouter un prénom ou un pseudo'; $('#nom-champ').value = contenu.nom ?? '';
-      $('#exemples').hidden = avis.length > 0;
+      $('#exemples').hidden = avis.length + tickets().length > 0;
+      if (!compte) $('#donnees').open = false;
       $('#garde').innerHTML = compte ? [['Nom de la passkey', compte.passkey], ['Clé publique', compte.clePublique], ['Créé le', date(compte.creeLe)], ['Tes avis et ta pièce', compte.avisChiffres ? `${compte.avisChiffres.slice(0, 120)}…` : 'rien']].map(([k, v]) => `<dt>${k}</dt><dd>${e(v)}</dd>`).join('') : '';
       $(etatFocus).focus({ preventScroll: true }); etatFocus = VUE;
     }
+
+    /* ---------- Les avis : en ajouter un, le modifier, le retirer ---------- */
+    let moteur, ici, reveil, edition = null, enCours = Promise.resolve();
+    /** Une seule chose à la fois : un avis ne part pas pendant qu'on le modifie. */
+    const enFile = (action) => { const suite = enCours.then(action); enCours = suite.catch(() => {}); return suite; };
+    const charger = () => (moteur ??= import('./mesavis.js').then((m) => ({ ...m, ...m.creerAuteur() }), (x) => { moteur = null; throw x; }));
+    // Ce que ce navigateur vient d'apprendre ou de faire, chiffré par la même clé. Le compte l'apprend à la prochaine ouverture :
+    // le prévenir à la seconde où un avis part relierait les deux.
+    const rienIci = () => ({ tickets: [], chantiers: [], bons: [] }); ici = rienIci();
+    async function lireIci() { ici = rienIci(); try { const t = await coffre('readonly', (s) => s.get(`ici:${compte.passkey}`)); if (t) ici = { ...ici, ...await dechiffrer(t) }; } catch { /* illisible : on repart du compte */ } }
+    async function garderIci(neuf) { ici = { ...ici, ...neuf }; const t = await chiffrer(ici), nom = `ici:${compte.passkey}`; await coffre('readwrite', (s) => s.put(t, nom)); }
+    const remplacer = (liste, t) => [...liste.filter((x) => x.id !== t.id), t], apprendre = (t) => garderIci({ tickets: remplacer(ici.tickets, t) });
+    const tickets = () => { const la = contenu.tickets ?? []; return ici.tickets.length && fusion ? fusion(la, ici.tickets) : la; }; let fusion = null;
+    const enLigne = (t) => ['a_relire', 'publie', 'refuse'].includes(t.etat), jourDe = (s) => date(new Date((s + 978_307_200) * 1000).toLocaleDateString('sv-SE'));
+
+    /** À chaque ouverture : range dans le compte ce qui a été appris, envoie ce qui est dû, et demande des nouvelles d'un seul avis.
+        Un seul : les demander tous d'un coup dirait qu'ils sont à la même personne. */
+    async function avancer() {
+      clearTimeout(reveil); if (!compte || !(contenu.tickets?.length || ici.tickets.length)) return;
+      const m = await charger(); fusion = m.fusionner;
+      if (ici.tickets.length) { const neufs = tickets(); if (JSON.stringify(neufs) !== JSON.stringify(contenu.tickets ?? [])) await garder((c) => ({ tickets: m.fusionner(c.tickets ?? [], ici.tickets) })); await garderIci({ tickets: [] }); }
+      const essayer = async (t, action) => { try { const n = await action(t); if (JSON.stringify(n) !== JSON.stringify(t)) await apprendre(n); } catch { /* sans réseau, ce sera pour la prochaine fois */ } };
+      for (const t of tickets()) if (t.etat === 'retire' && t.personne) await essayer(t, m.verifier); else if (m.du(t)) await essayer(t, m.envoyer);
+      const suivis = tickets().filter((t) => t.etat === 'a_relire' || t.etat === 'publie'); if (suivis.length) await essayer(suivis[Math.floor(Math.random() * suivis.length)], m.suivre);
+      lister(); reveiller();
+    }
+    /** Page restée ouverte : l'avis part à son heure. */
+    function reveiller() {
+      clearTimeout(reveil); const prochain = Math.min(...tickets().filter((t) => t.etat === 'enAttente').map((t) => (t.depart + 978_307_200) * 1000 - Date.now()));
+      // Un autre appareil a pu annuler l'avis entre-temps : on relit le compte avant d'envoyer.
+      if (Number.isFinite(prochain)) reveil = setTimeout(() => enFile(async () => { const c = await appeler('reprendre', { passkey: compte.passkey }); if (c?.passkey !== compte?.passkey) return; compte = c; lire(await dechiffrer(c.avisChiffres)); await avancer(); }).catch(() => {}), Math.max(prochain, 60_000));
+    }
+    const suivreOuverture = () => { setTimeout(() => { ouvrirLien(); enFile(avancer).catch(() => {}); }); };
+
+    const resume = {
+      enAttente: (t) => `Départ au hasard, avant le ${jourDe(t.ecrit + 172_800)}.<br>Il part quand ton compte est ouvert, ici ou dans l’appli.`,
+      echec: (t) => `Pas envoyé.<br>${e(t.motif ?? '')}<br>Tu peux le modifier et le renvoyer.`, a_relire: () => 'En relecture.<br>Une personne le lit avant la publication.', publie: (t) => `Publié le ${date(t.publieLe)}.`,
+      refuse: (t) => `Refusé.<br>Motif\u00a0: ${e(t.motif ?? 'non précisé')}.<br>Tu peux le modifier et le renvoyer pendant 6\u00a0mois.`, retire: () => 'Avis retiré.',
+    };
+    const actions = (attribut, id, lieu) => `<div class="actions"><button type="button" data-modifier="${attribut}" data-id="${e(id)}" aria-label="Modifier l’avis sur ${e(lieu)}">Modifier</button><button type="button" data-retirer="${attribut}" data-id="${e(id)}" aria-label="Retirer l’avis sur ${e(lieu)}">Retirer</button></div>`;
+    function lister() {
+      const vrais = tickets().filter((t) => t.etat !== 'aEcrire').sort((a, b) => (b.date ?? '').localeCompare(a.date ?? ''));
+      $('#mes-avis').innerHTML = vrais.map((t) => `<article class="avis">${sceau(t.id)}<div><h3><a href="lieu.html?id=${encodeURIComponent(t.lieu.id)}">${e(t.lieu.nom)}</a></h3>${t.note ? note(t.note) : ''}${t.texte ? `<p class="texte">${e(t.texte).replaceAll('&#10;', '<br>').replaceAll('\n', '<br>')}</p>` : ''}${t.date ? `<p class="doux">Vécu le ${date(t.date)}</p>` : ''}${t.visite && t.etat !== 'retire' ? '<p class="doux">Visite confirmée.<br>Elle ne compte pas dans la note.</p>' : ''}<p class="doux">${resume[t.etat]?.(t) ?? ''}</p>${t.reponse ? `<div class="reponse"><strong>Réponse du commerce</strong>${e(t.reponse.texte).replaceAll('\n', '<br>')}</div>` : ''}${t.etat === 'retire' ? '' : actions('ticket', t.id, t.lieu.nom)}</div></article>`).join('')
+        + avis.map((a) => { const c = trouver(a.commerce); return `<article class="avis">${sceau(a.sceau)}<div><h3><a href="commerce.html?id=${encodeURIComponent(c.id)}">${e(c.nom)}</a></h3>${note(a.note)}<p class="texte">${e(a.texte)}</p><p class="doux">Vécu le ${date(a.vecu)}</p>${actions('exemple', a.commerce, c.nom)}</div></article>`; }).join('')
+        || '<p class="doux" style="margin-top:18px">Tu n’as pas encore laissé d’avis.</p>';
+    }
+
+    const saisie = $('#saisie'), formulaire = $('[data-saisie=avis]'), photo = $('#photo'), oups = $('#saisie-erreur');
+    function ouvrirSaisie(etape) { oups.textContent = ''; saisie.hidden = false; for (const d of saisie.querySelectorAll('[data-saisie]')) d.hidden = d.dataset.saisie !== etape; const h = $(`[data-saisie=${etape}] h3`); h.focus({ preventScroll: true }); saisie.scrollIntoView({ block: 'nearest' }); }
+    function fermerSaisie() { edition = null; saisie.hidden = true; oups.textContent = photo.value = ''; formulaire.reset(); }
+    function remplir({ nom, adresse = '', n, texte = '', jour, min = '', max = '', suite, bouton, dateFixe = false }) {
+      const auj = new Date().toLocaleDateString('sv-SE'), champ = $('#saisie-date'); formulaire.reset();
+      $('#saisie-lieu').textContent = nom; $('#saisie-adresse').textContent = adresse; $('#saisie-texte').value = texte; if (n) formulaire.elements.note.value = n;
+      champ.min = min; champ.max = max && max < auj ? max : auj; champ.value = jour ?? champ.max; $('#saisie-jour').hidden = champ.disabled = dateFixe; $('#saisie-suite').innerHTML = suite; $('#envoyer-avis').textContent = bouton; ouvrirSaisie('avis');
+    }
+    const ATTENTE = 'Rien ne part tout de suite.<br>Le moment est tiré au hasard, entre 1 et 48\u00a0h.<br>Personne ne peut deviner qui écrit d’après l’heure.';
+    function editerExemple(id, preuve) { const c = trouver(id), a = avis.find((x) => x.commerce === id); edition = { exemple: id, preuve: a?.preuve ?? preuve }; remplir({ nom: c.nom, adresse: c.adresse, n: a?.note, texte: a?.texte, jour: a?.vecu, suite: 'Commerce fictif\u00a0: cet avis reste dans ton compte.', bouton: 'Enregistrer mon avis' }); }
+    const finDeMois = (mois) => { const [a, m] = mois.split('-').map(Number); return new Date(Date.UTC(a, m, 0)).toISOString().slice(0, 10); };
+    function editerTicket(t) { edition = { ticket: t }; const parti = enLigne(t); remplir({ nom: t.lieu.nom, adresse: t.lieu.adresse, n: t.note, texte: t.texte, jour: t.date, min: `${t.mois}-01`, dateFixe: parti, max: t.visite ? finDeMois(t.mois) : '', suite: parti ? 'Le nouveau texte est relu avant d’être visible.<br>L’ancien disparaît tout de suite.' : (t.visite ? 'Une visite ne compte pas dans la note.<br><br>' : '') + ATTENTE, bouton: parti ? 'Envoyer la modification' : 'Enregistrer mon avis' }); }
+
+    /** Ce que le QR code ouvre. Lire un code ne l'utilise pas. */
+    async function ouvrirCode(lu) {
+      if (lu.exemple) { if (!commerces.some((c) => c.id === lu.exemple)) throw new Error('Ce commerce n’est pas sur LegitBy.'); return editerExemple(lu.exemple, lu.preuve); }
+      if (!serveur) throw new Error('Les vrais codes ne sont pas encore ouverts.\nCette démonstration n’a pas de serveur.');
+      const m = await charger(), visite = lu.code.includes('.'), t = await m.lire(lu.code).catch((x) => { throw visite && x.statut === 400 ? new Error('Ce code a changé.\nScanne celui qui est affiché maintenant.') : x; });
+      // Le code du comptoir change toutes les 5 minutes : un autre code, le même jour, reste la même visite.
+      const meme = (x) => x.id === t.id || (visite && x.visite && x.lieu.id === t.lieu.id && x.date === t.date && x.etat !== 'retire'), deja = tickets().find(meme);
+      if (deja?.etat === 'retire') throw new Error(`Tu as retiré ton avis sur ${visite ? 'cette visite' : 'cet achat'}.\nLe code a déjà servi.`);
+      if (deja) return editerTicket(deja);
+      if (!contenu.retrait) throw new Error('Il manque ta pièce d’identité.\nLis-la une fois dans l’appli LegitBy, puis reviens ici.');
+      let chantier = ici.chantiers.find(meme);
+      if (visite && !chantier?.achat) { chantier = await m.echanger(t); await garderIci({ chantiers: remplacer(ici.chantiers, chantier) }); } // Tout de suite : dans dix minutes, ce code ne vaudra plus rien.
+      editerTicket(chantier ?? t); enFile(() => prendreBons(m)).catch(() => {}); // D'avance : pas au moment où l'avis s'écrit.
+    }
+    async function prendreBons(m) { const bons = ici.bons.filter((b) => m.encoreBon(b)); if (!bons.length) await garderIci({ bons: await m.bons(contenu.retrait, 2) }); }
+    async function enregistrer() {
+      const n = Number(formulaire.elements.note.value), texte = $('#saisie-texte').value, jour = $('#saisie-date').value, { exemple, preuve } = edition;
+      if (exemple) return garder((c) => { const a = c.avis.find((x) => x.commerce === exemple); return { avis: [{ sceau: enB64(crypto.getRandomValues(new Uint8Array(16))), ...a, commerce: exemple, note: n, texte: texte.trim(), vecu: jour, preuve, ecrit: Date.now() / 1000 - 978_307_200 }, ...c.avis.filter((x) => x !== a)] }; });
+      const m = await charger(); fusion = m.fusionner; let t = tickets().find((x) => x.id === edition.ticket.id) ?? edition.ticket;
+      if (m.du(t)) t = await m.suivre(t).catch((x) => { if (x.statut !== 404) throw x; return t; }); // Peut-être déjà envoyé par un autre appareil.
+      if (enLigne(t)) return apprendre(await m.modifier(t, n, texte));
+      if (!t.achat || !t.personne || !m.encoreBon(t.personne) || t.etat === 'echec') { // Chaque étape est gardée avant la suivante : une coupure ne perd pas le ticket.
+        const poser = async (neuf) => { t = neuf; await garderIci({ chantiers: remplacer(ici.chantiers, t) }); };
+        await poser(t); await poser(await m.echanger(t));
+        await prendreBons(m); const bons = ici.bons.filter((b) => m.encoreBon(b)), personne = bons.pop(); await garderIci({ bons }); await poser({ ...t, personne });
+      }
+      t = await m.preparer(t, { note: n, texte, date: jour, personne: t.personne });
+      await garder((c) => ({ tickets: m.fusionner([t], c.tickets ?? []) })); await garderIci({ chantiers: ici.chantiers.filter((x) => x.id !== t.id) }); reveiller();
+    }
+    async function retirer(genre, id) {
+      if (genre === 'exemple') { if (confirm('Retirer cet avis d’exemple ?')) await garder((c) => ({ avis: c.avis.filter((a) => a.commerce !== id) })); return; }
+      const m = await charger(); fusion = m.fusionner; let t = tickets().find((x) => x.id === id); if (!t) return;
+      if (!confirm(`Retirer ton avis ?\n${enLigne(t) ? 'Il disparaîtra de la page du commerce.' : 'Il n’est pas encore parti.'}\nTon code a déjà servi : tu ne pourras pas en écrire un autre sur ${t.visite ? 'cette visite' : 'cet achat'}.`)) return;
+      if (m.du(t)) t = await m.suivre(t).catch((x) => { if (x.statut !== 404) throw x; return t; });
+      if (enLigne(t)) return apprendre(await m.effacer(t));
+      const fin = m.annuler(t); await garder((c) => ({ tickets: m.fusionner([fin], c.tickets ?? []) }));
+    }
+    /** Le lien « Laisser un avis sur ce site » de la page du ticket. Le code quitte aussitôt la barre d'adresse. */
+    let recu = location.hash.match(/^#(?:ticket=([\w-]{22})|visite=([\w-]{1,40}\.[\w-]{22}))$/)?.slice(1).find(Boolean); if (recu) history.replaceState(null, '', location.pathname);
+    function ouvrirLien() { if (!recu || !compte) return; const code = recu; recu = null; tenter(() => ouvrirCode({ code })); }
+    const dire = (x) => (x.name === 'NotAllowedError' ? 'Demande annulée ou expirée.' : x instanceof TypeError ? 'Le serveur ne répond pas. Réessaie.' : x.name === 'NotSupportedError' ? 'Ce navigateur est trop ancien pour signer un avis.\nMets-le à jour, ou utilise l’appli.' : x.name === 'OperationError' ? 'Tes avis n’ont pas pu être déchiffrés.' : x.message);
+    /** Comme `agir`, avec l'erreur affichée là où la personne écrit. */
+    async function tenter(action) {
+      const tous = [...boutons, ...saisie.querySelectorAll('button'), ...$('#mes-avis').querySelectorAll('button')]; oups.textContent = ''; for (const b of tous) b.disabled = true;
+      try { await enFile(action); return true; } catch (x) { if (saisie.hidden) ouvrirSaisie('photo'); oups.textContent = dire(x); return false; } finally { for (const b of tous) b.disabled = false; }
+    }
+    $('#ajouter-avis').addEventListener('click', () => { fermerSaisie(); ouvrirSaisie('photo'); });
+    for (const b of saisie.querySelectorAll('[data-fermer]')) b.addEventListener('click', () => { fermerSaisie(); $('#ajouter-avis').focus(); });
+    photo.addEventListener('change', async () => { const f = photo.files[0]; if (!f) return; await tenter(async () => ouvrirCode(await (await charger()).lirePhoto(f, location.hostname))); photo.value = ''; });
+    formulaire.addEventListener('submit', async (ev) => { ev.preventDefault(); if (await tenter(enregistrer)) { fermerSaisie(); montrer(); } });
+    $('#mes-avis').addEventListener('click', async (ev) => {
+      const { modifier, retirer: genre, id } = ev.target.closest('button')?.dataset ?? {};
+      if (modifier) { fermerSaisie(); if (modifier === 'exemple') editerExemple(id); else editerTicket(tickets().find((t) => t.id === id)); }
+      if (genre && await tenter(() => retirer(genre, id))) { fermerSaisie(); montrer(); }
+    });
     const agir = (id, action) => $(id).addEventListener('click', async () => {
       erreur.textContent = ''; for (const b of boutons) b.disabled = true;
-      try { await action(); montrer(); } catch (x) {
-        erreur.textContent = x.name === 'NotAllowedError' ? 'Demande annulée ou expirée.' : x instanceof TypeError ? 'Le serveur ne répond pas. Réessaie.' : x.name === 'OperationError' ? 'Tes avis n’ont pas pu être déchiffrés.' : x.message;
+      try { await enFile(action); montrer(); } catch (x) {
+        erreur.textContent = dire(x);
       } finally { for (const b of boutons) b.disabled = false; }
     });
     if (!globalThis.PublicKeyCredential?.parseCreationOptionsFromJSON) {
@@ -284,7 +422,7 @@ const pages = {
       }
       const cree = await appeler('creer/fin', sansSecret(reponse));
       if (!resultat.results?.first) return ouvrir(); // Certains appareils donnent le secret à la première ouverture seulement.
-      compte = cree; cle = await preparerCle(resultat.results.first); lire({}); await retenir();
+      compte = cree; cle = await preparerCle(resultat.results.first); lire({}); await retenir(); suivreOuverture();
     });
     // Le navigateur ne dit pas s'il n'y a aucune passkey ici ou si la personne a annulé : on couvre les deux cas.
     agir('#entrer', () => ouvrir().catch((x) => { throw x.name === 'NotAllowedError' ? new Error('Aucun compte ouvert.\nUne passkey ne marche qu’à l’adresse où elle a été créée.\nPas encore de compte ici ? Choisis « Créer mon compte ».') : x; }));
@@ -302,8 +440,8 @@ const pages = {
     reprendre();
     agir('#sortir', async () => { await appeler('sortir'); await oublier(); });
     agir('#supprimer', async () => {
-      if (!confirm('Supprimer ton compte ? C’est définitif. Tes avis publiés restent en ligne : retire-les d’abord dans l’appli si tu le souhaites.')) return;
-      const { passkey } = compte; await appeler('supprimer'); await oublier();
+      if (!confirm('Supprimer ton compte ? C’est définitif. Tes avis publiés restent en ligne : retire-les d’abord si tu le souhaites.')) return;
+      const { passkey } = compte; await appeler('supprimer'); await coffre('readwrite', (s) => s.delete(`ici:${passkey}`)).catch(() => {}); await oublier();
       await PublicKeyCredential.signalUnknownCredential?.({ rpId: location.hostname, credentialId: passkey }).catch(() => {});
     });
   },
@@ -350,6 +488,8 @@ const pages = {
     await montrer();
   },
 };
+/** Le nom de la passkey, dans le trousseau de la personne. À la milliseconde, pour ne pas confondre deux comptes. Il n'est gardé nulle part ici. */
+const nomDuCompte = (d = new Date()) => `Compte du ${d.toLocaleDateString('fr-FR').replaceAll('/', ' ')} à ${d.toLocaleTimeString('fr-FR')}.${String(d.getMilliseconds()).padStart(3, '0')}`;
 /** En ligne, la démonstration n'a pas de serveur : le compte reste dans ce navigateur et la signature n'est pas contrôlée. */
 function sansServeur() {
   const lire = () => JSON.parse(localStorage.getItem('legitby-comptes') || '{}');
@@ -358,7 +498,7 @@ function sansServeur() {
   let ouvert = null;
   const actions = {
     'creer/debut': () => ({
-      rp: { name: 'LegitBy', id: location.hostname }, user: { id: alea(), name: `Compte du ${new Date().toLocaleDateString('fr-FR').replaceAll('/', ' ')}`, displayName: 'LegitBy' },
+      rp: { name: 'LegitBy', id: location.hostname }, user: { id: alea(), name: nomDuCompte(), displayName: 'LegitBy' },
       challenge: alea(), pubKeyCredParams: [-8, -7, -257].map((alg) => ({ type: 'public-key', alg })), attestation: 'none',
       authenticatorSelection: { residentKey: 'required', requireResidentKey: true, userVerification: 'required' },
     }),
