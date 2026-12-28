@@ -11,26 +11,28 @@
 <link rel="preload" href="../polices/mona-sans.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="alternate" hreflang="fr" href="https://legitby.you/contact.html">
 <link rel="alternate" hreflang="en" href="https://legitby.you/en/contact.html">
-<link rel="stylesheet" href="../style.css?v=ce14295bbb">
-<script src="theme.js?v=ce14295bbb"></script>
-<script type="module" src="legitby.js?v=ce14295bbb"></script>
-<script type="module" src="contact.js?v=ce14295bbb"></script>
+<link rel="stylesheet" href="../style.css?v=333ed7055c">
+<script src="theme.js?v=333ed7055c"></script>
+<script type="module" src="legitby.js?v=333ed7055c"></script>
+<script type="module" src="contact.js?v=333ed7055c"></script>
 </head>
 <body data-page="contact">
 <a class="saut" href="#contenu">Skip to content</a>
-<nav class="nav sur sombre" aria-label="Main"><a class="marque" href="index.html" translate="no">LegitBy</a><a href="index.html#explorer">Explore</a><a href="promesse.html"><span class="large">Our promise</span><span class="court">Promise</span></a><a href="fuites.html"><span class="large">Data leaks</span><span class="court">Leaks</span></a><a href="commercants.html">Shops</a><a href="entreprises.html">Business</a><a href="age.html"><span class="large">Age check</span><span class="court">Age</span></a><a class="compte" href="compte.html">My account</a></nav>
+<nav class="nav sur sombre" aria-label="Main"><a class="marque" href="index.html" translate="no">LegitBy</a><div class="pages"><a href="index.html#explorer">Explore</a><a href="promesse.html"><span class="large">Our promise</span><span class="court">Promise</span></a><a href="fuites.html"><span class="large">Data leaks</span><span class="court">Leaks</span></a><a href="commercants.html">Shops</a><a href="entreprises.html">Business</a><a href="age.html"><span class="large">Age check</span><span class="court">Age</span></a></div><button class="burger" type="button" aria-expanded="false" aria-controls="volet" aria-label="Menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button><div class="volet" id="volet"><a class="compte" href="compte.html">My account</a><div class="reglages"><p>Language</p><span class="langues"><a class="langue" href="../contact.html" hreflang="fr" lang="fr">Français</a><span aria-current="true" lang="en">English</span></span><p>Appearance</p></div></div></nav>
 <main id="contenu">
 
-<section class="bande rosee"><div class="age"><div><h1>Write to us</h1><p class="intro">A question, an idea, a problem?<br>Write your message here.<br>It opens in your email app, and you are the one who sends it.</p>
-<h2 style="font-size:1.35rem;margin-top:36px">What we receive</h2><p class="doux" style="margin-top:8px">Your message and your email address, so we can reply.<br>It is used for nothing else.<br>This site keeps nothing of what you write here.</p></div>
+<section class="bande rosee"><div class="age"><div><h1>Write to us</h1><p class="intro">A question, an idea, a problem?<br>Write to us here, and we will reply by email.</p>
+<h2 style="font-size:1.35rem;margin-top:36px">What we receive</h2><p class="doux" style="margin-top:8px">Your message and your email address, so we can reply.<br>It is used for nothing else.<br>The message is sent through the Web3Forms service.</p></div>
 <div class="carte">
-<form id="ecrire"><label for="sujet" style="font-weight:600">Subject</label><select class="champ" id="sujet" required><option value="">Choose a subject</option><option>A question about LegitBy</option><option>I run a shop</option><option>I represent a company</option><option>A site shows your logo without permission</option><option>My personal data</option><option>A problem on the site</option><option>Press</option><option>Something else</option></select>
+<form id="ecrire" novalidate><label for="sujet" style="font-weight:600">Subject</label><select class="champ" id="sujet" required><option value="">Choose a subject</option><option>A question about LegitBy</option><option>I run a shop</option><option>I represent a company</option><option>A site shows your logo without permission</option><option>My personal data</option><option>A problem on the site</option><option>Press</option><option>Something else</option></select>
+<label for="email" style="font-weight:600;display:block;margin-top:18px">Your email</label><input class="champ" id="email" type="email" required autocomplete="email" maxlength="200" style="margin-top:8px">
 <label for="message" style="font-weight:600;display:block;margin-top:18px">Your message</label><textarea id="message" required maxlength="1500" rows="7" autocomplete="off" aria-describedby="aide-message" style="margin:8px 0"></textarea><p class="doux" id="aide-message" style="margin-bottom:18px">Never send your ID, a password or a receipt code.</p>
-<p id="erreur-contact" role="alert" style="font-weight:560"></p><button class="bouton">Open my email app</button></form>
-<div id="suite" hidden><h2 tabindex="-1" style="font-size:1.5rem">Now it just needs sending</h2><p style="margin:10px 0 18px">Your email app opens with the message.<br>Did nothing open?<br>Copy it, then send it to this address:<br><a id="adresse" href="mailto:contact@legitby.you" translate="no">contact@legitby.you</a></p><div class="pile"><button class="bouton" type="button" id="copier">Copy the message</button><button class="bouton leger" type="button" id="revenir">Edit the message</button></div><p class="doux" id="copie" role="status" style="margin-top:12px"></p></div>
+<input class="cache" id="piege" type="checkbox" tabindex="-1" autocomplete="off" aria-hidden="true">
+<p id="erreur-contact" role="alert" style="font-weight:560"></p><button class="bouton">Send</button></form>
+<div id="suite" hidden><h2 tabindex="-1" style="font-size:1.5rem">Message sent</h2><p style="margin:10px 0 18px">Thank you.<br>We will reply by email.</p><button class="bouton leger" type="button" id="revenir">Write another message</button></div>
 </div></div></section>
 
 </main>
-<footer class="pied"><a class="marque" href="index.html" translate="no">LegitBy</a><span>Demo site. Shops, reviews and figures are fictional.</span><a href="promesse.html">Our promise</a><a href="espace.html">Shop area</a><a href="developpeurs.html">Developers</a><a href="contact.html">Contact</a><div class="reglages"><a class="langue" href="../contact.html" hreflang="fr" lang="fr">Français</a></div></footer>
+<footer class="pied"><a class="marque" href="index.html" translate="no">LegitBy</a><span>Demo site. Shops, reviews and figures are fictional.</span><a href="promesse.html">Our promise</a><a href="espace.html">Shop area</a><a href="developpeurs.html">Developers</a><a href="contact.html">Contact</a></footer>
 </body>
 </html>

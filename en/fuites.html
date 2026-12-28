@@ -11,19 +11,23 @@
 <link rel="preload" href="../polices/mona-sans.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="alternate" hreflang="fr" href="https://legitby.you/fuites.html">
 <link rel="alternate" hreflang="en" href="https://legitby.you/en/fuites.html">
-<link rel="stylesheet" href="../style.css?v=ce14295bbb">
-<script src="theme.js?v=ce14295bbb"></script>
-<script type="module" src="legitby.js?v=ce14295bbb"></script>
+<link rel="stylesheet" href="../style.css?v=333ed7055c">
+<script src="theme.js?v=333ed7055c"></script>
+<script type="module" src="legitby.js?v=333ed7055c"></script>
 </head>
 <body data-page="fuites">
 <a class="saut" href="#contenu">Skip to content</a>
-<nav class="nav sur sombre" aria-label="Main"><a class="marque" href="index.html" translate="no">LegitBy</a><a href="index.html#explorer">Explore</a><a href="promesse.html"><span class="large">Our promise</span><span class="court">Promise</span></a><a href="fuites.html" aria-current=page><span class="large">Data leaks</span><span class="court">Leaks</span></a><a href="commercants.html">Shops</a><a href="entreprises.html">Business</a><a href="age.html"><span class="large">Age check</span><span class="court">Age</span></a><a class="compte" href="compte.html">My account</a></nav>
+<nav class="nav sur sombre" aria-label="Main"><a class="marque" href="index.html" translate="no">LegitBy</a><div class="pages"><a href="index.html#explorer">Explore</a><a href="promesse.html"><span class="large">Our promise</span><span class="court">Promise</span></a><a href="fuites.html" aria-current=page><span class="large">Data leaks</span><span class="court">Leaks</span></a><a href="commercants.html">Shops</a><a href="entreprises.html">Business</a><a href="age.html"><span class="large">Age check</span><span class="court">Age</span></a></div><button class="burger" type="button" aria-expanded="false" aria-controls="volet" aria-label="Menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button><div class="volet" id="volet"><a class="compte" href="compte.html">My account</a><div class="reglages"><p>Language</p><span class="langues"><a class="langue" href="../fuites.html" hreflang="fr" lang="fr">Français</a><span aria-current="true" lang="en">English</span></span><p>Appearance</p></div></div></nav>
 <main id="contenu">
 
-<section class="bande sombre"><div class="titre"><h1>Has your company had a data leak?</h1><p class="intro">Your customers no longer know if it is you.<br>Give them a way to check.</p><ul class="liste"><li>Texts, emails and calls.</li><li>One line to add to your templates. Your variables and tracking links are not a problem.</li><li>You send us no customer file.</li><li>Before accepting a company, we check that it exists, its site and its representative.</li></ul></div>
-<div class="commerces" style="gap:36px"><div><h3>What LegitBy proves</h3><p class="doux" style="margin-top:8px">That you really wrote this line, to this customer, on this day.</p></div><div><h3>What LegitBy doesn’t do</h3><p class="doux" style="margin-top:8px">Guarantee the rest of the message.<br>Claim that a message is a scam.<br>Protect a customer who has not linked you.</p></div></div>
+<section class="bande sombre"><div class="age"><div><h1>Has your company had a data leak?</h1><p class="intro">Your customers no longer know if it is you.<br>Give them a way to check.</p><ul class="liste"><li>Texts, emails and calls.</li><li>One line to add to your templates. Your variables and tracking links are not a problem.</li><li>You send us no customer file.</li><li>Before accepting a company, we check that it exists, its site and its representative.</li></ul></div>
+<div class="carte vitrine"><h2 style="font-size:1.6rem">What your customer sees</h2>
+<div class="encadre"><p class="doux">You wrote to them</p><p class="badge">Livraisons Martinet did write to you.</p></div>
+<div class="encadre"><p class="doux">A scammer wrote to them</p><p class="badge aucune">No proof.</p></div>
+<p><a class="bouton" href="#test">Take the test</a></p><p class="doux">Example with an imaginary delivery company.</p></div></div>
+<div class="age" style="align-items:start;margin-top:48px"><div><h3>What LegitBy proves</h3><p class="doux" style="margin-top:8px">That you really wrote this line, to this customer, on this day.</p></div><div><h3>What LegitBy doesn’t do</h3><p class="doux" style="margin-top:8px">Guarantee the rest of the message.<br>Claim that a message is a scam.<br>Protect a customer who has not linked you.</p></div></div>
 <p style="margin-top:26px"><a href="entreprises.html">See the service for companies and its prices</a></p><p class="fictif">Service in preparation. No real company is linked yet.</p></section>
-<section class="bande rosee"><div class="age"><div><h2>Your data has leaked. Is this message real?</h2><p class="intro">A scammer may know your name, your address and your real order.<br>They cannot make the proof.<br>Try it with an imaginary delivery company.</p></div>
+<section class="bande rosee" id="test"><div class="age"><div><h2>Your data has leaked. Is this message real?</h2><p class="intro">A scammer may know your name, your address and your real order.<br>They cannot make the proof.<br>Try it with an imaginary delivery company.</p></div>
 <div class="carte">
 <div data-pas="1"><h2 tabindex="-1" style="font-size:1.6rem">Which one is real?</h2><div class="filtres" role="group" aria-label="Type of message"><button data-canal="sms" aria-pressed="true">Text</button><button data-canal="mail" aria-pressed="false">Email</button><button data-canal="appel" aria-pressed="false">Call</button></div><div class="pile" id="recus"></div></div>
 <div data-pas="2" id="verdict" hidden><h2 tabindex="-1" style="font-size:1.6rem"></h2><p class="encadre" id="signe" style="margin-top:16px"></p><p id="conseil" style="margin:16px 0 22px"></p><button class="bouton leger" id="encore">Try another message</button></div>
@@ -35,6 +39,6 @@
 </div></section>
 
 </main>
-<footer class="pied"><a class="marque" href="index.html" translate="no">LegitBy</a><span>Demo site. Shops, reviews and figures are fictional.</span><a href="promesse.html">Our promise</a><a href="espace.html">Shop area</a><a href="developpeurs.html">Developers</a><a href="contact.html">Contact</a><div class="reglages"><a class="langue" href="../fuites.html" hreflang="fr" lang="fr">Français</a></div></footer>
+<footer class="pied"><a class="marque" href="index.html" translate="no">LegitBy</a><span>Demo site. Shops, reviews and figures are fictional.</span><a href="promesse.html">Our promise</a><a href="espace.html">Shop area</a><a href="developpeurs.html">Developers</a><a href="contact.html">Contact</a></footer>
 </body>
 </html>

@@ -17,6 +17,17 @@
       groupe.append(b); return [nom, b];
     });
     const montrer = () => { for (const [nom, b] of boutons) b.setAttribute('aria-pressed', nom === actuel); };
-    montrer(); place.prepend(groupe);
+    montrer(); place.append(groupe);
+    // Le menu : un appui l'ouvre. Échap ou un appui ailleurs le ferme.
+    const menu = document.querySelector('.nav'), burger = menu.querySelector('.burger');
+    const ouvrir = (oui) => { menu.classList.toggle('ouvert', oui); burger.setAttribute('aria-expanded', oui); };
+    burger.addEventListener('click', (ev) => {
+      const oui = !menu.classList.contains('ouvert'); ouvrir(oui);
+      // Au clavier, on arrive directement sur le premier choix.
+      if (oui && !ev.detail) [...menu.querySelectorAll(matchMedia('(max-width: 720px)').matches ? '.pages a' : '.volet a')][0]?.focus();
+    });
+    menu.addEventListener('click', (ev) => { if (ev.target.closest('a')) ouvrir(false); });
+    addEventListener('keydown', (ev) => { if (ev.key === 'Escape' && menu.classList.contains('ouvert')) { ouvrir(false); burger.focus(); } });
+    addEventListener('pointerdown', (ev) => { if (!menu.contains(ev.target)) ouvrir(false); });
   });
 })();

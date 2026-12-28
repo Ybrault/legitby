@@ -11,26 +11,28 @@
 <link rel="preload" href="polices/mona-sans.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="alternate" hreflang="fr" href="https://legitby.you/contact.html">
 <link rel="alternate" hreflang="en" href="https://legitby.you/en/contact.html">
-<link rel="stylesheet" href="style.css?v=ce14295bbb">
-<script src="theme.js?v=ce14295bbb"></script>
-<script type="module" src="legitby.js?v=ce14295bbb"></script>
-<script type="module" src="contact.js?v=ce14295bbb"></script>
+<link rel="stylesheet" href="style.css?v=333ed7055c">
+<script src="theme.js?v=333ed7055c"></script>
+<script type="module" src="legitby.js?v=333ed7055c"></script>
+<script type="module" src="contact.js?v=333ed7055c"></script>
 </head>
 <body data-page="contact">
 <a class="saut" href="#contenu">Aller au contenu</a>
-<nav class="nav sur sombre" aria-label="Principale"><a class="marque" href="index.html" translate="no">LegitBy</a><a href="index.html#explorer">Explorer</a><a href="promesse.html"><span class="large">La promesse</span><span class="court">Promesse</span></a><a href="fuites.html">Fuites<span class="large"> de données</span></a><a href="commercants.html">Commerçants</a><a href="entreprises.html">Entreprises</a><a href="age.html"><span class="large">Preuve d’âge</span><span class="court">Âge</span></a><a class="compte" href="compte.html">Mon compte</a></nav>
+<nav class="nav sur sombre" aria-label="Principale"><a class="marque" href="index.html" translate="no">LegitBy</a><div class="pages"><a href="index.html#explorer">Explorer</a><a href="promesse.html"><span class="large">La promesse</span><span class="court">Promesse</span></a><a href="fuites.html">Fuites<span class="large"> de données</span></a><a href="commercants.html">Commerçants</a><a href="entreprises.html">Entreprises</a><a href="age.html"><span class="large">Preuve d’âge</span><span class="court">Âge</span></a></div><button class="burger" type="button" aria-expanded="false" aria-controls="volet" aria-label="Menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button><div class="volet" id="volet"><a class="compte" href="compte.html">Mon compte</a><div class="reglages"><p>Langue</p><span class="langues"><span aria-current="true" lang="fr">Français</span><a class="langue" href="en/contact.html" hreflang="en" lang="en">English</a></span><p>Affichage</p></div></div></nav>
 <main id="contenu">
 
-<section class="bande rosee"><div class="age"><div><h1>Nous écrire</h1><p class="intro">Une question, une idée, un problème ?<br>Écrivez votre message ici.<br>Il s’ouvre dans votre messagerie, et c’est vous qui l’envoyez.</p>
-<h2 style="font-size:1.35rem;margin-top:36px">Ce que nous recevons</h2><p class="doux" style="margin-top:8px">Votre message et votre adresse e-mail, pour vous répondre.<br>Elle ne sert à rien d’autre.<br>Ce site ne garde rien de ce que vous écrivez ici.</p></div>
+<section class="bande rosee"><div class="age"><div><h1>Nous écrire</h1><p class="intro">Une question, une idée, un problème ?<br>Écrivez-nous ici, nous vous répondrons par e-mail.</p>
+<h2 style="font-size:1.35rem;margin-top:36px">Ce que nous recevons</h2><p class="doux" style="margin-top:8px">Votre message et votre adresse e-mail, pour vous répondre.<br>Elle ne sert à rien d’autre.<br>L’envoi passe par le service Web3Forms.</p></div>
 <div class="carte">
-<form id="ecrire"><label for="sujet" style="font-weight:600">Sujet</label><select class="champ" id="sujet" required><option value="">Choisir un sujet</option><option>Une question sur LegitBy</option><option>Je tiens un commerce</option><option>Je représente une entreprise</option><option>Un site affiche votre logo sans droit</option><option>Mes données personnelles</option><option>Un problème sur le site</option><option>Presse</option><option>Autre sujet</option></select>
+<form id="ecrire" novalidate><label for="sujet" style="font-weight:600">Sujet</label><select class="champ" id="sujet" required><option value="">Choisir un sujet</option><option>Une question sur LegitBy</option><option>Je tiens un commerce</option><option>Je représente une entreprise</option><option>Un site affiche votre logo sans droit</option><option>Mes données personnelles</option><option>Un problème sur le site</option><option>Presse</option><option>Autre sujet</option></select>
+<label for="email" style="font-weight:600;display:block;margin-top:18px">Votre e-mail</label><input class="champ" id="email" type="email" required autocomplete="email" maxlength="200" style="margin-top:8px">
 <label for="message" style="font-weight:600;display:block;margin-top:18px">Votre message</label><textarea id="message" required maxlength="1500" rows="7" autocomplete="off" aria-describedby="aide-message" style="margin:8px 0"></textarea><p class="doux" id="aide-message" style="margin-bottom:18px">N’envoyez jamais votre pièce d’identité, ni un mot de passe, ni un code de ticket.</p>
-<p id="erreur-contact" role="alert" style="font-weight:560"></p><button class="bouton">Ouvrir ma messagerie</button></form>
-<div id="suite" hidden><h2 tabindex="-1" style="font-size:1.5rem">Il reste à l’envoyer</h2><p style="margin:10px 0 18px">Votre messagerie s’ouvre avec le message.<br>Rien ne s’est ouvert ?<br>Copiez-le, puis envoyez-le à cette adresse :<br><a id="adresse" href="mailto:contact@legitby.you" translate="no">contact@legitby.you</a></p><div class="pile"><button class="bouton" type="button" id="copier">Copier le message</button><button class="bouton leger" type="button" id="revenir">Modifier le message</button></div><p class="doux" id="copie" role="status" style="margin-top:12px"></p></div>
+<input class="cache" id="piege" type="checkbox" tabindex="-1" autocomplete="off" aria-hidden="true">
+<p id="erreur-contact" role="alert" style="font-weight:560"></p><button class="bouton">Envoyer</button></form>
+<div id="suite" hidden><h2 tabindex="-1" style="font-size:1.5rem">Message envoyé</h2><p style="margin:10px 0 18px">Merci.<br>Nous vous répondrons par e-mail.</p><button class="bouton leger" type="button" id="revenir">Écrire un autre message</button></div>
 </div></div></section>
 
 </main>
-<footer class="pied"><a class="marque" href="index.html" translate="no">LegitBy</a><span>Site de démonstration. Commerces, avis et chiffres fictifs.</span><a href="promesse.html">La promesse</a><a href="espace.html">Espace commerçant</a><a href="developpeurs.html">Page technique</a><a href="contact.html">Contact</a><div class="reglages"><a class="langue" href="en/contact.html" hreflang="en" lang="en">English</a></div></footer>
+<footer class="pied"><a class="marque" href="index.html" translate="no">LegitBy</a><span>Site de démonstration. Commerces, avis et chiffres fictifs.</span><a href="promesse.html">La promesse</a><a href="espace.html">Espace commerçant</a><a href="developpeurs.html">Page technique</a><a href="contact.html">Contact</a></footer>
 </body>
 </html>
