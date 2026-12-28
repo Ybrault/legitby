@@ -1,0 +1,64 @@
+{
+  "avertissement": "Fictional shops, reviews and figures, for the demo.",
+  "commerces": [
+    {
+      "id": "fournil", "nom": "Le Fournil des Tilleuls", "type": "Bakery", "adresse": "14 rue des Tilleuls", "ville": "Nantes", "lat": 47.2189, "lon": -1.5592, "teinte": "#e9b872",
+      "repartition": [2, 3, 9, 38, 71], "sansPreuve": 17, "codes": 412,
+      "groupes": { "Age": [["Aged 15 to 29", 24, 4.5], ["Aged 30 to 49", 41, 4.4], ["Aged 50 and over", 33, 4.2]], "Gender": [["Women", 52, 4.4], ["Men", 40, 4.3]], "Occupation": [["Employees", 28, 4.5], ["Managers", 22, 4.2], ["Retired", 14, null]] },
+      "avis": [
+        { "id": "f1", "note": 5, "preuve": "achat", "vecu": "2026-12-19", "publie": "2026-12-21", "texte": "Baguette still warm at 6 pm, and the assistant offered to slice the bread without being asked. The queue moves fast." },
+        { "id": "f2", "note": 4, "preuve": "achat", "vecu": "2026-12-12", "publie": "2026-12-14", "texte": "Very good sourdough. The galette was a little dry that day.", "reponse": "Thank you for your feedback. The batch on the 12th was overbaked, we have corrected the oven setting." },
+        { "id": "f3", "note": 5, "preuve": "visite", "vecu": "2026-12-06", "publie": "2026-12-07", "texte": "Clean shop, prices shown everywhere, allergens on every label." },
+        { "id": "f4", "note": 2, "preuve": "achat", "vecu": "2026-11-28", "publie": "2026-11-30", "texte": "Cake order ready 40 minutes late. The cake was good, but the wait spoiled the surprise." },
+        { "id": "f5", "note": 1, "preuve": "aucune", "vecu": "2026-11-20", "publie": "2026-11-21", "texte": "Overbaked bread and a cold welcome." }
+      ]
+    },
+    {
+      "id": "garage", "nom": "Garage Bellevue", "type": "Car repair", "adresse": "3 quai de Bellevue", "ville": "Nantes", "lat": 47.2051, "lon": -1.5473, "teinte": "#8fb7d9",
+      "repartition": [4, 5, 8, 22, 29], "sansPreuve": 9, "codes": 188,
+      "groupes": { "Age": [["Aged 15 to 29", 11, null], ["Aged 30 to 49", 27, 4.1], ["Aged 50 and over", 21, 3.9]], "Gender": [["Women", 23, 3.8], ["Men", 34, 4.1]], "Occupation": [["Employees", 21, 4.0], ["Managers", 12, null], ["Retired", 9, null]] },
+      "avis": [
+        { "id": "g1", "note": 5, "preuve": "achat", "vecu": "2026-12-15", "publie": "2026-12-16", "texte": "Quote respected to the euro. They showed me the worn brake pads before changing them." },
+        { "id": "g2", "note": 3, "preuve": "achat", "vecu": "2026-12-03", "publie": "2026-12-05", "texte": "Solid work, but the car was returned a day late and no one called." },
+        { "id": "g3", "note": 4, "preuve": "achat", "vecu": "2026-11-18", "publie": "2026-11-19", "texte": "Check before the roadworthiness test done in an hour. Clear explanations.", "reponse": "Thank you. The one-hour appointment is now available every morning." }
+      ]
+    },
+    {
+      "id": "hotel", "nom": "Hôtel du Quai Blanc", "type": "Hotel", "adresse": "27 quai Blanc", "ville": "Saint-Malo", "lat": 48.6493, "lon": -2.0257, "teinte": "#9ccfc4",
+      "repartition": [1, 2, 6, 31, 52], "sansPreuve": 22, "codes": 240,
+      "groupes": { "Age": [["Aged 15 to 29", 20, 4.6], ["Aged 30 to 49", 38, 4.4], ["Aged 50 and over", 25, 4.3]], "Gender": [["Women", 44, 4.5], ["Men", 37, 4.4]], "Occupation": [["Employees", 23, 4.5], ["Managers", 31, 4.3], ["Retired", 12, null]] },
+      "avis": [
+        { "id": "h1", "note": 5, "preuve": "achat", "vecu": "2026-12-08", "publie": "2026-12-11", "texte": "Quiet room on the courtyard side, exactly like the photos. Breakfast with real salted butter." },
+        { "id": "h2", "note": 4, "preuve": "achat", "vecu": "2026-11-23", "publie": "2026-11-25", "texte": "Very good bed. The lift is narrow, good to know if you come with a pushchair." }
+      ]
+    },
+    {
+      "id": "table", "nom": "La Table d’Inès", "type": "Restaurant", "adresse": "8 rue du Bouffay-Neuf", "ville": "Nantes", "lat": 47.2146, "lon": -1.5531, "teinte": "#e88f7a",
+      "repartition": [3, 6, 14, 40, 33], "sansPreuve": 31, "codes": 355,
+      "groupes": { "Age": [["Aged 15 to 29", 26, 4.2], ["Aged 30 to 49", 39, 4.0], ["Aged 50 and over", 20, 3.7]], "Gender": [["Women", 45, 4.0], ["Men", 38, 4.0]], "Occupation": [["Employees", 25, 4.1], ["Managers", 33, 3.9], ["Retired", 10, null]] },
+      "avis": [
+        { "id": "t1", "note": 4, "preuve": "achat", "vecu": "2026-12-17", "publie": "2026-12-18", "texte": "Generous lunch menu, served in 40 minutes. The room is noisy when full." },
+        { "id": "t2", "note": 5, "preuve": "visite", "vecu": "2026-12-10", "publie": "2026-12-12", "texte": "The vegetarian dish is not just a plate of vegetables. At last." },
+        { "id": "t3", "note": 2, "preuve": "achat", "vecu": "2026-11-29", "publie": "2026-12-01", "texte": "Booking lost on arrival, 25 minutes’ wait. The food, though, was good." }
+      ]
+    },
+    {
+      "id": "librairie", "nom": "Librairie Grand Large", "type": "Bookshop", "adresse": "19 rue de la Marine", "ville": "Lorient", "lat": 47.7482, "lon": -3.3661, "teinte": "#c9b3e0",
+      "repartition": [0, 0, 1, 1, 1], "sansPreuve": 6, "codes": 12,
+      "groupes": { "Age": [["Aged 15 to 29", 1, null], ["Aged 30 to 49", 2, null], ["Aged 50 and over", 0, null]] },
+      "avis": [
+        { "id": "l1", "note": 5, "preuve": "achat", "vecu": "2026-12-20", "publie": "2026-12-22", "texte": "I described a book whose title I had forgotten. Found in two minutes." },
+        { "id": "l2", "note": 4, "preuve": "aucune", "vecu": "2026-12-13", "publie": "2026-12-13", "texte": "Lovely children’s section, with armchairs to read in." }
+      ]
+    },
+    {
+      "id": "cave", "nom": "Cave du Vieux Pont", "type": "Wine shop", "adresse": "2 place du Vieux Pont", "ville": "Angers", "lat": 47.4729, "lon": -0.5561, "teinte": "#d98ca4",
+      "repartition": [1, 1, 5, 19, 27], "sansPreuve": 8, "codes": 131,
+      "groupes": { "Age": [["Aged 18 to 29", 12, null], ["Aged 30 to 49", 24, 4.4], ["Aged 50 and over", 13, null]], "Gender": [["Women", 21, 4.3], ["Men", 27, 4.4]] },
+      "avis": [
+        { "id": "c1", "note": 5, "preuve": "achat", "vecu": "2026-12-22", "publie": "2026-12-23", "texte": "Good advice, for a budget of €12. No pressure to spend more." },
+        { "id": "c2", "note": 4, "preuve": "achat", "vecu": "2026-12-05", "publie": "2026-12-08", "texte": "Good selection of small producers. Opening hours a little short." }
+      ]
+    }
+  ]
+}

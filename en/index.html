@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>LegitBy: reviews by real people</title>
+<meta name="description" content="Reviews written by real people, who really were customers, without anyone knowing who they are.">
+<meta property="og:title" content="LegitBy, real reviews without saying who you are">
+<meta property="og:description" content="A demo to try. Tell me what you think.">
+<meta property="og:image" content="https://legitby.you/partage.png">
+<meta property="og:url" content="https://legitby.you/en/">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#4a0f26">
+<link rel="icon" href="../icone.svg" type="image/svg+xml">
+<link rel="preload" href="../polices/mona-sans.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="alternate" hreflang="fr" href="https://legitby.you/index.html">
+<link rel="alternate" hreflang="en" href="https://legitby.you/en/index.html">
+<link rel="stylesheet" href="../style.css?v=ce14295bbb">
+<script src="theme.js?v=ce14295bbb"></script>
+<script type="module" src="legitby.js?v=ce14295bbb"></script>
+</head>
+<body data-page="accueil">
+<a class="saut" href="#contenu">Skip to content</a>
+<nav class="nav sur sombre" aria-label="Main"><a class="marque" href="index.html" translate="no">LegitBy</a><a href="index.html#explorer">Explore</a><a href="promesse.html"><span class="large">Our promise</span><span class="court">Promise</span></a><a href="fuites.html"><span class="large">Data leaks</span><span class="court">Leaks</span></a><a href="commercants.html">Shops</a><a href="entreprises.html">Business</a><a href="age.html"><span class="large">Age check</span><span class="court">Age</span></a><a class="compte" href="compte.html">My account</a></nav>
+<main id="contenu">
+
+<header class="heros sombre"><div class="heros-grille">
+  <div class="texte">
+    <h1>A real person wrote this review. We don’t know who.</h1>
+    <p class="intro">Every author proves they exist with their ID, without giving us their name.<br>Less data, more trust.</p>
+    <form class="recherche" id="recherche" role="search"><label class="cache" for="q">Search for a shop or a town</label><input id="q" type="search" maxlength="80" placeholder="Bakery, hotel, Nantes…" autocomplete="off"><button class="bouton">Search</button></form>
+  </div>
+  <div class="scene"><canvas id="toile" aria-hidden="true"></canvas><div class="scene-carte" id="carte-scene"></div></div>
+</div></header>
+
+<section class="bande"><div class="titre"><h2>A drawing instead of your name</h2>
+<p class="intro">Every review is signed with a drawing.<br>Take Camille, who rates three shops:</p></div>
+<ul class="dessins" id="dessins"></ul>
+<div class="titre"><p class="intro">Three shops, three drawings.<br>No one can guess it is always Camille, not even us.<br>In the same shop, the drawing never changes: so Camille can’t vote twice.</p></div></section>
+
+<section class="bande rosee" id="explorer"><div class="titre"><h2>Explore reviews</h2><p class="doux" id="resultat" role="status" style="margin-top:10px"></p></div>
+<div class="commerces" id="commerces"></div></section>
+
+<section class="bande" id="appli"><div class="titre"><h2>A review in under a minute</h2><p class="intro">Your ID is checked only once, when you sign up.<br>After that, Face ID or Touch ID is enough.</p></div>
+<ol class="etapes">
+<li><img class="ecran" src="../ecrans/scanner.jpg" alt="The LegitBy app ready to scan the code on a receipt" width="600" height="1304" loading="lazy"><h3>Scan whenever you like</h3><p class="doux">The code printed on your receipt confirms your purchase, even once you are home.<br>No one asks you for anything.</p></li>
+<li><img class="ecran" src="../ecrans/avis.jpg" alt="Choosing a rating in the app" width="600" height="1304" loading="lazy"><h3>Give your rating</h3><p class="doux">A rating, and a few words if you like.<br>The app warns you if a detail could give you away.</p></li>
+<li><img class="ecran" src="../ecrans/carnet.jpg" alt="The notebook of places, on the phone" width="600" height="1304" loading="lazy"><h3>Keep your notebook</h3><p class="doux">Your places stay on your phone.<br>Your reviews are also in your account, encrypted: we cannot read them.</p></li>
+</ol><p class="fictif">The iPhone app is on its way. It is not on the App Store yet.</p></section>
+
+<section class="bande sombre"><div class="titre"><h2>Do you run a shop?</h2><p class="intro">Your page, replies and purchase codes are free and unlimited.<br>Paying never changes a rating.</p><p style="margin-top:28px;display:flex;flex-wrap:wrap;gap:12px"><a class="bouton fibre" href="commercants.html">See the plans</a><a class="bouton leger" href="espace.html">Try the shop area</a></p></div></section>
+
+</main>
+<footer class="pied"><a class="marque" href="index.html" translate="no">LegitBy</a><span>Demo site. Shops, reviews and figures are fictional.</span><a href="promesse.html">Our promise</a><a href="espace.html">Shop area</a><a href="developpeurs.html">Developers</a><a href="contact.html">Contact</a><div class="reglages"><a class="langue" href="../index.html" hreflang="fr" lang="fr">Français</a></div></footer>
+</body>
+</html>

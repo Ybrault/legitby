@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>My receipt codes | LegitBy</title>
+<meta name="description" content="Create the codes to hand out with each sale.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#4a0f26">
+<link rel="icon" href="../icone.svg" type="image/svg+xml">
+<link rel="preload" href="../polices/mona-sans.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="alternate" hreflang="fr" href="https://legitby.you/codes.html">
+<link rel="alternate" hreflang="en" href="https://legitby.you/en/codes.html">
+<link rel="stylesheet" href="../style.css?v=ce14295bbb">
+<script src="theme.js?v=ce14295bbb"></script>
+<script type="module" src="legitby.js?v=ce14295bbb"></script>
+<script type="module" src="assistant.js?v=ce14295bbb"></script>
+<script type="module" src="codes.js?v=ce14295bbb"></script>
+</head>
+<body data-page="codes">
+<a class="saut" href="#contenu">Skip to content</a>
+<nav class="nav sur sombre" aria-label="Main"><a class="marque" href="index.html" translate="no">LegitBy</a><a href="index.html#explorer">Explore</a><a href="promesse.html"><span class="large">Our promise</span><span class="court">Promise</span></a><a href="fuites.html"><span class="large">Data leaks</span><span class="court">Leaks</span></a><a href="commercants.html">Shops</a><a href="entreprises.html">Business</a><a href="age.html"><span class="large">Age check</span><span class="court">Age</span></a><a class="compte" href="compte.html">My account</a></nav>
+<main id="contenu">
+
+<section class="bande rosee" style="padding-top:36px"><div class="pas-imprime"><h1 style="font-size:clamp(1.9rem,4vw,2.8rem)">Your receipt codes</h1><p class="intro">One code per sale, given to all your customers.<br>It confirms the purchase and works only once.</p></div>
+<p id="erreur-codes" role="alert" class="pas-imprime" style="margin-top:20px;font-weight:560"></p>
+<div class="pas-imprime" id="etablissements" hidden style="margin-top:28px;max-width:560px"><label for="choix" style="font-weight:600">Your location</label><select class="champ" id="choix"></select><button class="bouton leger" type="button" id="ajouter">Add a location</button></div>
+<div class="espace pas-imprime" style="margin-top:28px">
+<div class="carte" data-vue="absent"><h2 style="font-size:1.5rem">Coming soon</h2><p class="doux" style="margin-top:8px">Real codes are not open yet.<br>In the meantime, try the demo.</p><p style="margin-top:18px"><a class="bouton leger" href="espace.html">See the demo</a></p></div>
+<div class="carte" data-vue="dehors" hidden><h2 style="font-size:1.5rem">First, open your account</h2><p class="doux" style="margin-top:8px">No email, no password: a passkey is enough.<br>Create an account just for your shop, then come back here.</p><p style="margin-top:18px"><a class="bouton" href="compte.html">Open my account</a></p></div>
+<form class="carte" data-vue="nouveau" id="form-siret" hidden><h2 style="font-size:1.5rem">Your shop</h2><p class="doux" style="margin:8px 0 18px">We look up its name and address in the French public business directory.</p><label for="siret" style="font-weight:600">SIRET number (French business ID)</label><input class="champ" id="siret" name="siret" inputmode="numeric" autocomplete="off" maxlength="20" required aria-describedby="aide-siret erreur-codes"><p class="doux" id="aide-siret" style="margin-bottom:16px">14 digits, shown on your invoices.</p><button class="bouton">Add my shop</button></form>
+<div class="carte" data-vue="a_verifier" hidden><h2 style="font-size:1.5rem">Check in progress</h2><p class="doux" style="margin-top:8px">We need to check that you really represent this shop.<br>You will then be able to create your codes here.</p></div>
+<div class="carte" data-vue="refuse" hidden><h2 style="font-size:1.5rem">Shop not verified</h2><p class="doux" style="margin-top:8px">We could not check that you represent this shop.</p></div>
+<form class="carte" data-vue="actif" id="form-codes" hidden><h2 style="font-size:1.5rem">Create codes</h2><p class="doux" style="margin:8px 0 18px">Give one with every sale, not only to happy customers.</p><label for="nombre" style="font-weight:600">Number of codes</label><input class="champ" id="nombre" name="nombre" type="number" min="1" max="200" value="20" required aria-describedby="aide-nombre erreur-codes"><p class="doux" id="aide-nombre" style="margin-bottom:16px">200 at most at a time.</p><button class="bouton">Create the codes</button></form>
+<div class="carte" id="ma-fiche" hidden><h2 style="font-size:1.35rem" id="fiche-nom"></h2><p class="doux" id="fiche-detail" style="margin-top:8px"></p></div>
+<div class="carte" id="boutique" hidden><h2 style="font-size:1.35rem">Your site</h2><p class="doux" style="margin:8px 0 14px">Your reviews on your site, and a code for every order.<br><a href="developpeurs.html">How to do it</a></p><label for="cadre" style="font-weight:600">To copy into your page</label><textarea class="champ" id="cadre" rows="4" readonly style="padding-block:12px;font-family:ui-monospace,Menlo,monospace;font-size:.85rem"></textarea><p style="font-weight:600;margin-top:14px">Key for your online shop</p><p class="doux" id="etat-cle" role="status" style="margin:6px 0 12px"></p><input class="champ" id="cle" readonly hidden aria-label="Your key"><div style="display:flex;flex-wrap:wrap;gap:10px"><button class="bouton leger" type="button" id="creer-cle">Create a key</button><button class="bouton leger" type="button" id="annuler-cle" hidden>Cancel the key</button></div></div>
+<div class="carte" id="comptoir" hidden><h2 style="font-size:1.35rem">The counter code</h2><p class="doux" style="margin:8px 0 14px">For places without receipts.<br>A tablet or a phone shows a code that changes every 5 minutes.<br>It confirms a visit, not a purchase.<br>A visit does not count in your rating.</p><p class="doux" id="etat-comptoir" role="status" style="margin-bottom:12px"></p><div id="comptoir-neuf" hidden><div class="qr" id="comptoir-qr" style="margin-bottom:12px"></div><label for="comptoir-lien" style="font-weight:600">Or open this address</label><input class="champ" id="comptoir-lien" readonly></div><div style="display:flex;flex-wrap:wrap;gap:10px"><button class="bouton leger" type="button" id="creer-comptoir">Open a display</button><button class="bouton leger" type="button" id="retirer-comptoir" hidden>Remove the display</button></div></div>
+</div>
+<div id="planche" hidden style="margin-top:36px"><div class="pas-imprime"><h2 style="font-size:1.5rem" tabindex="-1">Print now</h2><p class="doux" style="margin:8px 0 18px">These codes will not be shown again: we keep no copy.</p><button class="bouton" id="imprimer" type="button">Print</button></div><div class="planche" id="liste-codes"></div></div>
+<section class="carte pas-imprime" id="mes-avis-recus" hidden style="margin-top:28px"><h2 style="font-size:1.5rem">Your reviews</h2><p class="doux" id="ma-note" style="margin-top:8px"></p><div id="recus"><div id="recus-achat"></div><div id="visites" hidden style="margin-top:28px"><h3>After a visit</h3><p class="doux" style="margin-top:6px">These reviews do not count in your rating.</p><div id="recus-visite"></div></div></div></section>
+</section>
+
+</main>
+<footer class="pied"><a class="marque" href="index.html" translate="no">LegitBy</a><span>Demo site. Shops, reviews and figures are fictional.</span><a href="promesse.html">Our promise</a><a href="espace.html">Shop area</a><a href="developpeurs.html">Developers</a><a href="contact.html">Contact</a><div class="reglages"><a class="langue" href="../codes.html" hreflang="fr" lang="fr">Français</a></div></footer>
+</body>
+</html>

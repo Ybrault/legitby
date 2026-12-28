@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Shop area | LegitBy</title>
+<meta name="description" content="Demo of the shop area.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#4a0f26">
+<link rel="icon" href="../icone.svg" type="image/svg+xml">
+<link rel="preload" href="../polices/mona-sans.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="alternate" hreflang="fr" href="https://legitby.you/espace.html">
+<link rel="alternate" hreflang="en" href="https://legitby.you/en/espace.html">
+<link rel="stylesheet" href="../style.css?v=ce14295bbb">
+<script src="theme.js?v=ce14295bbb"></script>
+<script type="module" src="legitby.js?v=ce14295bbb"></script>
+<script type="module" src="assistant.js?v=ce14295bbb"></script>
+</head>
+<body data-page="espace">
+<a class="saut" href="#contenu">Skip to content</a>
+<nav class="nav" aria-label="Main"><a class="marque" href="index.html" translate="no">LegitBy</a><a href="index.html#explorer">Explore</a><a href="promesse.html"><span class="large">Our promise</span><span class="court">Promise</span></a><a href="fuites.html"><span class="large">Data leaks</span><span class="court">Leaks</span></a><a href="commercants.html">Shops</a><a href="entreprises.html">Business</a><a href="age.html"><span class="large">Age check</span><span class="court">Age</span></a><a class="compte" href="compte.html">My account</a></nav>
+<main id="contenu">
+
+<section class="bande rosee" style="padding-top:36px"><div><p class="doux">Demo of the shop area</p><h1 style="font-size:clamp(1.9rem,4vw,2.8rem);margin-top:6px">Le Fournil des Tilleuls</h1>
+<div class="chiffres"><div><b id="moyenne"></b><span class="doux">Rating out of 5</span></div><div><b id="recus"></b><span class="doux">Confirmed reviews</span></div><div><b id="remis"></b><span class="doux">Codes printed</span></div><div><b id="attente">1</b><span class="doux">Reviews without a reply</span></div></div></div>
+<div class="espace" style="margin-top:28px"><div style="display:grid;gap:28px">
+<section class="carte"><h2 style="font-size:1.5rem">The code on your receipts</h2><p class="doux" style="margin:8px 0 18px">It confirms a purchase and works only once.<br>You have nothing to ask, and nothing to approve.<br>Customers scan it when they like, or not.</p><div class="ticket"><strong>Le Fournil des Tilleuls</strong><div class="ligne"><span>Baguette</span><span>€1.40</span></div><div class="ligne"><span>Sourdough loaf</span><span>€4.20</span></div><div class="ligne total"><span>Total</span><span>€5.60</span></div><img src="../qr/ticket.svg" width="120" height="120" alt="Example of a QR code printed on a receipt"><small>Your review, if you wish. Valid for 30 days.</small></div><p class="doux" style="margin-top:18px">Can’t your till print it?<br>Slip a card with a unique code into each bag.</p></section>
+<section class="carte"><h2 style="font-size:1.5rem">Reviews to handle</h2><div id="a-repondre"></div><form id="form-reponse"><label for="reponse" style="font-weight:600">Your reply</label><textarea id="reponse" name="reponse" aria-describedby="erreur-reponse" autocomplete="off" style="margin:8px 0 12px" placeholder="Say thank you, explain, say what has changed…"></textarea><p id="erreur-reponse" role="alert" style="margin-bottom:12px;font-weight:560"></p><button class="bouton" id="envoyer">Publish the reply</button></form></section>
+</div>
+<section class="carte"><h2 style="font-size:1.5rem">The counter code</h2><div class="qr" style="margin:18px 0"><img src="../qr/fournil.svg" width="190" height="190" alt="QR code of Le Fournil des Tilleuls"><strong>Your review, if you wish</strong></div><p class="doux">It is shown on a tablet and changes every 5 minutes.<br>It confirms a visit, not a purchase.<br>A visit does not count in the rating.<br>Show it where everyone can see it, without offering it only to happy customers.</p></section>
+</div></section>
+
+</main>
+<footer class="pied"><a class="marque" href="index.html" translate="no">LegitBy</a><span>Demo site. Shops, reviews and figures are fictional.</span><a href="promesse.html">Our promise</a><a href="espace.html">Shop area</a><a href="developpeurs.html">Developers</a><a href="contact.html">Contact</a><div class="reglages"><a class="langue" href="../espace.html" hreflang="fr" lang="fr">Français</a></div></footer>
+</body>
+</html>

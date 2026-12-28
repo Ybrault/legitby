@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Request access, for companies | LegitBy</title>
+<meta name="description" content="Ask to be checked by LegitBy, to prove your messages to your customers.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#4a0f26">
+<link rel="icon" href="../icone.svg" type="image/svg+xml">
+<link rel="preload" href="../polices/mona-sans.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="alternate" hreflang="fr" href="https://legitby.you/acces.html">
+<link rel="alternate" hreflang="en" href="https://legitby.you/en/acces.html">
+<link rel="stylesheet" href="../style.css?v=ce14295bbb">
+<script src="theme.js?v=ce14295bbb"></script>
+<script type="module" src="legitby.js?v=ce14295bbb"></script>
+<script type="module" src="acces.js?v=ce14295bbb"></script>
+</head>
+<body data-page="acces">
+<a class="saut" href="#contenu">Skip to content</a>
+<nav class="nav sur sombre" aria-label="Main"><a class="marque" href="index.html" translate="no">LegitBy</a><a href="index.html#explorer">Explore</a><a href="promesse.html"><span class="large">Our promise</span><span class="court">Promise</span></a><a href="fuites.html"><span class="large">Data leaks</span><span class="court">Leaks</span></a><a href="commercants.html">Shops</a><a href="entreprises.html" aria-current=page>Business</a><a href="age.html"><span class="large">Age check</span><span class="court">Age</span></a><a class="compte" href="compte.html">My account</a></nav>
+<main id="contenu">
+
+<section class="bande rosee" style="padding-top:36px"><h1 style="font-size:clamp(1.9rem,4vw,2.8rem)">Request access</h1><p class="intro">We check your company and your site.<br>A person then reads your request.</p>
+<p id="erreur-acces" role="alert" style="margin-top:20px;font-weight:560"></p>
+<div class="espace" style="margin-top:28px">
+<div class="carte" data-vue="absent"><h2 style="font-size:1.5rem">Coming soon</h2><p class="doux" style="margin-top:8px">Requests are not open yet.</p><p style="margin-top:18px"><a class="bouton leger" href="entreprises.html">See the service</a></p></div>
+<div class="carte" data-vue="dehors" hidden><h2 style="font-size:1.5rem">First, open your account</h2><p class="doux" style="margin-top:8px">No email, no password: a passkey is enough.<br>Create an account just for your company, then come back here.</p><p style="margin-top:18px"><a class="bouton" href="compte.html">Open my account</a></p></div>
+<form class="carte" data-vue="nouveau" id="form-acces" hidden><h2 style="font-size:1.5rem">Your company</h2><p class="doux" style="margin:8px 0 18px">We look up its name in the French public business directory.</p><label for="siret" style="font-weight:600">SIRET number (French business ID)</label><input class="champ" id="siret" inputmode="numeric" autocomplete="off" maxlength="20" required aria-describedby="aide-siret erreur-acces"><p class="doux" id="aide-siret" style="margin-bottom:16px">14 digits, shown on your invoices.</p><label for="domaine" style="font-weight:600">Your site’s address</label><input class="champ" id="domaine" inputmode="url" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="253" required aria-describedby="aide-domaine erreur-acces"><p class="doux" id="aide-domaine" style="margin-bottom:16px">For example: your-site.com</p><button class="bouton">Continue</button></form>
+<div class="carte" data-vue="a_prouver" hidden><h2 style="font-size:1.5rem">Prove that this site is yours</h2><ol class="liste" style="margin-top:14px"><li>Download the tool, then run <code>node legitby.mjs cles</code> on your server.</li><li>Put the public key, and nothing else, in this file:<br><strong id="adresse-fichier" style="overflow-wrap:anywhere"></strong></li><li>Come back here and run the check.</li></ol><p class="doux" style="margin:16px 0 18px">Never publish your private keys.<br>The address must respond over https, without a redirect.</p><div style="display:flex;flex-wrap:wrap;gap:10px"><button class="bouton" type="button" id="controler">Check my site</button><button class="bouton leger" type="button" data-abandonner>Change site</button></div></div>
+<div class="carte" data-vue="a_verifier" hidden><h2 style="font-size:1.5rem">Check in progress</h2><p class="doux" style="margin-top:8px">Your key is online.<br>A person is now checking your company.<br>If needed, we call you on its public number.<br>The answer will appear here.</p><p class="doux" style="margin-top:14px">Key read on your site:<br><strong id="cle-lue" style="overflow-wrap:anywhere"></strong><br>If it is not yours, cancel the request.</p><p style="margin-top:18px"><button class="bouton leger" type="button" data-abandonner>Cancel the request</button></p></div>
+<div class="carte" data-vue="acceptee" hidden><h2 style="font-size:1.5rem">Your company is accepted</h2><p class="doux" style="margin-top:8px">Your customers can now link you.<br>Leave the key online on your site.<br>Key lost or stolen? Tell us right away.</p><p style="margin-top:18px"><a class="bouton leger" href="developpeurs.html#ticket">Add the ticket to my site</a></p></div>
+<div class="carte" data-vue="refusee" hidden><h2 style="font-size:1.5rem">Request refused</h2><p class="doux" style="margin-top:8px">We could not check that you represent this company.</p><p style="margin-top:18px"><button class="bouton leger" type="button" data-abandonner>Make another request</button></p></div>
+<div class="carte" data-vue="retiree" hidden><h2 style="font-size:1.5rem">Your company has been removed</h2><p class="doux" style="margin-top:8px">The app tells the customers who had linked you.<br>Your proofs are no longer recognised.</p><p style="margin-top:18px"><button class="bouton leger" type="button" data-abandonner id="recommencer">Make another request</button></p></div>
+<div><div class="carte" id="ma-fiche" hidden style="margin-bottom:28px"><h2 style="font-size:1.35rem" id="fiche-nom"></h2><p class="doux" id="fiche-detail" style="margin-top:8px"></p></div>
+<div class="carte" style="margin-bottom:28px"><h2 style="font-size:1.35rem">The tool to install</h2><p class="doux" style="margin-top:8px">A single file, to put on your server.<br>It needs Node 24, nothing else.<br>One command creates your keys:<br><code>node legitby.mjs cles</code><br>The secret keys stay with you.</p><p style="margin-top:18px"><a class="bouton leger" href="../outil/legitby.mjs" download>Download the tool</a></p><details style="margin-top:14px"><summary>Check the file you received</summary><p class="doux" style="margin-top:8px">Its SHA-256 fingerprint:<br><code data-empreinte="legitby.mjs">3d0497957d997615929ca99c495b505438c5794d312629c4e129ae83b767337e</code></p></details></div>
+<div class="carte"><h2 style="font-size:1.35rem">What we keep</h2><p class="doux" style="margin-top:8px">Your SIRET, your public name, your site and your public key.<br>No email, no phone number.<br>Not your customers, not your messages.</p></div></div>
+</div></section>
+
+</main>
+<footer class="pied"><a class="marque" href="index.html" translate="no">LegitBy</a><span>Demo site. Shops, reviews and figures are fictional.</span><a href="promesse.html">Our promise</a><a href="espace.html">Shop area</a><a href="developpeurs.html">Developers</a><a href="contact.html">Contact</a><div class="reglages"><a class="langue" href="../acces.html" hreflang="fr" lang="fr">Français</a></div></footer>
+</body>
+</html>

@@ -47,7 +47,7 @@ export const SUJETS = {
     reponse: ['Sur votre commerce : son nom, son adresse, son SIRET et le nombre de codes créés.', 'Sur vos clients : rien qui dise leur nom. Vous n’avez aucun fichier à nous donner.', 'Les tickets ne nous sont jamais envoyés.'], suite: ['qui'], lien: ['promesse.html', 'Lire la promesse'] },
   ouverture: { question: 'Le service est-il ouvert ?', fort: ['ouvre', 'ouvert', 'disponible', 'lancement', 'date de sortie'], mots: ['bientot', 'demo', 'essai', 'essayer', 'test'],
     reponse: ['Pas encore : LegitBy est en préparation.', 'Vous pouvez déjà essayer l’espace commerçant, avec une boulangerie imaginaire.'], suite: ['demarrer', 'tarifs'], lien: ['espace.html', 'Essayer l’espace commerçant'] },
-  messages: { question: 'Prouver que mes messages sont vrais', fort: ['\\bsms\\b', 'escro', 'arnaque', 'hamec', 'phishing', 'usurp', 'fuite'], mots: ['mails?', 'message', 'appel'],
+  messages: { question: 'Prouver que mes messages sont vrais', fort: ['\\bsms\\b', 'escro', 'arnaque', 'hamec', 'phishing', 'usurp', 'fuite', 'messages? sont'], mots: ['mails?', 'message', 'appel'],
     reponse: ['C’est un autre service LegitBy, pour les entreprises.', 'Une ligne de preuve s’ajoute à vos SMS et à vos e-mails.', 'Votre client la vérifie dans l’appli.'], suite: ['tarifs'], lien: ['entreprises.html', 'Voir le service pour les entreprises'] },
 };
 export const ETAPES = ['compte', 'siret', 'verification', 'codes', 'tickets', 'repondre'];

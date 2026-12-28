@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>My account | LegitBy</title>
+<meta name="description" content="An account with no email, no number and no password.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#4a0f26">
+<link rel="icon" href="../icone.svg" type="image/svg+xml">
+<link rel="preload" href="../polices/mona-sans.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="alternate" hreflang="fr" href="https://legitby.you/compte.html">
+<link rel="alternate" hreflang="en" href="https://legitby.you/en/compte.html">
+<link rel="stylesheet" href="../style.css?v=ce14295bbb">
+<script src="theme.js?v=ce14295bbb"></script>
+<script type="module" src="legitby.js?v=ce14295bbb"></script>
+</head>
+<body data-page="compte">
+<a class="saut" href="#contenu">Skip to content</a>
+<nav class="nav sur sombre" aria-label="Main"><a class="marque" href="index.html" translate="no">LegitBy</a><a href="index.html#explorer">Explore</a><a href="promesse.html"><span class="large">Our promise</span><span class="court">Promise</span></a><a href="fuites.html"><span class="large">Data leaks</span><span class="court">Leaks</span></a><a href="commercants.html">Shops</a><a href="entreprises.html">Business</a><a href="age.html"><span class="large">Age check</span><span class="court">Age</span></a><a class="compte" href="compte.html" aria-current=page>My account</a></nav>
+<main id="contenu">
+
+<div id="compte">
+<section class="bande sombre" data-etat="dehors"><div class="age"><div><h1>One account. <span class="suite">No email, no number, no password.</span></h1><p class="intro">Find all your reviews.<br>Your device creates a passkey, and Face ID, Touch ID or your device passcode opens it.</p></div>
+<div class="carte"><h2 tabindex="-1" style="font-size:1.6rem">Your LegitBy account</h2><p class="doux" style="margin:10px 0 22px">Nothing to fill in.<br>Nothing to remember.</p><div class="pile"><button class="bouton" id="creer">Create my account</button><button class="bouton leger" id="entrer">I already have an account</button></div></div></div></section>
+<section class="bande sombre" data-etat="dedans" hidden><div class="espace">
+<div class="carte"><h2 tabindex="-1" style="font-size:1.8rem">My reviews</h2><p class="doux" style="margin-top:8px">No one else can read this list.</p>
+<details id="nom"><summary><span id="nom-titre">Add a first name or nickname</span></summary><form><label for="nom-champ">First name or nickname</label><input class="champ" id="nom-champ" maxlength="30" autocomplete="nickname"><p class="doux" style="margin-bottom:12px">Only you can see it. LegitBy cannot read it.<br>It never appears next to a review.<br>Leave empty to remove it.</p><button class="bouton leger" id="nommer" type="submit">Save</button></form></details><button class="bouton" id="ajouter-avis" style="margin-top:14px">Add a review</button>
+<div id="saisie" class="encadre" style="margin-top:18px" hidden>
+<div data-saisie="photo"><h3 tabindex="-1">The QR code on your receipt</h3><p class="doux" style="margin:8px 0 16px">Choose a photo of the QR code.<br>It is read on your device and never sent.</p><div class="pile"><label class="bouton" for="photo">Choose a photo</label><input class="cache" type="file" id="photo" accept="image/*"><button class="bouton lien" data-fermer>Cancel</button></div></div>
+<form data-saisie="avis" hidden><h3 tabindex="-1" id="saisie-lieu"></h3><p class="doux" id="saisie-adresse" style="margin-top:4px"></p>
+<fieldset class="choix-note"><legend>Your rating, from 1 (disappointing) to 5 (excellent)</legend><label><input type="radio" name="note" value="1" required><span>1<small>Poor</small></span></label><label><input type="radio" name="note" value="2"><span>2<small>Fair</small></span></label><label><input type="radio" name="note" value="3"><span>3<small>OK</small></span></label><label><input type="radio" name="note" value="4"><span>4<small>Good</small></span></label><label><input type="radio" name="note" value="5"><span>5<small>Excellent</small></span></label></fieldset>
+<label for="saisie-texte">Your review, if you like</label><textarea id="saisie-texte" maxlength="3000" style="margin:8px 0 14px"></textarea>
+<div id="saisie-jour"><label for="saisie-date">Date of your visit or purchase</label><input class="champ" type="date" id="saisie-date" required></div>
+<p class="doux" id="saisie-suite" style="margin:6px 0 16px"></p><div class="pile"><button class="bouton" type="submit" id="envoyer-avis">Save my review</button><button class="bouton lien" type="button" data-fermer>Cancel</button></div></form>
+<p id="saisie-erreur" role="alert"></p></div>
+<div id="mes-avis"></div><button class="bouton leger" id="exemples" style="margin-top:18px">Add sample reviews</button></div>
+<div style="display:grid;gap:22px;align-content:start"><div class="carte" id="piece"><h2 tabindex="-1" style="font-size:1.35rem">My ID</h2>
+<div data-piece="absente"><p class="doux" style="margin:8px 0 16px">It proves that you are a real person.<br>Just once, for good.<br>Your phone reads the chip: never send us a photo.</p><button class="bouton" id="ajouter-piece">Add my ID</button></div>
+<div data-piece="demande" hidden><p class="doux" style="margin:8px 0 16px">1. Scan this code with the LegitBy app.<br>2. The first time, hold your ID against the top of the phone.<br>3. Come back here.</p><div class="qr" style="margin-bottom:16px"><img src="../qr/piece.svg" width="190" height="190" alt="QR code to add your ID"></div><div class="pile"><a class="bouton leger tactile" href="legitby://piece/DEMO">Open the app on this phone</a><button class="bouton" id="simuler-piece">Simulate the reading</button><button class="bouton lien" id="annuler-piece">Cancel</button></div><p class="doux" style="margin-top:12px">Demo: no ID is read.</p></div>
+<div data-piece="ajoutee" hidden><p style="margin:12px 0 14px"><span class="badge achat">ID checked</span></p><p class="doux" id="piece-date"></p></div>
+<details><summary>Where does my ID go?</summary><p class="doux">Nowhere. The photo, name, address and number stay on your phone.<br>We keep only one thing: a fingerprint, a code calculated from the ID.<br>It is used to refuse a second sign-up with the same ID.<br>It is not stored with your account: we don’t know that they belong together.</p></details></div>
+<div class="carte"><h2 style="font-size:1.35rem">What LegitBy sees</h2><p class="doux" style="margin:8px 0">Here is everything the server keeps with your account.<br>Your reviews, your first name and the status of your ID are encrypted by your passkey: we cannot read them.</p><details id="donnees"><summary><span class="ferme">Show the data</span><span class="ouvert">Hide the data</span></summary><dl class="recu" id="garde" style="margin-top:8px"></dl></details></div>
+<div class="pile"><button class="bouton leger" id="sortir">Sign out</button><button class="bouton lien" id="supprimer">Delete my account</button></div></div>
+</div></section>
+<p id="erreur-compte" role="alert"></p>
+<p id="sans-serveur" class="bande rosee doux" style="padding-block:20px" hidden>Online demo version: there is no server.<br>The passkey and the encryption are real, but your account stays in this browser.</p>
+</div>
+<section class="bande"><div class="titre"><h2>How we talk to you</h2></div><div class="commerces" style="gap:36px">
+<div><h3>In the app, and nowhere else</h3><p class="doux" style="margin-top:8px">A reply to your review arrives in your messages.<br>We cannot write to you any other way: we have no address.</p></div>
+<div><h3>A fake message is obvious</h3><p class="doux" style="margin-top:8px">LegitBy never sends you emails or texts.<br>A code received by message comes from someone you know or a company: only the app says whether it is real.</p></div>
+<div><h3>From the site to the phone</h3><p class="doux" style="margin-top:8px">In the app, choose “I already have an account”.<br>If your computer and iPhone share the same Apple account, Face ID or Touch ID is enough: your reviews follow you.<br>The same goes when you change phones.<br>If you lose everything, you read your ID again and start with a new account.<br>No one can recover it for you, not even us.</p></div>
+</div></section>
+
+</main>
+<footer class="pied"><a class="marque" href="index.html" translate="no">LegitBy</a><span>Demo site. Shops, reviews and figures are fictional.</span><a href="promesse.html">Our promise</a><a href="espace.html">Shop area</a><a href="developpeurs.html">Developers</a><a href="contact.html">Contact</a><div class="reglages"><a class="langue" href="../compte.html" hreflang="fr" lang="fr">Français</a></div></footer>
+</body>
+</html>

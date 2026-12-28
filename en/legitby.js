@@ -1,0 +1,517 @@
+// LegitBy, site de démonstration. Un seul appel vers l'extérieur : le comptage des visites (compteur.js).
+
+import { enAnglais } from './erreurs.js';
+import { compter } from '../compteur.js';
+import { rosace } from '../rosace.js';
+
+compter();
+
+function chemin(rayons, taille) {
+  let d = '';
+  rayons.forEach((r, i) => {
+    const t = (2 * Math.PI * i) / rayons.length;
+    d += `${i ? 'L' : 'M'}${(taille / 2 + Math.cos(t) * r * taille / 2).toFixed(1)} ${(taille / 2 + Math.sin(t) * r * taille / 2).toFixed(1)}`;
+  });
+  return d + 'Z';
+}
+const sceau = (pseudo, classe = '') =>
+  `<svg class="sceau ${classe}" viewBox="0 0 100 100" aria-hidden="true"><path d="${rosace(pseudo, { points: 96 }).map((c) => chemin(c, 100)).join('')}"/></svg>`;
+
+/* ---------- Outils ---------- */
+const $ = (s, d = document) => d.querySelector(s);
+const e = (s) => String(s).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+const date = (iso) => iso.split('-').reverse().join(' ');
+const fr = (n) => n.toLocaleString('en-GB', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+const mots = ['Poor', 'Fair', 'OK', 'Good', 'Excellent'];
+const preuves = { achat: 'Purchase confirmed by the shop', visite: 'Visit confirmed', aucune: 'Purchase not proven' };
+const SEUIL = 5;
+const total = (c) => c.repartition.reduce((a, b) => a + b, 0);
+const moyenne = (c) => (total(c) < SEUIL ? null : c.repartition.reduce((s, n, i) => s + n * (i + 1), 0) / total(c));
+const note = (n) => `<span class="note" role="img" aria-label="${n} out of 5, ${mots[n - 1].toLowerCase()}">${[1, 2, 3, 4, 5].map((i) => `<i class="${i <= n ? 'on' : ''}"></i>`).join('')}</span>`;
+const badge = (p) => `<span class="badge ${p}">${preuves[p]}</span>`;
+const sansAccent = (s) => s.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
+
+/* ---------- Façades dessinées ---------- */
+const objets = {
+  fournil: '<path d="M60 128c0-34 30-58 78-58s82 22 82 56c0 12-9 18-22 18H82c-14 0-22-5-22-16z" fill="#a85a24"/><path d="M60 128c0-34 30-58 78-58 20 0 38 4 52 11-66-4-108 18-108 63-14 0-22-5-22-16z" fill="#c97a37"/><path d="M104 88l20 34M136 80l20 36M168 82l18 32" stroke="#f6dcae" stroke-width="8" stroke-linecap="round"/>',
+  garage: '<path d="M44 126c0-16 8-22 24-25l26-26c5-5 10-7 18-7h54c8 0 13 3 18 8l20 24 18 4c12 3 18 9 18 22z" fill="#1f4468"/><path d="M104 100l18-19c3-3 6-4 10-4h12v23zM154 77h14c4 0 7 2 9 5l14 18h-37z" fill="#d6e8f5"/><circle cx="90" cy="128" r="18" fill="#12202c"/><circle cx="90" cy="128" r="7" fill="#d6e8f5"/><circle cx="196" cy="128" r="18" fill="#12202c"/><circle cx="196" cy="128" r="7" fill="#d6e8f5"/>',
+  hotel: '<path d="M78 34h128v116H78z" fill="#fff"/><path d="M170 34h36v116h-36z" fill="#d5ebe6"/><path d="M68 34l14-16h120l14 16z" fill="#23605a"/><path d="M94 50h18v24H94zM133 50h18v24h-18zM94 88h18v24H94zM133 88h18v24h-18zM178 50h16v24h-16zM178 88h16v24h-16z" fill="#23605a"/><path d="M124 124h36v26h-36z" fill="#b8472f"/><path d="M116 124h52l-6-10h-40z" fill="#e4714f"/>',
+  table: '<ellipse cx="140" cy="108" rx="86" ry="30" fill="#8f2f22"/><ellipse cx="140" cy="102" rx="86" ry="30" fill="#fff"/><ellipse cx="140" cy="101" rx="58" ry="19" fill="#f8e6df"/><path d="M98 98c6-22 28-30 44-22 20-8 40 4 42 22-20 14-66 14-86 0z" fill="#d5502f"/><path d="M118 82c10-12 26-8 28 4-12 6-22 4-28-4z" fill="#3f7a43"/><circle cx="160" cy="90" r="8" fill="#f3c14b"/>',
+  librairie: '<path d="M66 44h26v106H66z" fill="#4d2f86"/><path d="M94 58h20v92H94z" fill="#f3c14b"/><path d="M116 38h30v112h-30z" fill="#fff"/><path d="M148 64h22v86h-22z" fill="#b8472f"/><path d="M174 62l24-7 26 88-24 7z" fill="#2b5f8a"/><path d="M66 60h26M66 132h26M116 58h30M116 66h30" stroke="#cdb9ea" stroke-width="4"/>',
+  cave: '<path d="M110 22h20v34c0 10 14 16 14 34v60H96V90c0-18 14-24 14-34z" fill="#23452f"/><path d="M96 96h48v34H96z" fill="#fbeedd"/><path d="M110 22h20v12h-20z" fill="#7d1b41"/><path d="M166 74h42c2 26-4 42-21 42s-23-16-21-42z" fill="#fff" opacity=".9"/><path d="M168 88h38c-1 18-7 26-19 26s-18-8-19-26z" fill="#7d1b41"/><path d="M185 114h5v28h12v6h-29v-6h12z" fill="#fff"/>',
+};
+const vitrine = (c) => `<div class="vitrine" style="--t:${c.teinte}"><svg viewBox="0 0 280 160" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><path d="${rosace(c.id, { points: 180 }).map((r) => chemin(r, 330)).join('')}" transform="translate(-25 -85)" fill="none" stroke="#fff" stroke-opacity=".5"/>${c.vrai ? '' : `<ellipse cx="146" cy="150" rx="116" ry="9" fill="#2b0716" opacity=".18"/>${objets[c.id]}`}</svg>${c.vrai ? '' : '<span class="exemple">Fictional example</span>'}</div>`;
+
+/* ---------- Pages ---------- */
+const { commerces } = await (await fetch(`exemples.json${new URL(import.meta.url).search}`)).json();
+const trouver = (id) => commerces.find((c) => c.id === id);
+
+for (const m of document.querySelectorAll('.marque')) {
+  m.insertAdjacentHTML('afterbegin', `<svg viewBox="0 0 100 100" aria-hidden="true"><path d="${marque()}" fill="none" stroke="currentColor" stroke-width="4.5"/></svg>`);
+}
+function marque() {
+  return [0, 1].map((k) => chemin(Array.from({ length: 180 }, (_, i) => 0.68 + 0.24 * Math.cos(8 * (2 * Math.PI * i / 180) + k * Math.PI)), 100)).join('');
+}
+
+/** Une carte qui avance écran par écran. */
+function parPas() {
+  const pas = [...document.querySelectorAll('[data-pas]')];
+  return (n) => { for (const p of pas) p.hidden = p.dataset.pas !== n; $(`[data-pas="${n}"] h2`).focus({ preventScroll: true }); };
+}
+
+const pages = {
+  accueil() {
+    const scenes = [
+      { lieu: 'At the bakery', id: 'fournil', avis: 'f1' }, { lieu: 'At the garage', id: 'garage', avis: 'g1' }, { lieu: 'At the hotel', id: 'hotel', avis: 'h1' },
+    ];
+    const toile = $('#toile'), ctx = toile.getContext('2d'), carte = $('#carte-scene');
+    const reglage = { exterieur: 14, interieur: 9, points: 540 };
+    const cote = 820, echelle = Math.min(devicePixelRatio || 1, 2);
+    toile.width = toile.height = cote * echelle;
+    let courant = rosace('auteur-fournil', reglage), course = 0;
+    const calme = matchMedia('(prefers-reduced-motion: reduce)');
+    function dessiner() {
+      ctx.setTransform(echelle, 0, 0, echelle, 0, 0);
+      ctx.clearRect(0, 0, cote, cote);
+      ctx.lineWidth = 1; ctx.strokeStyle = 'rgba(247,190,205,.62)';
+      for (const rayons of courant) {
+        ctx.beginPath();
+        rayons.forEach((r, i) => { const t = (2 * Math.PI * i) / rayons.length; ctx.lineTo(cote / 2 + Math.cos(t) * r * cote / 2, cote / 2 + Math.sin(t) * r * cote / 2); });
+        ctx.closePath(); ctx.stroke();
+      }
+    }
+    function aller(pseudo) {
+      cancelAnimationFrame(course);
+      const cible = rosace(pseudo, reglage), depart = courant.map((c) => c.slice());
+      if (calme.matches) { courant = cible; return dessiner(); }
+      const t0 = performance.now();
+      (function image(t) {
+        const p = Math.min(1, Math.max(0, (t - t0) / 700)), f = 1 - (1 - p) ** 4;
+        courant = depart.map((c, k) => c.map((v, i) => v + (cible[k][i] - v) * f));
+        dessiner();
+        if (p < 1) course = requestAnimationFrame(image);
+      })(t0);
+    }
+    function montrer(i) {
+      const s = scenes[i], c = trouver(s.id), a = c.avis.find((x) => x.id === s.avis);
+      carte.innerHTML = `<div class="qui">${sceau('auteur-' + s.id)}<div><strong>${e(c.nom)}</strong><div class="doux">${e(c.type)}, ${e(c.ville)}</div></div></div>${note(a.note)}<p style="margin:10px 0 14px">${e(a.texte)}</p>${badge(a.preuve)}
+        <div class="lieux" role="group" aria-label="The same person, in three shops">${scenes.map((x, k) => `<button aria-pressed="${k === i}" data-k="${k}">${x.lieu}</button>`).join('')}</div>`;
+      aller('auteur-' + s.id);
+    }
+    carte.addEventListener('click', (ev) => {
+      const b = ev.target.closest('button'); if (!b) return;
+      montrer(+b.dataset.k); $(`[data-k="${b.dataset.k}"]`, carte).focus({ preventScroll: true });
+    });
+    montrer(0);
+
+    $('#dessins').innerHTML = [['At the bakery', 'camille-1'], ['At the hotel', 'camille-2'], ['At the garage', 'camille-3']].map(([lieu, p]) => `<li>${sceau(p)}<span>${lieu}</span></li>`).join('');
+
+    const grille = $('#commerces'), champ = $('#q');
+    // Les vrais commerces viennent du serveur, sans cookie. La version sans serveur ne montre que les exemples.
+    const serveur = document.body.hasAttribute('data-serveur'), rien = { commerces: [], suite: false }; let vrais = rien, etat = '', tour = 0, attente;
+    const nombre = (n, un, plusieurs) => `${n} ${n > 1 ? plusieurs : un}`;
+    function chercher(delai) {
+      const q = champ.value.trim(), n = ++tour; clearTimeout(attente); etat = '';
+      if (!serveur || q.length < 2) vrais = rien;
+      else {
+        etat = 'cherche';
+        attente = setTimeout(async () => {
+          const lus = await fetch('/api/avis/chercher', { method: 'POST', credentials: 'omit', body: JSON.stringify({ q }) }).then((r) => (r.ok ? r.json() : null)).catch(() => null);
+          if (n !== tour) return;
+          vrais = lus ?? rien; etat = lus ? '' : 'panne'; lister();
+        }, delai);
+      }
+      lister();
+    }
+    const carteVraie = (c) => `<a class="commerce" href="lieu.html?id=${encodeURIComponent(c.id)}">${vitrine({ id: c.id, teinte: '#8f1d48', vrai: true })}<div class="corps"><div class="ligne"><h3>${e(c.nom)}</h3>${c.note ? `<b>${fr(c.note)}</b>` : ''}</div><div class="ligne doux"><span>${e(c.adresse)}</span><span>${c.note ? `${c.avis}\u00a0reviews` : 'No\u00a0rating yet'}</span></div></div></a>`;
+    function lister() {
+      const q = sansAccent(champ.value.trim());
+      const vus = commerces.filter((c) => sansAccent([c.nom, c.type, c.ville].join(' ')).includes(q));
+      grille.innerHTML = vrais.commerces.map(carteVraie).join('') + vus.map((c) => {
+        const m = moyenne(c);
+        return `<a class="commerce" href="commerce.html?id=${c.id}">${vitrine(c)}<div class="corps"><div class="ligne"><h3>${e(c.nom)}</h3>${m ? `<b>${fr(m)}</b>` : ''}</div><div class="ligne doux"><span>${e(c.type)}, ${e(c.ville)}</span><span>${m ? `${total(c)} reviews` : 'No rating yet'}</span></div></div></a>`;
+      }).join('') || etat === 'cherche' && ' ' || `<p>No shop found for “${e(champ.value)}”. Try “bakery”, “hotel” or “Nantes”.</p>`;
+      const exemples = nombre(vus.length, 'fictional example', 'fictional examples');
+      $('#resultat').innerHTML = !q ? '' : etat === 'cherche' ? 'Searching…' : etat === 'panne' ? `The search for real shops is not responding.<br>${exemples}`
+        : !serveur ? exemples : `${vrais.suite ? 'The first 12 shops' : nombre(vrais.commerces.length, 'shop', 'shops')}, ${exemples}${vrais.suite ? '<br>Add a street or a town to narrow it down.' : ''}`;
+    }
+    // Après le « # », la recherche ne part jamais au serveur, même en rechargeant la page.
+    champ.value = new URLSearchParams(location.hash.slice(1)).get('q') || new URLSearchParams(location.search).get('q') || '';
+    champ.addEventListener('input', () => { chercher(300); history.replaceState(null, '', champ.value.trim() ? `${location.pathname}#q=${encodeURIComponent(champ.value.trim())}` : location.pathname); });
+    $('#recherche').addEventListener('submit', (ev) => { ev.preventDefault(); chercher(0); $('#explorer').scrollIntoView({ behavior: calme.matches ? 'auto' : 'smooth' }); });
+    chercher(0);
+  },
+
+  commerce() {
+    const c = trouver(new URLSearchParams(location.search).get('id')) || commerces[0];
+    const m = moyenne(c), n = total(c), max = Math.max(...c.repartition, 1);
+    document.title = `${c.nom}, reviews | LegitBy`;
+    const tete = $('#tete');
+    tete.style.setProperty('--t', c.teinte);
+    tete.innerHTML = `<svg class="fond" viewBox="0 0 620 620" aria-hidden="true"><path d="${rosace(c.id, { exterieur: 10, interieur: 7, points: 360 }).map((r) => chemin(r, 620)).join('')}" fill="none" stroke="#fff" stroke-opacity=".55"/></svg>
+      <div class="dedans"><p style="font-weight:560">${e(c.type)}</p><h1 style="margin:8px 0 12px">${e(c.nom)}</h1><p>${e(c.adresse)}, ${e(c.ville)}</p></div>`;
+    $('#note').innerHTML = m
+      ? `<div class="grande-note">${fr(m)} <small>out of 5</small></div><p class="doux" style="margin-top:12px">${n} confirmed reviews count in this rating.</p>
+         <div class="barres">${[5, 4, 3, 2, 1].map((i) => `<div><span>${mots[i - 1]}</span><span><i style="width:${(c.repartition[i - 1] / max) * 100}%"></i></span><span>${c.repartition[i - 1]}</span></div>`).join('')}</div>`
+      : `<h2>No rating yet</h2><p class="doux" style="margin:12px 0 22px">${SEUIL} confirmed reviews are needed. This shop has ${n}.</p>`;
+    $('#codes').textContent = `${c.codes} codes printed on receipts, ${n} confirmed reviews received.`;
+
+    const axes = Object.keys(c.groupes);
+    let axe = axes[0];
+    function groupes() {
+      $('#axes').innerHTML = axes.map((a) => `<button aria-pressed="${a === axe}" data-a="${a}">${a}</button>`).join('');
+      $('#groupes').innerHTML = c.groupes[axe].map(([nom, nb, moy]) => `<div class="ligne" style="padding:9px 0"><span>${e(nom)}</span>${moy && nb >= 20 ? `<strong>${fr(moy)}</strong>` : '<span class="doux">Fewer than 20 ratings</span>'}</div>`).join('') + (axe === 'Occupation' ? '<p class="doux">Occupation stated by the authors, not checked.</p>' : '');
+    }
+    $('#axes').addEventListener('click', (ev) => { const b = ev.target.closest('button'); if (b) { axe = b.dataset.a; groupes(); $(`[data-a="${axe}"]`).focus(); } });
+    groupes();
+
+    const bloc = (a) => `<article class="avis">${sceau(c.id + a.id, a.preuve === 'aucune' ? 'vide' : '')}<div><div class="ligne" style="flex-wrap:wrap;gap:4px 14px">${note(a.note)}${badge(a.preuve)}</div><p class="texte">${e(a.texte)}</p><p class="doux">Experienced on ${date(a.vecu)}, published on ${date(a.publie)}</p>${a.reponse ? `<div class="reponse"><strong>Reply from the shop</strong>${e(a.reponse)}</div>` : ''}</div></article>`;
+    const adresse = new URL(location.href);
+    let tri = ['haut', 'bas'].includes(adresse.searchParams.get('tri')) ? adresse.searchParams.get('tri') : 'recent';
+    function avis() {
+      const ok = c.avis.filter((a) => a.preuve === 'achat');
+      ok.sort((x, y) => (tri === 'bas' ? x.note - y.note : tri === 'haut' ? y.note - x.note : 0) || y.publie.localeCompare(x.publie));
+      $('#avis').innerHTML = ok.map(bloc).join('');
+      for (const b of document.querySelectorAll('#tri button')) b.setAttribute('aria-pressed', b.dataset.t === tri);
+    }
+    $('#tri').addEventListener('click', (ev) => { const b = ev.target.closest('button'); if (b) { tri = b.dataset.t; adresse.searchParams.set('tri', tri); history.replaceState(null, '', adresse); avis(); } });
+    avis();
+    const visites = c.avis.filter((a) => a.preuve === 'visite');
+    $('#visites-titre').textContent = `Reviews after a visit (${visites.length})`; $('#visites').innerHTML = visites.map(bloc).join('') || '<p class="doux">No extract in this demo.</p>';
+    const sans = c.avis.filter((a) => a.preuve === 'aucune');
+    $('#sans-titre').textContent = `Reviews without a proven purchase (${c.sansPreuve})`;
+    $('#sans').innerHTML = sans.map(bloc).join('') || '<p class="doux">No extract in this demo.</p>';
+  },
+
+  espace() {
+    const c = trouver('fournil');
+    $('#remis').textContent = c.codes;
+    $('#moyenne').textContent = fr(moyenne(c)); $('#recus').textContent = total(c);
+    const a = c.avis.find((x) => x.note === 2);
+    $('#a-repondre').innerHTML = `<article class="avis" style="border:0;padding-bottom:12px">${sceau(c.id + a.id)}<div>${note(a.note)}<p>${e(a.texte)}</p><p class="doux">Published on ${date(a.publie)}</p></div></article>`;
+    const texte = $('#reponse');
+    $('#form-reponse').addEventListener('submit', (ev) => {
+      ev.preventDefault();
+      if (!texte.value.trim()) { $('#erreur-reponse').textContent = 'Write your reply before publishing it.'; texte.focus(); return; }
+      $('#attente').textContent = 0;
+      $('#a-repondre .avis > div').insertAdjacentHTML('beforeend', `<div class="reponse"><strong>Your reply, visible to everyone</strong>${e(texte.value.trim())}</div>`);
+      ev.target.hidden = true;
+    });
+  },
+
+  compte() {
+    const serveur = 'serveur' in document.body.dataset;
+    const appeler = serveur ? async (nom, corps) => {
+      const r = await fetch(`/api/compte/${nom}`, { method: 'POST', body: corps ? JSON.stringify(corps) : undefined });
+      const j = await r.json(); if (!r.ok) throw Object.assign(new Error(enAnglais(j.erreur)), { statut: r.status }); return j;
+    } : sansServeur();
+    const essai = serveur && location.hostname === 'localhost';
+    if (essai) $('#sans-serveur').innerHTML = 'Test version, on this computer.<br>It has its own accounts: those of legitby.you do not open here.';
+    if (!serveur || essai) $('#sans-serveur').hidden = false;
+    const erreur = $('#erreur-compte'), boutons = [...document.querySelectorAll('#creer, #entrer, #sortir, #supprimer, #exemples, #simuler-piece, #nommer, #ajouter-avis, #envoyer-avis')];
+    const enB64 = (o) => btoa(Array.from(o, (x) => String.fromCharCode(x)).join('')).replaceAll('+', '-').replaceAll('/', '_').replaceAll('=', '');
+    const deB64 = (s) => Uint8Array.from(atob(s.replaceAll('-', '+').replaceAll('_', '/')), (x) => x.charCodeAt(0));
+    const octets = (s) => new TextEncoder().encode(s);
+
+    // La passkey fournit un secret que le serveur ne reçoit jamais. Il chiffre les avis, ici, dans le navigateur.
+    const SEL = octets('legitby-avis-v1'), prf = { prf: { eval: { first: SEL } } };
+    const PAGE = 8192; // Taille arrondie : le serveur ne peut pas compter les avis.
+    let compte = null, cle = null, contenu = {}, avis = [], piece = null, demande = false; // piece : date de vérification, rien d'autre.
+
+    async function preparerCle(secret) {
+      const base = await crypto.subtle.importKey('raw', secret, 'HKDF', false, ['deriveKey']);
+      return crypto.subtle.deriveKey({ name: 'HKDF', hash: 'SHA-256', salt: new Uint8Array(), info: SEL }, base, { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']);
+    }
+    async function chiffrer(neuf) {
+      const clair = octets(JSON.stringify(neuf)), page = new Uint8Array(Math.ceil((clair.length + 1) / PAGE) * PAGE).fill(32), iv = crypto.getRandomValues(new Uint8Array(12));
+      page.set(clair);
+      const secret = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv, additionalData: octets(compte.passkey) }, cle, page));
+      return enB64([...iv, ...secret]);
+    }
+    async function dechiffrer(texte) {
+      if (!texte) return { avis: [], piece: null };
+      const tout = deB64(texte);
+      const clair = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: tout.slice(0, 12), additionalData: octets(compte.passkey) }, cle, tout.slice(12));
+      const lu = JSON.parse(new TextDecoder().decode(clair));
+      return Array.isArray(lu) ? { avis: lu, piece: null } : lu; // Les premiers comptes ne contenaient que la liste d'avis.
+    }
+    async function garder(neuf) {
+      for (let essai = 0; ; essai++) {
+        const ici = { ...contenu, avis, piece }, suite = { ...ici, ...(typeof neuf === 'function' ? neuf(ici) : neuf) }; // L'appli range d'autres choses dans ce bloc : on les garde.
+        try { compte = await appeler('avis', { avisChiffres: await chiffrer(suite), version: compte.version }); return lire(suite); } catch (x) {
+          if (x.statut !== 409 || essai > 2) throw x;
+          compte = await appeler('reprendre', { passkey: compte.passkey }); lire(await dechiffrer(compte.avisChiffres)); // Un autre appareil vient d'écrire.
+        }
+      }
+    }
+    const lire = (c) => { contenu = c; ({ avis = [], piece = null } = c); };
+    /** Retire le secret de chiffrement avant tout envoi au serveur. */
+    const sansSecret = (reponse) => ({ ...reponse.toJSON(), clientExtensionResults: {} });
+
+    async function ouvrir() {
+      const publicKey = PublicKeyCredential.parseRequestOptionsFromJSON(await appeler('entrer/debut'));
+      publicKey.extensions = prf;
+      const reponse = await navigator.credentials.get({ publicKey });
+      const secret = reponse.getClientExtensionResults().prf?.results?.first;
+      if (!secret) throw new Error('This device cannot decrypt your reviews. Open your account in the app.');
+      compte = await appeler('entrer/fin', sansSecret(reponse)); cle = await preparerCle(secret); lire(await dechiffrer(compte.avisChiffres)); await retenir(); await lireIci(); suivreOuverture();
+    }
+    // On reste connecté jusqu'à « Me déconnecter ». La clé est gardée sous une forme que même cette page ne peut pas lire, seulement utiliser.
+    const coffre = (mode, action) => new Promise((ok, non) => {
+      const o = indexedDB.open('legitby', 1);
+      o.onupgradeneeded = () => o.result.createObjectStore('session'); o.onerror = () => non(o.error);
+      o.onsuccess = () => { const t = o.result.transaction('session', mode), d = action(t.objectStore('session')); t.oncomplete = () => { o.result.close(); ok(d.result); }; t.onerror = t.onabort = () => { o.result.close(); non(t.error); }; };
+    });
+    const retenir = () => coffre('readwrite', (s) => s.put({ passkey: compte.passkey, cle }, 'ouverte')).catch(() => {});
+    async function reprendre() {
+      const s = await coffre('readonly', (x) => x.get('ouverte')).catch(() => null); if (!s) return;
+      try {
+        const c = await appeler('reprendre', { passkey: s.passkey }); if (c?.passkey !== s.passkey) return await oublier();
+        compte = c; cle = s.cle; lire(await dechiffrer(c.avisChiffres)); await lireIci(); montrer(); ouvrirLien(); enFile(avancer);
+      } catch { compte = cle = piece = null; avis = []; contenu = {}; }
+    }
+    async function oublier() { await coffre('readwrite', (s) => s.delete('ouverte')).catch(() => {}); compte = cle = piece = null; avis = []; contenu = {}; demande = false; ici = rienIci(); clearTimeout(reveil); fermerSaisie(); }
+    function montrerPiece() {
+      const etat = piece ? 'ajoutee' : demande ? 'demande' : 'absente';
+      for (const d of document.querySelectorAll('[data-piece]')) d.hidden = d.dataset.piece !== etat;
+      if (piece) $('#piece-date').innerHTML = `Checked on ${date(piece)}.<br>You won’t have to show it again.`;
+    }
+    function demander(oui) { demande = oui; montrerPiece(); $('#piece h2').focus({ preventScroll: true }); }
+    const VUE = '[data-etat]:not([hidden]) h2'; let etatFocus = VUE;
+    function montrer() {
+      for (const d of document.querySelectorAll('[data-etat]')) d.hidden = (d.dataset.etat === 'dedans') !== !!compte;
+      lister();
+      montrerPiece();
+      $('#nom-titre').textContent = contenu.nom ? `Hello ${contenu.nom}` : 'Add a first name or nickname'; $('#nom-champ').value = contenu.nom ?? '';
+      $('#exemples').hidden = avis.length + tickets().length > 0;
+      if (!compte) $('#donnees').open = false;
+      $('#garde').innerHTML = compte ? [['Passkey name', compte.passkey], ['Public key', compte.clePublique], ['Created on', date(compte.creeLe)], ['Your reviews and your ID', compte.avisChiffres ? `${compte.avisChiffres.slice(0, 120)}…` : 'nothing']].map(([k, v]) => `<dt>${k}</dt><dd>${e(v)}</dd>`).join('') : '';
+      $(etatFocus).focus({ preventScroll: true }); etatFocus = VUE;
+    }
+
+    /* ---------- Les avis : en ajouter un, le modifier, le retirer ---------- */
+    let moteur, ici, reveil, edition = null, enCours = Promise.resolve();
+    /** Une seule chose à la fois : un avis ne part pas pendant qu'on le modifie. */
+    const enFile = (action) => { const suite = enCours.then(action); enCours = suite.catch(() => {}); return suite; };
+    const charger = () => (moteur ??= import('./mesavis.js').then((m) => ({ ...m, ...m.creerAuteur() }), (x) => { moteur = null; throw x; }));
+    // Ce que ce navigateur vient d'apprendre ou de faire, chiffré par la même clé. Le compte l'apprend à la prochaine ouverture :
+    // le prévenir à la seconde où un avis part relierait les deux.
+    const rienIci = () => ({ tickets: [], chantiers: [], bons: [] }); ici = rienIci();
+    async function lireIci() { ici = rienIci(); try { const t = await coffre('readonly', (s) => s.get(`ici:${compte.passkey}`)); if (t) ici = { ...ici, ...await dechiffrer(t) }; } catch { /* illisible : on repart du compte */ } }
+    async function garderIci(neuf) { ici = { ...ici, ...neuf }; const t = await chiffrer(ici), nom = `ici:${compte.passkey}`; await coffre('readwrite', (s) => s.put(t, nom)); }
+    const remplacer = (liste, t) => [...liste.filter((x) => x.id !== t.id), t], apprendre = (t) => garderIci({ tickets: remplacer(ici.tickets, t) });
+    const tickets = () => { const la = contenu.tickets ?? []; return ici.tickets.length && fusion ? fusion(la, ici.tickets) : la; }; let fusion = null;
+    const enLigne = (t) => ['a_relire', 'publie', 'refuse'].includes(t.etat), jourDe = (s) => date(new Date((s + 978_307_200) * 1000).toLocaleDateString('sv-SE'));
+
+    /** À chaque ouverture : range dans le compte ce qui a été appris, envoie ce qui est dû, et demande des nouvelles d'un seul avis.
+        Un seul : les demander tous d'un coup dirait qu'ils sont à la même personne. */
+    async function avancer() {
+      clearTimeout(reveil); if (!compte || !(contenu.tickets?.length || ici.tickets.length)) return;
+      const m = await charger(); fusion = m.fusionner;
+      if (ici.tickets.length) { const neufs = tickets(); if (JSON.stringify(neufs) !== JSON.stringify(contenu.tickets ?? [])) await garder((c) => ({ tickets: m.fusionner(c.tickets ?? [], ici.tickets) })); await garderIci({ tickets: [] }); }
+      const essayer = async (t, action) => { try { const n = await action(t); if (JSON.stringify(n) !== JSON.stringify(t)) await apprendre(n); } catch { /* sans réseau, ce sera pour la prochaine fois */ } };
+      for (const t of tickets()) if (t.etat === 'retire' && t.personne) await essayer(t, m.verifier); else if (m.du(t)) await essayer(t, m.envoyer);
+      const suivis = tickets().filter((t) => t.etat === 'a_relire' || t.etat === 'publie'); if (suivis.length) await essayer(suivis[Math.floor(Math.random() * suivis.length)], m.suivre);
+      lister(); reveiller();
+    }
+    /** Page restée ouverte : l'avis part à son heure. */
+    function reveiller() {
+      clearTimeout(reveil); const prochain = Math.min(...tickets().filter((t) => t.etat === 'enAttente').map((t) => (t.depart + 978_307_200) * 1000 - Date.now()));
+      // Un autre appareil a pu annuler l'avis entre-temps : on relit le compte avant d'envoyer.
+      if (Number.isFinite(prochain)) reveil = setTimeout(() => enFile(async () => { const c = await appeler('reprendre', { passkey: compte.passkey }); if (c?.passkey !== compte?.passkey) return; compte = c; lire(await dechiffrer(c.avisChiffres)); await avancer(); }).catch(() => {}), Math.max(prochain, 60_000));
+    }
+    const suivreOuverture = () => { setTimeout(() => { ouvrirLien(); enFile(avancer).catch(() => {}); }); };
+
+    const resume = {
+      enAttente: (t) => `Leaves at a random time, before ${jourDe(t.ecrit + 172_800)}.<br>It leaves when your account is open, here or in the app.`,
+      echec: (t) => `Not sent.<br>${e(enAnglais(t.motif) ?? '')}<br>You can edit it and send it again.`, a_relire: () => 'Being reviewed.<br>A person reads it before publication.', publie: (t) => `Published on ${date(t.publieLe)}.`,
+      refuse: (t) => `Refused.<br>Reason: ${e(enAnglais(t.motif) ?? 'not given')}.<br>You can edit it and send it again for 6\u00a0months.`, retire: () => 'Review removed.',
+    };
+    const actions = (attribut, id, lieu) => `<div class="actions"><button type="button" data-modifier="${attribut}" data-id="${e(id)}" aria-label="Edit the review of ${e(lieu)}">Edit</button><button type="button" data-retirer="${attribut}" data-id="${e(id)}" aria-label="Remove the review of ${e(lieu)}">Remove</button></div>`;
+    function lister() {
+      const vrais = tickets().filter((t) => t.etat !== 'aEcrire').sort((a, b) => (b.date ?? '').localeCompare(a.date ?? ''));
+      $('#mes-avis').innerHTML = vrais.map((t) => `<article class="avis">${sceau(t.id)}<div><h3><a href="lieu.html?id=${encodeURIComponent(t.lieu.id)}">${e(t.lieu.nom)}</a></h3>${t.note ? note(t.note) : ''}${t.texte ? `<p class="texte">${e(t.texte).replaceAll('&#10;', '<br>').replaceAll('\n', '<br>')}</p>` : ''}${t.date ? `<p class="doux">Experienced on ${date(t.date)}</p>` : ''}${t.visite && t.etat !== 'retire' ? '<p class="doux">Visit confirmed.<br>It does not count in the rating.</p>' : ''}${t.sansTicket && t.etat !== 'retire' ? '<p class="doux">Purchase not proven.<br>Shown separately, it does not count in the rating.</p>' : ''}<p class="doux">${resume[t.etat]?.(t) ?? ''}</p>${t.reponse ? `<div class="reponse"><strong>Reply from the shop</strong>${e(t.reponse.texte).replaceAll('\n', '<br>')}</div>` : ''}${t.etat === 'retire' ? '' : actions('ticket', t.id, t.lieu.nom)}</div></article>`).join('')
+        + avis.map((a) => { const c = trouver(a.commerce); return `<article class="avis">${sceau(a.sceau)}<div><h3><a href="commerce.html?id=${encodeURIComponent(c.id)}">${e(c.nom)}</a></h3>${note(a.note)}<p class="texte">${e(a.texte)}</p><p class="doux">Experienced on ${date(a.vecu)}</p>${actions('exemple', a.commerce, c.nom)}</div></article>`; }).join('')
+        || '<p class="doux" style="margin-top:18px">You haven’t left any reviews yet.</p>';
+    }
+
+    const saisie = $('#saisie'), formulaire = $('[data-saisie=avis]'), photo = $('#photo'), oups = $('#saisie-erreur');
+    function ouvrirSaisie(etape) { oups.textContent = ''; saisie.hidden = false; for (const d of saisie.querySelectorAll('[data-saisie]')) d.hidden = d.dataset.saisie !== etape; const h = $(`[data-saisie=${etape}] h3`); h.focus({ preventScroll: true }); saisie.scrollIntoView({ block: 'nearest' }); }
+    function fermerSaisie() { edition = null; saisie.hidden = true; oups.textContent = photo.value = ''; formulaire.reset(); }
+    function remplir({ nom, adresse = '', n, texte = '', jour, min = '', max = '', suite, bouton, dateFixe = false }) {
+      const auj = new Date().toLocaleDateString('sv-SE'), champ = $('#saisie-date'); formulaire.reset();
+      $('#saisie-lieu').textContent = nom; $('#saisie-adresse').textContent = adresse; $('#saisie-texte').value = texte; if (n) formulaire.elements.note.value = n;
+      champ.min = min; champ.max = max && max < auj ? max : auj; champ.value = jour ?? champ.max; $('#saisie-jour').hidden = champ.disabled = dateFixe; $('#saisie-suite').innerHTML = suite; $('#envoyer-avis').textContent = bouton; ouvrirSaisie('avis');
+    }
+    const ATTENTE = 'Nothing leaves right away.<br>The moment is picked at random, between 1 and 48\u00a0hours.<br>No one can guess who is writing from the time.';
+    function editerExemple(id, preuve) { const c = trouver(id), a = avis.find((x) => x.commerce === id); edition = { exemple: id, preuve: a?.preuve ?? preuve }; remplir({ nom: c.nom, adresse: c.adresse, n: a?.note, texte: a?.texte, jour: a?.vecu, suite: 'Fictional shop: this review stays in your account.', bouton: 'Save my review' }); }
+    const finDeMois = (mois) => { const [a, m] = mois.split('-').map(Number); return new Date(Date.UTC(a, m, 0)).toISOString().slice(0, 10); };
+    const ilYA11Mois = () => { const j = new Date(); return new Date(Date.UTC(j.getFullYear(), j.getMonth() - 11, 1)).toISOString().slice(0, 10); };
+    function editerTicket(t) { edition = { ticket: t }; const parti = enLigne(t); remplir({ nom: t.lieu.nom, adresse: t.lieu.adresse, n: t.note, texte: t.texte, jour: t.date, min: t.sansTicket ? ilYA11Mois() : `${t.mois}-01`, dateFixe: parti, max: t.visite ? finDeMois(t.mois) : '', suite: parti ? 'The new text is read before it is visible.<br>The old one disappears right away.' : (t.visite ? 'A visit does not count in the rating.<br><br>' : t.sansTicket ? 'Without a receipt, your review is shown separately.<br>It does not count in the rating.<br><br>' : '') + ATTENTE, bouton: parti ? 'Send the change' : 'Save my review' }); }
+
+    /** Ce que le QR code ouvre. Lire un code ne l'utilise pas. */
+    async function ouvrirCode(lu) {
+      if (lu.exemple) { if (!commerces.some((c) => c.id === lu.exemple)) throw new Error('This shop is not on LegitBy.'); return editerExemple(lu.exemple, lu.preuve); }
+      if (!serveur) throw new Error('Real codes are not open yet.\nThis demo has no server.');
+      const m = await charger(), visite = lu.code.includes('.'), t = await m.lire(lu.code).catch((x) => { throw visite && x.statut === 400 ? new Error('This code has changed.\nScan the one shown now.') : x; });
+      // Le code du comptoir change toutes les 5 minutes : un autre code, le même jour, reste la même visite.
+      const meme = (x) => x.id === t.id || (visite && x.visite && x.lieu.id === t.lieu.id && x.date === t.date && x.etat !== 'retire'), deja = tickets().find(meme);
+      if (deja?.etat === 'retire') throw new Error(`You removed your review of ${visite ? 'this visit' : 'this purchase'}.\nThe code has already been used.`);
+      if (deja) return editerTicket(deja);
+      if (!contenu.retrait) throw new Error('Your ID is missing.\nRead it once in the LegitBy app, then come back here.');
+      let chantier = ici.chantiers.find(meme);
+      if (visite && !chantier?.achat) { chantier = await m.echanger(t); await garderIci({ chantiers: remplacer(ici.chantiers, chantier) }); } // Tout de suite : dans dix minutes, ce code ne vaudra plus rien.
+      editerTicket(chantier ?? t); enFile(() => prendreBons(m)).catch(() => {}); // D'avance : pas au moment où l'avis s'écrit.
+    }
+    async function prendreBons(m) { const bons = ici.bons.filter((b) => m.encoreBon(b)); if (!bons.length) await garderIci({ bons: await m.bons(contenu.retrait, 2) }); }
+    async function enregistrer() {
+      const n = Number(formulaire.elements.note.value), texte = $('#saisie-texte').value, jour = $('#saisie-date').value, { exemple, preuve } = edition;
+      if (exemple) return garder((c) => { const a = c.avis.find((x) => x.commerce === exemple); return { avis: [{ sceau: enB64(crypto.getRandomValues(new Uint8Array(16))), ...a, commerce: exemple, note: n, texte: texte.trim(), vecu: jour, preuve, ecrit: Date.now() / 1000 - 978_307_200 }, ...c.avis.filter((x) => x !== a)] }; });
+      const m = await charger(); fusion = m.fusionner; let t = tickets().find((x) => x.id === edition.ticket.id) ?? edition.ticket;
+      if (m.du(t)) t = await m.suivre(t).catch((x) => { if (x.statut !== 404) throw x; return t; }); // Peut-être déjà envoyé par un autre appareil.
+      if (enLigne(t)) return apprendre(await m.modifier(t, n, texte));
+      if ((!t.achat && !t.sansTicket) || !t.personne || !m.encoreBon(t.personne) || t.etat === 'echec') { // Chaque étape est gardée avant la suivante : une coupure ne perd pas le ticket.
+        const poser = async (neuf) => { t = neuf; await garderIci({ chantiers: remplacer(ici.chantiers, t) }); };
+        await poser(t); await poser(await m.echanger(t));
+        await prendreBons(m); const bons = ici.bons.filter((b) => m.encoreBon(b)), personne = bons.pop(); await garderIci({ bons }); await poser({ ...t, personne });
+      }
+      t = await m.preparer(t, { note: n, texte, date: jour, personne: t.personne });
+      await garder((c) => ({ tickets: m.fusionner([t], c.tickets ?? []) })); await garderIci({ chantiers: ici.chantiers.filter((x) => x.id !== t.id) }); reveiller();
+    }
+    async function retirer(genre, id) {
+      if (genre === 'exemple') { if (confirm('Remove this sample review?')) await garder((c) => ({ avis: c.avis.filter((a) => a.commerce !== id) })); return; }
+      const m = await charger(); fusion = m.fusionner; let t = tickets().find((x) => x.id === id); if (!t) return;
+      if (!confirm(`Remove your review?\n${enLigne(t) ? 'It will disappear from the shop’s page.' : 'It has not been sent yet.'}${t.sansTicket ? '' : `\nYour code has already been used: you won’t be able to write another one about ${t.visite ? 'this visit' : 'this purchase'}.`}`)) return;
+      if (m.du(t)) t = await m.suivre(t).catch((x) => { if (x.statut !== 404) throw x; return t; });
+      if (enLigne(t)) return apprendre(await m.effacer(t));
+      const fin = m.annuler(t); await garder((c) => ({ tickets: m.fusionner([fin], c.tickets ?? []) }));
+    }
+    /** Le lien « Laisser un avis sur ce site » de la page du ticket. Le code quitte aussitôt la barre d'adresse. */
+    let recu = location.hash.match(/^#(?:ticket=([\w-]{22})|visite=([\w-]{1,40}\.[\w-]{22}))$/)?.slice(1).find(Boolean); if (recu) history.replaceState(null, '', location.pathname);
+    function ouvrirLien() { if (!recu || !compte) return; const code = recu; recu = null; tenter(() => ouvrirCode({ code })); }
+    const dire = (x) => (x.name === 'NotAllowedError' ? 'Request cancelled or expired.' : x instanceof TypeError ? 'The server is not responding. Try again.' : x.name === 'NotSupportedError' ? 'This browser is too old to sign a review.\nUpdate it, or use the app.' : x.name === 'OperationError' ? 'Your reviews could not be decrypted.' : x.message);
+    /** Comme `agir`, avec l'erreur affichée là où la personne écrit. */
+    async function tenter(action) {
+      const tous = [...boutons, ...saisie.querySelectorAll('button'), ...$('#mes-avis').querySelectorAll('button')]; oups.textContent = ''; for (const b of tous) b.disabled = true;
+      try { await enFile(action); return true; } catch (x) { if (saisie.hidden) ouvrirSaisie('photo'); oups.textContent = dire(x); return false; } finally { for (const b of tous) b.disabled = false; }
+    }
+    $('#ajouter-avis').addEventListener('click', () => { fermerSaisie(); ouvrirSaisie('photo'); });
+    for (const b of saisie.querySelectorAll('[data-fermer]')) b.addEventListener('click', () => { fermerSaisie(); $('#ajouter-avis').focus(); });
+    photo.addEventListener('change', async () => { const f = photo.files[0]; if (!f) return; await tenter(async () => ouvrirCode(await (await charger()).lirePhoto(f, location.hostname))); photo.value = ''; });
+    formulaire.addEventListener('submit', async (ev) => { ev.preventDefault(); if (await tenter(enregistrer)) { fermerSaisie(); montrer(); } });
+    $('#mes-avis').addEventListener('click', async (ev) => {
+      const { modifier, retirer: genre, id } = ev.target.closest('button')?.dataset ?? {};
+      if (modifier) { fermerSaisie(); if (modifier === 'exemple') editerExemple(id); else editerTicket(tickets().find((t) => t.id === id)); }
+      if (genre && await tenter(() => retirer(genre, id))) { fermerSaisie(); montrer(); }
+    });
+    const agir = (id, action) => $(id).addEventListener('click', async () => {
+      erreur.textContent = ''; for (const b of boutons) b.disabled = true;
+      try { await enFile(action); montrer(); } catch (x) {
+        erreur.textContent = dire(x);
+      } finally { for (const b of boutons) b.disabled = false; }
+    });
+    if (!globalThis.PublicKeyCredential?.parseCreationOptionsFromJSON) {
+      erreur.textContent = 'This browser does not support passkeys. Update it, or use the app.';
+      $('#creer').disabled = $('#entrer').disabled = true; return;
+    }
+    agir('#creer', async () => {
+      const publicKey = PublicKeyCredential.parseCreationOptionsFromJSON(await appeler('creer/debut'));
+      publicKey.extensions = prf;
+      const reponse = await navigator.credentials.create({ publicKey }), { prf: resultat } = reponse.getClientExtensionResults();
+      if (!resultat?.enabled) {
+        await PublicKeyCredential.signalUnknownCredential?.({ rpId: location.hostname, credentialId: reponse.id }).catch(() => {});
+        throw new Error('This device cannot encrypt your reviews. No account was created.');
+      }
+      const cree = await appeler('creer/fin', sansSecret(reponse));
+      if (!resultat.results?.first) return ouvrir(); // Certains appareils donnent le secret à la première ouverture seulement.
+      compte = cree; cle = await preparerCle(resultat.results.first); lire({}); await retenir(); suivreOuverture();
+    });
+    // Le navigateur ne dit pas s'il n'y a aucune passkey ici ou si la personne a annulé : on couvre les deux cas.
+    agir('#entrer', () => ouvrir().catch((x) => { throw x.name === 'NotAllowedError' ? new Error('No account opened.\nA passkey only works at the address where it was created.\nNo account here yet? Choose “Create my account”.') : x; }));
+    agir('#exemples', async () => {
+      const liste = [['fournil', 5, 'Baguette still warm, quick service.', '2026-12-25'], ['table', 4, 'Generous lunch menu.', '2026-12-18'], ['librairie', 5, 'Good advice for a gift.', '2026-11-30']]
+        .map(([commerce, n, texte, vecu]) => ({ commerce, note: n, texte, vecu, sceau: enB64(crypto.getRandomValues(new Uint8Array(16))) }));
+      await garder({ avis: liste });
+    });
+    $('#ajouter-piece').addEventListener('click', () => demander(true));
+    $('#annuler-piece').addEventListener('click', () => demander(false));
+    agir('#simuler-piece', async () => { await garder({ piece: new Date().toLocaleDateString('sv-SE') }); etatFocus = '#piece h2'; });
+    // Rangé avec les avis, dans le bloc chiffré : le serveur ne peut pas le lire.
+    $('#nom form').addEventListener('submit', (ev) => ev.preventDefault());
+    agir('#nommer', async () => { const nom = $('#nom-champ').value.trim().replace(/\s+/g, ' ').slice(0, 30); await garder({ nom: nom || undefined }); $('#nom').open = false; etatFocus = '#nom summary'; });
+    reprendre();
+    agir('#sortir', async () => { await appeler('sortir'); await oublier(); });
+    agir('#supprimer', async () => {
+      if (!confirm('Delete your account? This is permanent. Your published reviews stay online: remove them first if you wish.')) return;
+      const { passkey } = compte; await appeler('supprimer'); await coffre('readwrite', (s) => s.delete(`ici:${passkey}`)).catch(() => {}); await oublier();
+      await PublicKeyCredential.signalUnknownCredential?.({ rpId: location.hostname, credentialId: passkey }).catch(() => {});
+    });
+  },
+
+  age() {
+    const aller = parPas();
+    document.addEventListener('click', (ev) => { const b = ev.target.closest('[data-vers]'); if (b) aller(b.dataset.vers); });
+  },
+
+  /** Deux messages presque identiques. La ligne de preuve est vraiment calculée et vérifiée ici, comme dans CodeProche.swift. */
+  async fuites() {
+    const aller = parPas(), liste = $('#recus'), signes = '0123456789ABCDEFGHJKMNPQRSTVWXYZ', annonce = 'LegitBy proof: ';
+    const cle = await crypto.subtle.generateKey({ name: 'HMAC', hash: 'SHA-256' }, false, ['sign']), jour = new Date().toLocaleDateString('sv-SE');
+    const preuve = async (essentiel) => {
+      const o = new Uint8Array(await crypto.subtle.sign('HMAC', cle, new TextEncoder().encode(`${jour} ${essentiel}`)));
+      const lettres = [...o.slice(0, 8)].map((x) => signes[x & 31]).join(''); return `${lettres.slice(0, 4)}-${lettres.slice(4)}`;
+    };
+    const lire = async (recu) => { const m = recu.match(/LegitBy proof: (.+) \[(.{9})\]/); return m && await preuve(m[1]) === m[2] ? m[1] : null; };
+    const canaux = {
+      sms: ['Order 48213, delivery tomorrow', (site) => `Hello Camille, your order 48213 arrives tomorrow at 12 rue des Lilas.\nTracking: ${site}/s?u=8f3a`],
+      mail: ['Order 48213, refunded, €89', (site) => `Hello Camille,\nYour order 48213 has been refunded.\nGet my €89: ${site}/r?u=8f3a`],
+      appel: ['Call in progress, order 48213', () => '“Hello Camille, this is Livraisons Martinet. Your order 48213 is on hold.”\nDuring the call, you get this text:'],
+    };
+    let canal = 'sms', recus = [];
+    async function montrer() {
+      const [essentiel, texte] = canaux[canal], ligne = (p) => `\n${annonce}${essentiel} [${p}]`, inventee = [...crypto.getRandomValues(new Uint8Array(8))].map((x) => signes[x & 31]).join('');
+      recus = [texte('martinet.example') + ligne(await preuve(essentiel)), texte('martinet-colis.example') + ligne(`${inventee.slice(0, 4)}-${inventee.slice(4)}`)];
+      if (crypto.getRandomValues(new Uint8Array(1))[0] & 1) recus.reverse();
+      liste.innerHTML = recus.map((r, i) => `<div class="encadre"><p>${e(r).replaceAll('&#10;', '<br>').replaceAll('\n', '<br>')}</p><button class="bouton" data-recu="${i}" aria-label="Check message ${i + 1}" style="margin-top:14px">Check this message</button></div>`).join('');
+      for (const b of document.querySelectorAll('[data-canal]')) b.setAttribute('aria-pressed', b.dataset.canal === canal);
+    }
+    document.addEventListener('click', async (ev) => {
+      const c = ev.target.closest('[data-canal]'), r = ev.target.closest('[data-recu]');
+      if (c) { canal = c.dataset.canal; montrer(); }
+      if (!r) return;
+      const signe = await lire(recus[r.dataset.recu]), appel = canal === 'appel';
+      $('#verdict h2').textContent = !signe ? 'No proof.' : appel ? 'It really is Livraisons Martinet.' : 'Livraisons Martinet did write to you.';
+      $('#signe').hidden = !signe; $('#signe').innerHTML = signe ? `<strong>${e(signe)}</strong><br>On ${date(jour)}` : '';
+      $('#conseil').innerHTML = !signe ? (appel ? 'Hang up.<br>Call back the number on your invoice.' : 'Don’t click.<br>Don’t pay.<br>Open the company’s site yourself.')
+        : appel ? 'You can carry on with the call.' : 'If the message says anything else, don’t believe it.<br>The app opens the real site: martinet.example';
+      aller('2');
+    });
+    $('#encore').addEventListener('click', async () => { await montrer(); aller('1'); });
+    await montrer();
+  },
+};
+/** Le nom de la passkey, dans le trousseau de la personne. À la milliseconde, pour ne pas confondre deux comptes. Il n'est gardé nulle part ici. */
+const nomDuCompte = (d = new Date()) => `Account of ${d.toLocaleDateString('en-GB').replaceAll('/', ' ')} at ${d.toLocaleTimeString('en-GB')}.${String(d.getMilliseconds()).padStart(3, '0')}`;
+/** En ligne, la démonstration n'a pas de serveur : le compte reste dans ce navigateur et la signature n'est pas contrôlée. */
+function sansServeur() {
+  const lire = () => JSON.parse(localStorage.getItem('legitby-comptes') || '{}');
+  const ecrire = (c) => localStorage.setItem('legitby-comptes', JSON.stringify(c));
+  const alea = () => btoa(String.fromCharCode(...crypto.getRandomValues(new Uint8Array(32)))).replaceAll('+', '-').replaceAll('/', '_').replaceAll('=', '');
+  let ouvert = null;
+  const actions = {
+    'creer/debut': () => ({
+      rp: { name: 'LegitBy', id: location.hostname }, user: { id: alea(), name: nomDuCompte(), displayName: 'LegitBy' },
+      challenge: alea(), pubKeyCredParams: [-8, -7, -257].map((alg) => ({ type: 'public-key', alg })), attestation: 'none',
+      authenticatorSelection: { residentKey: 'required', requireResidentKey: true, userVerification: 'required' },
+    }),
+    'creer/fin': (r) => { const c = { passkey: r.id, clePublique: r.response.publicKey, avisChiffres: null, creeLe: new Date().toLocaleDateString('sv-SE') }; ecrire({ ...lire(), [r.id]: c }); ouvert = r.id; return c; },
+    'entrer/debut': () => ({ challenge: alea(), rpId: location.hostname, userVerification: 'required', allowCredentials: [] }),
+    'entrer/fin': (r) => { const c = lire()[r.id]; if (!c) throw new Error('Account not found. This demo only keeps it in the browser where it was created.'); ouvert = r.id; return c; },
+    reprendre: ({ passkey }) => { const c = lire()[passkey] ?? null; if (c) ouvert = passkey; return c; },
+    avis: ({ avisChiffres }) => { const tous = lire(); tous[ouvert].avisChiffres = avisChiffres; ecrire(tous); return tous[ouvert]; },
+    sortir: () => { ouvert = null; return null; },
+    supprimer: () => { const tous = lire(); delete tous[ouvert]; ecrire(tous); ouvert = null; return null; },
+  };
+  return async (nom, corps) => actions[nom](corps);
+}
+pages[document.body.dataset.page]?.();

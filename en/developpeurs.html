@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Developers | LegitBy</title>
+<meta name="description" content="Show your LegitBy reviews on your site, create codes for your online shop, and ask for age.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#4a0f26">
+<link rel="icon" href="../icone.svg" type="image/svg+xml">
+<link rel="preload" href="../polices/mona-sans.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="alternate" hreflang="fr" href="https://legitby.you/developpeurs.html">
+<link rel="alternate" hreflang="en" href="https://legitby.you/en/developpeurs.html">
+<link rel="stylesheet" href="../style.css?v=ce14295bbb">
+<script src="theme.js?v=ce14295bbb"></script>
+<script type="module" src="legitby.js?v=ce14295bbb"></script>
+<script type="module" src="assistant.js?v=ce14295bbb"></script>
+</head>
+<body data-page="developpeurs">
+<a class="saut" href="#contenu">Skip to content</a>
+<nav class="nav sur sombre" aria-label="Main"><a class="marque" href="index.html" translate="no">LegitBy</a><a href="index.html#explorer">Explore</a><a href="promesse.html"><span class="large">Our promise</span><span class="court">Promise</span></a><a href="fuites.html"><span class="large">Data leaks</span><span class="court">Leaks</span></a><a href="commercants.html">Shops</a><a href="entreprises.html">Business</a><a href="age.html"><span class="large">Age check</span><span class="court">Age</span></a><a class="compte" href="compte.html">My account</a></nav>
+<main id="contenu">
+
+<section class="bande sombre"><div class="titre"><h1>LegitBy on your site</h1><p class="intro">Show your confirmed reviews.<br>Give a code with every order.<br><a href="#ticket">Add the ticket for your official site.</a></p></div></section>
+<section class="bande"><div class="titre"><h2>Show your reviews</h2><p class="intro">Copy these lines where you want them to appear.<br>Your identifier is in “Your receipt codes”.</p></div>
+<pre tabindex="0"><code>&lt;iframe src="https://legitby.you/en/encart.html?id=YOUR_ID"
+  title="LegitBy reviews" loading="lazy"
+  style="width:100%;height:460px;border:0"&gt;&lt;/iframe&gt;</code></pre>
+<ul class="liste"><li>The widget comes from us: no one can change a review in it.</li><li>It sets no cookies and does not track your visitors.</li><li>It runs nothing in your page.</li><li>If your site restricts frames, allow <code>frame-src https://legitby.you</code>.</li></ul></section>
+<section class="bande rosee"><div class="titre"><h2>Read the reviews</h2><p class="intro">To present them your own way. No key is needed.</p></div>
+<pre tabindex="0"><code>GET https://legitby.you/v1/lieux/YOUR_ID?page=0</code></pre>
+<pre tabindex="0"><code>{
+  "nom": "Le Fournil",
+  "lien": "https://legitby.you/lieu.html?id=…",
+  "note": { "moyenne": 4.2, "total": 38 },
+  "avis": [
+    { "note": 5, "texte": "Very good bread.", "date": "2026-12-20", "badge": "achat" }
+  ],
+  "suite": true
+}</code></pre>
+<ul class="liste"><li>From newest to oldest, good or bad. There is no sorting by rating.</li><li>The average is empty until there are enough reviews with a confirmed purchase.</li><li>Add <code>&amp;badge=visite</code> for reviews after a visit, or <code>&amp;badge=non_prouve</code> for those without proof. Neither counts in the rating: show them separately.</li><li>Don’t hide negative reviews, and keep the link to the LegitBy page.</li><li>A review removed by its author must disappear from your site too: read the list again at least once a day.</li></ul></section>
+<section class="bande"><div class="titre"><h2>Find a shop</h2><p class="intro">Does your site already know OpenStreetMap places?<br>Ask which ones are on LegitBy, up to 50 at a time.</p></div>
+<pre tabindex="0"><code>GET https://legitby.you/v1/lieux?osm=node/123,way/456</code></pre>
+<pre tabindex="0"><code>{
+  "lieux": [
+    {
+      "osm": "node/123",
+      "id": "…",
+      "nom": "Le Fournil",
+      "ferme": false,
+      "lien": "https://legitby.you/lieu.html?id=…",
+      "note": { "moyenne": 4.2, "total": 38 }
+    }
+  ]
+}</code></pre>
+<ul class="liste"><li>A place missing from the answer is not on LegitBy.</li><li>We link each shop to its place ourselves, so that no one takes someone else’s.</li></ul></section>
+<section class="bande rosee"><div class="titre"><h2>One code per order</h2><p class="intro">Your server asks for a code after each order.<br>You put it in the confirmation email or on the invoice.</p></div>
+<pre tabindex="0"><code>curl https://legitby.you/v1/codes \
+  -H "Authorization: Bearer YOUR_KEY" \
+  -d '{"nombre":1}'</code></pre>
+<pre tabindex="0"><code>{ "fin": "2027-01-27", "codes": ["https://legitby.you/ticket.html#…"] }</code></pre>
+<ul class="liste"><li>The key is created in “Your receipt codes”. It stays on your server, never in a page.</li><li>Give a code to all your customers, not only the happy ones.</li><li>A code works once, for 30 days. We don’t tell you whether it was used.</li><li>Don’t record which customer got which code: that would be tracking them.</li></ul></section>
+<section class="bande" id="age"><div class="titre"><h2>Ask for age</h2><p class="intro">Your site asks “over 18?”<br>The visitor’s phone answers your server, without going through us.</p></div>
+<pre tabindex="0"><code>import { creerAge, rangementSQLite } from './legitby-age.mjs';
+
+const age = creerAge({
+  domaine: 'boutique.fr',
+  rangement: rangementSQLite('age.db'),
+});
+
+// 1. On your server: the phone’s answer arrives here.
+if (await age.repondre(requete, reponse)) return;
+
+// 2. For each visitor: a new request.
+const { lien, suivi } = await age.demander();
+
+// 3. Your page asks again where this visitor stands.
+await age.etat(suivi); // 'attente' (waiting), 'oui' (yes) or 'expire' (expired)</code></pre>
+<p style="margin:24px 0 10px"><a class="bouton leger" href="../outil/legitby-age.mjs" download>Download the tool</a></p><details style="margin-bottom:20px"><summary>Check the file you received</summary><p class="doux" style="margin-top:8px">Its SHA-256 fingerprint:<br><code data-empreinte="legitby-age.mjs">b19bd1cfdb4249a1990fb4b917cdcdfb57bb3dfe9c9820fe9904ac2a4cd06053</code></p></details>
+<ul class="liste"><li>The tool is a single file, <code>legitby-age.mjs</code>, with nothing else to install. It needs Node 24.</li><li>Show <code>lien</code> as a QR code on a computer, as a button on a phone. Draw the QR code yourself, not with an online service.</li><li>Keep <code>suivi</code> in the visitor’s session, never in the page. Only that visitor must get in.</li><li>The app calls <code>https://boutique.fr/.well-known/legitby/age</code>. The domain is that of the page, over https, without a port. Redirects are not followed.</li><li>A request lasts 10 minutes and works once.</li></ul></section>
+<section class="bande rosee"><div class="titre"><h2>What an answer is worth</h2><p class="intro">“Yes” means: a real ID, still valid, of a person aged 18 or over, was read with this phone.</p></div>
+<ul class="liste"><li>Your server checks on its own, with our public key: <code>GET https://legitby.you/v1/age/18</code>. The tool reads it again once a day.</li><li>A refusal, or a visitor who is too young, sends you nothing. The request expires.</li><li>Two answers from the same person do not look alike. Don’t try to link them.</li><li>The face is not compared: a borrowed ID gets through. An adult can also answer in place of a minor.</li><li>This service is not certified, and we do not claim that it follows the standard set by Arcom, the French regulator. If the law requires you to check age, first make sure that this is enough.</li></ul></section>
+<section class="bande"><div class="titre"><h2>Limits and errors</h2></div><ul class="liste"><li>120 requests per minute.</li><li>200 codes per request, 2,000 per day.</li><li><code>401</code>: key missing or cancelled.</li><li><code>404</code>: unknown shop.</li><li><code>429</code>: too many requests, try again later.</li><li>Each error contains a sentence, in French, in <code>erreur</code>.</li></ul>
+<p class="fictif">Service in preparation. These addresses do not respond yet.</p></section>
+<section class="bande rosee" id="ticket"><div class="titre"><h2>Add the official site ticket</h2><p class="intro">Replace <code>exemple.fr</code> with your address.<br>The name opens the check page.<br>The stub enlarges the flower, with no script.</p></div>
+<pre tabindex="0"><code>&lt;div class="logo-legitby"&gt;
+  &lt;a href="https://legitby.you/en/officiel.html#exemple.fr" target="_blank" rel="noopener" referrerpolicy="origin"&gt;
+    &lt;img src="/legitby-clair.svg" height="56" alt="exemple.fr, official site checked by LegitBy"&gt;
+  &lt;/a&gt;
+  &lt;button type="button" popovertarget="fleur-legitby" aria-label="Enlarge the LegitBy flower to scan it"&gt;&lt;/button&gt;
+  &lt;div id="fleur-legitby" popover&gt;
+    &lt;img src="/legitby-fleur.svg" width="300" height="300" alt=""&gt;
+    &lt;p&gt;&lt;strong&gt;exemple.fr&lt;/strong&gt;&lt;br&gt;Scan it with the LegitBy app.&lt;/p&gt;
+    &lt;button type="button" popovertarget="fleur-legitby" popovertargetaction="hide"&gt;Close&lt;/button&gt;
+  &lt;/div&gt;
+&lt;/div&gt;
+&lt;style&gt;
+.logo-legitby { position: relative; width: fit-content; }
+.logo-legitby &gt; a, .logo-legitby &gt; a img { display: block; }
+.logo-legitby &gt; button { position: absolute; inset: 0 auto 0 0; width: 23%; border: 0; background: none; cursor: zoom-in; }
+#fleur-legitby { margin: auto; padding: 24px; border: 0; border-radius: 20px; background: #fff; color: #2b0a17; text-align: center; }
+#fleur-legitby img { width: min(300px, 100%); height: auto; }
+@supports not selector(:popover-open) { .logo-legitby &gt; button, #fleur-legitby { display: none; } }
+&lt;/style&gt;</code></pre>
+<ul class="liste"><li>Put <code>legitby-clair.svg</code>, <code>legitby-sombre.svg</code> and <code>legitby-fleur.svg</code> at the root of your site.</li><li>On a dark background, use <code>legitby-sombre.svg</code>.</li><li>Keep <code>referrerpolicy="origin"</code>: our page compares the site the person comes from with the one on the ticket. It receives the site’s address, never the page’s.</li><li>If your site refuses styles in the page, put them in your stylesheet.</li></ul>
+<h3 style="margin-top:44px">The rules to follow</h3>
+<ul class="liste" style="margin-top:14px"><li>The ticket is for a single address. Each site has its own.</li><li>Keep the image as it is: not cropped, not recoloured, not placed over a photo.</li><li>Keep it 56 px high, and never below 44.</li><li>The name must always open the check page, on legitby.you.</li><li>Leave your public key online. Without it, your site leaves the list.</li><li>Don’t write “certified”, “secure” or “verified reviews” next to it. The ticket only says that this site really is yours.</li><li>If your site leaves the list, remove the ticket.</li></ul>
+<h3 style="margin-top:44px">Check that everything is in place</h3>
+<ul class="liste" style="margin-top:14px"><li><code>https://your-site.com/.well-known/legitby.txt</code> shows your public key, without a redirect.</li><li>Clicking the name shows “You do come from this site”.</li><li>Clicking the flower opens it larger.</li></ul></section>
+
+</main>
+<footer class="pied"><a class="marque" href="index.html" translate="no">LegitBy</a><span>Demo site. Shops, reviews and figures are fictional.</span><a href="promesse.html">Our promise</a><a href="espace.html">Shop area</a><a href="developpeurs.html">Developers</a><a href="contact.html">Contact</a><div class="reglages"><a class="langue" href="../developpeurs.html" hreflang="fr" lang="fr">Français</a></div></footer>
+</body>
+</html>

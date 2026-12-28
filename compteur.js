@@ -6,10 +6,10 @@ const PAGES = ['index', 'promesse', 'fuites', 'commercants', 'commerce', 'lieu',
 
 /** L'adresse à appeler, ou null. Ni ce qui suit « ? » ou « # », ni l'adresse complète d'où vient la personne. */
 export function adresse({ hote, chemin, venuDe = '', largeur = 0, refus = false }) {
-  const page = chemin.match(/^\/(?:([a-z-]+)(?:\.html)?)?$/), nom = page && (page[1] ?? 'index');
+  const page = chemin.match(/^(?:\/en)?\/(?:([a-z-]+)(?:\.html)?)?$/), langue = chemin.startsWith('/en/') ? '/en' : '', nom = page && (page[1] ?? 'index');
   if (refus || hote !== SITE || !PAGES.includes(nom)) return null;
   let site = ''; try { site = new URL(venuDe).hostname; } catch { /* arrivée directe */ }
-  return `https://${COMPTE}.goatcounter.com/count?${new URLSearchParams({ p: nom === 'index' ? '/' : `/${nom}`, ...(site && site !== SITE && { r: `https://${site}` }), s: `${largeur},0,1`, rnd: Math.random().toString(36).slice(2) })}`;
+  return `https://${COMPTE}.goatcounter.com/count?${new URLSearchParams({ p: `${langue}/${nom === 'index' ? '' : nom}`, ...(site && site !== SITE && { r: `https://${site}` }), s: `${largeur},0,1`, rnd: Math.random().toString(36).slice(2) })}`;
 }
 
 export function compter() {

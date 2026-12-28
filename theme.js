@@ -1,0 +1,22 @@
+// Clair, sombre ou automatique. Chargé avant l'affichage, pour que la page ne clignote pas.
+// Le choix reste dans ce navigateur : il n'est jamais envoyé.
+(() => {
+  const racine = document.documentElement, cle = 'legitby-affichage', choix = { auto: 'Automatique', light: 'Clair', dark: 'Sombre' };
+  let actuel = 'auto';
+  try { const lu = localStorage.getItem(cle); if (lu === 'light' || lu === 'dark') actuel = lu; } catch { /* stockage refusé : automatique */ }
+  const appliquer = () => { if (actuel === 'auto') racine.removeAttribute('data-theme'); else racine.setAttribute('data-theme', actuel); };
+  appliquer();
+  addEventListener('DOMContentLoaded', () => {
+    // Changer de langue garde l'adresse complète : le commerce affiché, ou le code d'un ticket, qui reste après le « # ».
+    const langue = document.querySelector('.langue'); langue?.addEventListener('click', () => { const u = new URL(langue.getAttribute('href'), location.href); u.search = location.search; u.hash = location.hash; langue.href = u.href; });
+    const place = document.querySelector('.reglages'); if (!place) return;
+    const groupe = document.createElement('div'); groupe.className = 'themes'; groupe.setAttribute('role', 'group'); groupe.setAttribute('aria-label', 'Affichage');
+    const boutons = Object.entries(choix).map(([nom, texte]) => {
+      const b = document.createElement('button'); b.type = 'button'; b.textContent = texte;
+      b.addEventListener('click', () => { actuel = nom; try { if (nom === 'auto') localStorage.removeItem(cle); else localStorage.setItem(cle, nom); } catch { /* le choix vaut pour cette page */ } appliquer(); montrer(); });
+      groupe.append(b); return [nom, b];
+    });
+    const montrer = () => { for (const [nom, b] of boutons) b.setAttribute('aria-pressed', nom === actuel); };
+    montrer(); place.prepend(groupe);
+  });
+})();
