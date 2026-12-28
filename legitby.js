@@ -112,7 +112,7 @@ const pages = {
       grille.innerHTML = vus.map((c) => {
         const m = moyenne(c);
         return `<a class="commerce" href="commerce.html?id=${c.id}">${vitrine(c)}<div class="corps"><div class="ligne"><h3>${e(c.nom)}</h3>${m ? `<b>${fr(m)}</b>` : ''}</div><div class="ligne doux"><span>${e(c.type)}, ${e(c.ville)}</span><span>${m ? `${total(c)} avis` : 'Pas encore de note'}</span></div></div></a>`;
-      }).join('') || `<p>Aucun commerce trouvé pour « ${e(champ.value)} ». Essaie « boulangerie », « hôtel » ou « Nantes ».</p>`;
+      }).join('') || `<p>Aucun commerce trouvé pour « ${e(champ.value)} ». Essayez « boulangerie », « hôtel » ou « Nantes ».</p>`;
       $('#resultat').textContent = q ? `${vus.length} résultat${vus.length > 1 ? 's' : ''}` : '';
     }
     champ.value = new URLSearchParams(location.search).get('q') || '';
@@ -321,7 +321,7 @@ const pages = {
     const canaux = {
       sms: ['Commande 48213, livraison demain', (site) => `Bonjour Camille, votre commande 48213 arrive demain au 12 rue des Lilas.\nSuivi\u00a0: ${site}/s?u=8f3a`],
       mail: ['Commande 48213, remboursée, 89\u00a0€', (site) => `Bonjour Camille,\nVotre commande 48213 est remboursée.\nRecevoir mes 89\u00a0€\u00a0: ${site}/r?u=8f3a`],
-      appel: ['Appel en cours, commande 48213', () => '« Bonjour Camille, ici Livraisons Martinet. Votre commande 48213 est bloquée. »\nPendant l’appel, tu reçois ce SMS :'],
+      appel: ['Appel en cours, commande 48213', () => '« Bonjour Camille, ici Livraisons Martinet. Votre commande 48213 est bloquée. »\nPendant l’appel, vous recevez ce SMS :'],
     };
     let canal = 'sms', recus = [];
     async function montrer() {
@@ -336,10 +336,10 @@ const pages = {
       if (c) { canal = c.dataset.canal; montrer(); }
       if (!r) return;
       const signe = await lire(recus[r.dataset.recu]), appel = canal === 'appel';
-      $('#verdict h2').textContent = !signe ? 'Aucune preuve.' : appel ? 'C’est bien Livraisons Martinet.' : 'Livraisons Martinet t’a bien écrit.';
+      $('#verdict h2').textContent = !signe ? 'Aucune preuve.' : appel ? 'C’est bien Livraisons Martinet.' : 'Livraisons Martinet vous a bien écrit.';
       $('#signe').hidden = !signe; $('#signe').innerHTML = signe ? `<strong>${e(signe)}</strong><br>Le ${date(jour)}` : '';
-      $('#conseil').innerHTML = !signe ? (appel ? 'Raccroche.<br>Rappelle au numéro inscrit sur ta facture.' : 'Ne clique pas.<br>Ne paie pas.<br>Ouvre toi-même le site de l’entreprise.')
-        : appel ? 'Tu peux continuer l’appel.' : 'Si le message dit autre chose, ne le crois pas.<br>L’appli ouvre le vrai site\u00a0: martinet.example';
+      $('#conseil').innerHTML = !signe ? (appel ? 'Raccrochez.<br>Rappelez au numéro inscrit sur votre facture.' : 'Ne cliquez pas.<br>Ne payez pas.<br>Ouvrez vous-même le site de l’entreprise.')
+        : appel ? 'Vous pouvez continuer l’appel.' : 'Si le message dit autre chose, ne le croyez pas.<br>L’appli ouvre le vrai site\u00a0: martinet.example';
       aller('2');
     });
     $('#encore').addEventListener('click', async () => { await montrer(); aller('1'); });
