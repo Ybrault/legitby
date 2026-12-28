@@ -12,8 +12,9 @@ if (typeof document !== 'undefined') {
     ev.preventDefault(); if (bouton.disabled) return; erreur.textContent = '';
     for (const [champ, texte] of champs) if (!$(champ).value.trim() || !$(champ).checkValidity()) { erreur.textContent = texte; return $(champ).focus(); }
     const sujet = $('#sujet').value, message = $('#message').value.trim(); bouton.disabled = true; bouton.textContent = 'Sending…';
+    // La case piège n'est envoyée que si un robot l'a cochée.
     const parti = await fetch(SERVICE, { method: 'POST', headers: { 'content-type': 'application/json', accept: 'application/json' }, signal: AbortSignal.timeout(15000),
-      body: JSON.stringify({ access_key: CLE, subject: `LegitBy (EN): ${sujet}`, from_name: 'legitby.you', email: $('#email').value.trim(), message, botcheck: $('#piege').checked }) })
+      body: JSON.stringify({ access_key: CLE, subject: `LegitBy (EN): ${sujet}`, from_name: 'legitby.you', email: $('#email').value.trim(), message, botcheck: $('#piege').checked || undefined }) })
       .then(async (r) => r.ok && (await r.json()).success === true).catch(() => false);
     bouton.disabled = false; bouton.textContent = 'Send';
     if (parti) { formulaire.reset(); formulaire.hidden = true; suite.hidden = false; return suite.querySelector('h2').focus(); }
