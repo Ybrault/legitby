@@ -6,6 +6,16 @@
   try { const lu = localStorage.getItem(cle); if (lu === 'light' || lu === 'dark') actuel = lu; } catch { /* stockage refusé : automatique */ }
   const appliquer = () => { if (actuel === 'auto') racine.removeAttribute('data-theme'); else racine.setAttribute('data-theme', actuel); };
   appliquer();
+  // Un bouton touché avant que la page soit prête : le toucher est gardé, puis rejoué. Un formulaire ne part jamais seul, avec son texte dans l'adresse.
+  let tot = null, menuPret = false;
+  const garder = (ev) => { const b = ev.target.closest?.('button'); if (b && !(menuPret && b.closest('.nav'))) { ev.preventDefault(); ev.stopImmediatePropagation(); tot = b; } };
+  const rejouer = () => { if (tot?.isConnected) tot.click(); tot = null; };
+  document.addEventListener('click', garder, true);
+  addEventListener('DOMContentLoaded', () => {
+    setTimeout(() => { menuPret = true; if (tot?.closest('.nav')) rejouer(); }); // Le menu n'attend pas les autres scripts.
+    // Réimporter un script déjà lancé ne le relance pas : cela dit seulement quand il a fini.
+    Promise.allSettled([...document.querySelectorAll('script[type=module][src]')].map((x) => import(x.src))).then(() => { document.removeEventListener('click', garder, true); rejouer(); });
+  });
   addEventListener('DOMContentLoaded', () => {
     // Changer de langue garde l'adresse complète : le commerce affiché, ou le code d'un ticket, qui reste après le « # ».
     const langue = document.querySelector('.langue'); langue?.addEventListener('click', () => { const u = new URL(langue.getAttribute('href'), location.href); u.search = location.search; u.hash = location.hash; langue.href = u.href; });
