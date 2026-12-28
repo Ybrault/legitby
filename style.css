@@ -43,6 +43,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .marque { display: flex; align-items: center; gap: 10px; font-weight: 700; font-stretch: 115%; font-size: 1.2rem; letter-spacing: -.03em; text-decoration: none; margin-right: auto; min-height: 44px; }
 .marque svg { width: 34px; height: 34px; flex: none; }
 .nav a:not(.marque, .bouton) { text-decoration: none; font-weight: 520; font-size: 1rem; padding: 11px 2px; white-space: nowrap; }
+.nav .court { display: none; }
 .nav a[aria-current] { text-decoration: underline !important; text-underline-offset: 7px; text-decoration-thickness: 2px !important; }
 
 .bouton { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; padding: 0 22px; border: 0; border-radius: 999px; background: var(--bordeaux); color: #fff; font-weight: 600; text-decoration: none; cursor: pointer; transition: transform .16s var(--doux), background-color .16s; touch-action: manipulation; }
@@ -174,13 +175,13 @@ textarea { width: 100%; min-height: 96px; border: 1.5px solid var(--trait); bord
   .chiffres { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 /* Entre le téléphone et l'ordinateur, le menu reste sur une ligne : il se resserre. */
-@media (min-width: 721px) and (max-width: 1000px) {
-  .nav { column-gap: clamp(10px, 1.9vw, 19px); } .nav a:not(.marque, .bouton) { font-size: clamp(.88rem, 1.75vw, 1rem); } .nav .large { display: none; }
+@media (min-width: 721px) and (max-width: 1160px) {
+  .nav { column-gap: clamp(10px, 1.9vw, 19px); } .nav a:not(.marque, .bouton) { font-size: clamp(.88rem, 1.75vw, 1rem); } .nav .large { display: none; } .nav .court { display: inline; }
 }
 @media (max-width: 720px) {
   .nav { flex-wrap: wrap; row-gap: 0; padding-block: 8px 4px; } .nav .marque { flex: 1 0 36%; order: -2; } .nav a:is([href$="#explorer"], .compte) { order: -1; }
-  .nav { gap: 0 clamp(6px, 1.9vw, 16px); } .nav a:not(.marque, .bouton) { font-size: clamp(.8rem, 3.55vw, .95rem); }
-  .nav .large { display: none; }
+  .nav { gap: 0 clamp(8px, 2.4vw, 18px); } .nav a:not(.marque, .bouton) { font-size: clamp(.72rem, 3.5vw, .95rem); padding-inline: 0; }
+  .nav .large { display: none; } .nav .court { display: inline; }
   .recherche { padding-left: 18px; } .recherche .bouton { padding-inline: 18px; }
   .avis { grid-template-columns: 44px 1fr; } .avis .sceau { width: 44px; height: 44px; }
   .carte { padding: 20px; }
