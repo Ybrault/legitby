@@ -41,7 +41,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .nav { position: sticky; top: 0; z-index: 10; display: flex; align-items: center; gap: 8px 28px; padding: 12px var(--bord); background: rgb(255 255 255 / .86); backdrop-filter: blur(18px) saturate(160%); }
 .nav.sur { background: var(--bordeaux); color: #fff; backdrop-filter: none; }
 .marque { display: flex; align-items: center; gap: 10px; font-weight: 700; font-stretch: 115%; font-size: 1.2rem; letter-spacing: -.03em; text-decoration: none; margin-right: auto; min-height: 44px; }
-.marque svg { width: 34px; height: 34px; }
+.marque svg { width: 34px; height: 34px; flex: none; }
 .nav a:not(.marque, .bouton) { text-decoration: none; font-weight: 520; font-size: 1rem; padding: 11px 2px; white-space: nowrap; }
 .nav a[aria-current] { text-decoration: underline !important; text-underline-offset: 7px; text-decoration-thickness: 2px !important; }
 
@@ -172,6 +172,10 @@ textarea { width: 100%; min-height: 96px; border: 1.5px solid var(--trait); bord
   .tarifs, .etapes { grid-template-columns: minmax(0, 1fr); } .etapes { gap: 48px; }
   .voit article { grid-template-columns: 1fr; }
   .chiffres { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+/* Entre le téléphone et l'ordinateur, le menu reste sur une ligne : il se resserre. */
+@media (min-width: 721px) and (max-width: 1000px) {
+  .nav { column-gap: clamp(10px, 1.9vw, 19px); } .nav a:not(.marque, .bouton) { font-size: clamp(.88rem, 1.75vw, 1rem); } .nav .large { display: none; }
 }
 @media (max-width: 720px) {
   .nav { flex-wrap: wrap; row-gap: 0; padding-block: 8px 4px; } .nav .marque { flex: 1 0 36%; order: -2; } .nav a:is([href$="#explorer"], .compte) { order: -1; }
