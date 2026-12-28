@@ -36,7 +36,7 @@ export async function lirePhoto(fichier, hote) {
 }
 
 // Entre deux appareils, le plus avancé a raison, puis le dernier écrit. Même règle que `plusAvance` dans l'appli.
-const RANG = { aEcrire: 0, enAttente: 1, echec: 2, a_relire: 3, publie: 4, refuse: 4 };
+const RANG = { garde: 0, aEcrire: 0, enAttente: 1, echec: 2, a_relire: 3, publie: 4, refuse: 4 };
 const avancement = (t) => (t.etat === 'retire' ? [Infinity, 0, 0] : [t.version, t.ecrit ?? 0, RANG[t.etat]]);
 const devant = (a, b) => { const x = avancement(a), y = avancement(b), i = x.findIndex((v, n) => v !== y[n]); return i < 0 || x[i] > y[i]; };
 export const fusionner = (compte, ici) => [...compte.map((la) => { const mien = ici.find((t) => t.id === la.id); return mien && devant(mien, la) ? mien : la; }), ...ici.filter((t) => !compte.some((la) => la.id === t.id))];
@@ -65,6 +65,17 @@ export function creerAuteur({ appeler = parReseau, maintenant = Date.now, attent
   const vide = (t) => sansVide({ ...t, etat: 'retire', texte: '', note: undefined, date: undefined, envoi: undefined, depart: undefined, achat: undefined, motif: undefined, reponse: undefined, publieLe: undefined });
 
   const moi = {
+    /** Les commerces inscrits, puis tous ceux de l'annuaire public. Une panne de l'annuaire laisse les premiers. */
+    async chercher(q) {
+      const [ici, annuaire] = await Promise.all([appeler('chercher', { q }), appeler('annuaire', { q }).catch(() => null)]), lieux = annuaire?.lieux ?? [], inscrits = [...ici.commerces, ...lieux.filter((l) => l.id && !ici.commerces.some((c) => c.id === l.id))];
+      return { inscrits, autres: lieux.filter((l) => !l.id), panne: !annuaire };
+    },
+    async inscrits() { return new Map((await appeler('inscrits')).lieux.map(({ siret, ...lieu }) => [siret, lieu])); },
+    async lieu(id) { const { nom, adresse, ferme } = await appeler('lieu', { id }); if (ferme) throw new Error('Ce commerce n’utilise plus LegitBy.'); return { id, nom, adresse }; },
+    /** Un avis écrit sans code. Un commerce absent de LegitBy porte son numéro de l'annuaire. */
+    sansTicket: ({ id, siret, nom, adresse }) => ({ id: url(b64(crypto.getRandomValues(new Uint8Array(32)))), lieu: { id: id ?? `siret-${siret}`, nom, adresse }, sansTicket: true, mois: moisDe(maintenant()), texte: '', etat: 'aEcrire', version: 1 }),
+    /** Rien ne part, rien n'est signé : le texte attend dans le compte chiffré. */
+    garder: (t, { note, texte, date }) => sansVide({ ...t, note, texte: nettoyer(texte), date, etat: 'garde', ecrit: apres(t) }),
     /** Lire un code ne l'utilise pas. */
     async lire(code) {
       const { commerce, mois, cle, preuve } = await appeler('ticket', { code }), visite = preuve === 'visite';
@@ -99,7 +110,7 @@ export function creerAuteur({ appeler = parReseau, maintenant = Date.now, attent
     },
     async effacer(t) { const nom = await id(t); await appeler('effacer', { id: nom, signature: await signer(t.personne, `legitby-retrait-1\n${nom}`) }); return sansVide({ ...vide(t), personne: undefined }); },
     /** Pas encore parti d'ici. Un autre appareil l'enverra peut-être avant de l'apprendre : la clé reste, pour le retirer. */
-    annuler: (t) => ({ ...vide(t), personne: { ...t.personne, signature: '' } }),
+    annuler: (t) => (t.personne ? { ...vide(t), personne: { ...t.personne, signature: '' } } : vide(t)),
     async verifier(t) {
       try { return (await moi.suivre(t)).etat === 'retire' ? sansVide({ ...t, personne: undefined }) : await moi.effacer(t); } catch (x) { if (x.statut !== 404) throw x; return encoreBon(t.personne, maintenant()) ? t : sansVide({ ...t, personne: undefined }); }
     },

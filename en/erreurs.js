@@ -73,6 +73,7 @@ const ERREURS = {
  "Tu as déjà retiré toutes tes preuves d’âge du mois.": "You have already collected all your age proofs for the month.",
  "Tu as déjà trop modifié cet avis.": "You have already edited this review too many times.",
  "La vérification des pièces n’est pas encore ouverte.": "ID checks are not open yet.",
+ "L’annuaire des entreprises ne répond pas. Réessaie dans un instant.": "The business directory is not responding. Try again in a moment.",
  "L’annuaire des entreprises ne répond pas. Réessayez plus tard.": "The business directory is not responding. Try again later.",
  "Trop de demandes. Réessaie dans quelques minutes.": "Too many requests. Try again in a few minutes.",
  "Injure, menace ou haine": "Insult, threat or hate",

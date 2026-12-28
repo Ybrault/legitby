@@ -11,9 +11,9 @@
 <link rel="preload" href="polices/mona-sans.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="alternate" hreflang="fr" href="https://legitby.you/compte.html">
 <link rel="alternate" hreflang="en" href="https://legitby.you/en/compte.html">
-<link rel="stylesheet" href="style.css?v=d0368244c3">
-<script src="theme.js?v=d0368244c3"></script>
-<script type="module" src="legitby.js?v=d0368244c3"></script>
+<link rel="stylesheet" href="style.css?v=e5a212de25">
+<script src="theme.js?v=e5a212de25"></script>
+<script type="module" src="legitby.js?v=e5a212de25"></script>
 </head>
 <body data-page="compte">
 <a class="saut" href="#contenu">Aller au contenu</a>
@@ -33,7 +33,8 @@
 <div class="carte"><h2 tabindex="-1" style="font-size:1.8rem">Mes avis</h2><p class="doux" style="margin-top:8px">Personne d’autre ne peut lire cette liste.</p>
 <button class="bouton" id="ajouter-avis" style="margin-top:14px">Ajouter un avis</button>
 <div id="saisie" class="encadre" style="margin-top:18px" hidden>
-<div data-saisie="photo"><h3 tabindex="-1">Le QR code de ton ticket</h3><p class="doux" style="margin:8px 0 16px">Choisis une photo du QR code.<br>Elle est lue sur ton appareil et n’est jamais envoyée.</p><div class="pile"><label class="bouton" for="photo">Choisir une photo</label><input class="cache" type="file" id="photo" accept="image/*"><button class="bouton lien" data-fermer>Annuler</button></div></div>
+<div data-saisie="photo"><h3 tabindex="-1">Quel commerce ?</h3><label for="lieu-q" style="display:block;margin:12px 0 8px">Son nom et sa ville</label><input class="champ" type="search" id="lieu-q" maxlength="80" autocomplete="off" placeholder="Boulangerie Annecy"><p class="doux" id="lieu-etat" role="status" style="margin:8px 0 0"></p><div id="lieu-trouves"></div>
+<h3 style="margin-top:26px">Tu as un ticket avec un QR code ?</h3><p class="doux" style="margin:8px 0 16px">Ton achat sera confirmé, et ton avis comptera dans la note.<br>La photo est lue sur ton appareil. Elle n’est jamais envoyée.</p><div class="pile"><label class="bouton leger" for="photo">Choisir une photo</label><input class="cache" type="file" id="photo" accept="image/*"><button class="bouton lien" data-fermer>Annuler</button></div></div>
 <form data-saisie="avis" hidden><h3 tabindex="-1" id="saisie-lieu"></h3><p class="doux" id="saisie-adresse" style="margin-top:4px"></p>
 <fieldset class="choix-note"><legend>Ta note, de 1 (décevant) à 5 (excellent)</legend><label><input type="radio" name="note" value="1" required><span>1<small>Décevant</small></span></label><label><input type="radio" name="note" value="2"><span>2<small>Moyen</small></span></label><label><input type="radio" name="note" value="3"><span>3<small>Correct</small></span></label><label><input type="radio" name="note" value="4"><span>4<small>Bien</small></span></label><label><input type="radio" name="note" value="5"><span>5<small>Excellent</small></span></label></fieldset>
 <label for="saisie-texte">Ton avis, si tu veux</label><textarea id="saisie-texte" maxlength="3000" style="margin:8px 0 14px"></textarea>

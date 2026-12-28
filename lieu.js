@@ -15,6 +15,7 @@ async function page(badge, numero, lu) {
 try {
   let l; [motifs, l] = await Promise.all([appeler('motifs'), appeler('lieu', { id })]);
   document.title = `${l.nom}, avis | LegitBy`; $('#nom').textContent = l.nom; $('#adresse').replaceChildren(...lignes(l.adresse, l.ferme && 'Ce commerce n’utilise plus LegitBy. Ses avis restent en ligne.'));
+  if (l.ferme) $('#donner').remove(); else $('#donner').href = `compte.html#lieu=${encodeURIComponent(l.id)}`;
   const { moyenne, total, repartition, seuil } = l.note, max = Math.max(...repartition, 1);
   $('#note').replaceChildren(...(moyenne === null ? [el('h2', {}, 'Pas encore de note'), el('p', { class: 'doux', style: 'margin:12px 0 22px' }, ...lignes(`Il faut ${seuil} avis confirmés.`, `Ce commerce en a ${total}.`))] : [
     el('div', { class: 'grande-note' }, `${fr(moyenne)} `, el('small', {}, 'sur 5')),

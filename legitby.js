@@ -133,8 +133,9 @@ const pages = {
         return `<a class="commerce" href="commerce.html?id=${c.id}">${vitrine(c)}<div class="corps"><div class="ligne"><h3>${e(c.nom)}</h3>${m ? `<b>${fr(m)}</b>` : ''}</div><div class="ligne doux"><span>${e(c.type)}, ${e(c.ville)}</span><span>${m ? `${total(c)} avis` : 'Pas encore de note'}</span></div></div></a>`;
       }).join('') || etat === 'cherche' && ' ' || `<p>Aucun commerce trouvé pour « ${e(champ.value)} ». Essayez « boulangerie », « hôtel » ou « Nantes ».</p>`;
       const exemples = nombre(vus.length, 'exemple fictif', 'exemples fictifs');
-      $('#resultat').innerHTML = !q ? '' : etat === 'cherche' ? 'Recherche en cours…' : etat === 'panne' ? `La recherche des vrais commerces ne répond pas.<br>${exemples}`
+      const dit = !q ? '' : etat === 'cherche' ? 'Recherche en cours…' : etat === 'panne' ? `La recherche des vrais commerces ne répond pas.<br>${exemples}`
         : !serveur ? exemples : `${vrais.suite ? 'Les 12 premiers commerces' : nombre(vrais.commerces.length, 'commerce', 'commerces')}, ${exemples}${vrais.suite ? '<br>Ajoutez une rue ou une ville pour préciser.' : ''}`;
+      $('#resultat').innerHTML = dit + (q.length > 2 && etat !== 'cherche' ? `${dit && '<br>'}Il n’est pas dans la liste\u00a0? <a href="compte.html#chercher=${encodeURIComponent(champ.value.trim())}">Donnez quand même votre avis</a>` : '');
     }
     // Après le « # », la recherche ne part jamais au serveur, même en rechargeant la page.
     champ.value = new URLSearchParams(location.hash.slice(1)).get('q') || new URLSearchParams(location.search).get('q') || '';
@@ -155,6 +156,7 @@ const pages = {
       ? `<div class="grande-note">${fr(m)} <small>sur 5</small></div><p class="doux" style="margin-top:12px">${n} avis confirmés comptent dans cette note.</p>
          <div class="barres">${[5, 4, 3, 2, 1].map((i) => `<div><span>${mots[i - 1]}</span><span><i style="width:${(c.repartition[i - 1] / max) * 100}%"></i></span><span>${c.repartition[i - 1]}</span></div>`).join('')}</div>`
       : `<h2>Pas encore de note</h2><p class="doux" style="margin:12px 0 22px">Il faut ${SEUIL} avis confirmés. Ce commerce en a ${n}.</p>`;
+    $('#donner').href = `compte.html#lieu=${encodeURIComponent(c.id)}`;
     $('#codes').textContent = `${c.codes} codes imprimés sur des tickets, ${n} avis confirmés reçus.`;
 
     const axes = Object.keys(c.groupes);
@@ -364,6 +366,7 @@ const pages = {
       if (ici.tickets.length) { const neufs = tickets(); if (JSON.stringify(neufs) !== JSON.stringify(contenu.tickets ?? [])) await garder((c) => ({ tickets: m.fusionner(c.tickets ?? [], ici.tickets) })); await garderIci({ tickets: [] }); }
       const essayer = async (t, action) => { try { const n = await action(t); if (JSON.stringify(n) !== JSON.stringify(t)) await apprendre(n); } catch { /* sans réseau, ce sera pour la prochaine fois */ } };
       for (const t of tickets()) if (t.etat === 'retire' && t.personne) await essayer(t, m.verifier); else if (m.du(t)) await essayer(t, m.envoyer);
+      if (tickets().some((t) => t.etat === 'garde')) arrives = await m.inscrits().catch(() => arrives);
       const suivis = tickets().filter((t) => t.etat === 'a_relire' || t.etat === 'publie'); if (suivis.length) await essayer(suivis[Math.floor(Math.random() * suivis.length)], m.suivre);
       lister(); reveiller();
     }
@@ -375,22 +378,26 @@ const pages = {
     }
     const suivreOuverture = () => { setTimeout(() => { ouvrirLien(); enFile(avancer).catch(() => {}); }); };
 
+    // Les commerces arrivés depuis qu'un avis les attend. La comparaison se fait ici.
+    let arrives = new Map();
+    const arrive = (t) => t.etat === 'garde' && arrives.get(t.lieu.id.slice(6)), tropVieux = (t) => t.date < ilYA11Mois();
     const resume = {
+      garde: (t) => (!arrive(t) ? 'Gardé dans ton compte, rien n’est publié.<br>Ce commerce n’est pas encore sur LegitBy.<br>S’il arrive, tu pourras envoyer ton avis.' : tropVieux(t) ? '<strong>Ce commerce est arrivé sur LegitBy.</strong><br>Ton avis a plus de 11\u00a0mois\u00a0: il ne peut plus être publié.<br>Il reste dans ton compte.' : '<strong>Ce commerce est arrivé sur LegitBy.</strong><br>Tu veux publier ton avis\u00a0?'),
       enAttente: (t) => `Départ au hasard, avant le ${jourDe(t.ecrit + 172_800)}.<br>Il part quand ton compte est ouvert, ici ou dans l’appli.`,
       echec: (t) => `Pas envoyé.<br>${e(t.motif ?? '')}<br>Tu peux le modifier et le renvoyer.`, a_relire: () => 'En relecture.<br>Une personne le lit avant la publication.', publie: (t) => `Publié le ${date(t.publieLe)}.`,
       refuse: (t) => `Refusé.<br>Motif\u00a0: ${e(t.motif ?? 'non précisé')}.<br>Tu peux le modifier et le renvoyer pendant 6\u00a0mois.`, retire: () => 'Avis retiré.',
     };
     const actions = (attribut, id, lieu) => `<div class="actions"><button type="button" data-modifier="${attribut}" data-id="${e(id)}" aria-label="Modifier l’avis sur ${e(lieu)}">Modifier</button><button type="button" data-retirer="${attribut}" data-id="${e(id)}" aria-label="Retirer l’avis sur ${e(lieu)}">Retirer</button></div>`;
     function lister() {
-      const vrais = tickets().filter((t) => t.etat !== 'aEcrire').sort((a, b) => (b.date ?? '').localeCompare(a.date ?? ''));
-      $('#mes-avis').innerHTML = vrais.map((t) => `<article class="avis">${sceau(t.id)}<div><h3><a href="lieu.html?id=${encodeURIComponent(t.lieu.id)}">${e(t.lieu.nom)}</a></h3>${t.note ? note(t.note) : ''}${t.texte ? `<p class="texte">${e(t.texte).replaceAll('&#10;', '<br>').replaceAll('\n', '<br>')}</p>` : ''}${t.date ? `<p class="doux">Vécu le ${date(t.date)}</p>` : ''}${t.visite && t.etat !== 'retire' ? '<p class="doux">Visite confirmée.<br>Elle ne compte pas dans la note.</p>' : ''}${t.sansTicket && t.etat !== 'retire' ? '<p class="doux">Achat non prouvé.<br>Affiché à part, il ne compte pas dans la note.</p>' : ''}<p class="doux">${resume[t.etat]?.(t) ?? ''}</p>${t.reponse ? `<div class="reponse"><strong>Réponse du commerce</strong>${e(t.reponse.texte).replaceAll('\n', '<br>')}</div>` : ''}${t.etat === 'retire' ? '' : actions('ticket', t.id, t.lieu.nom)}</div></article>`).join('')
+      const vrais = tickets().filter((t) => t.etat !== 'aEcrire' && !(t.etat === 'retire' && t.lieu.id.startsWith('siret-'))).sort((a, b) => (b.date ?? '').localeCompare(a.date ?? ''));
+      $('#mes-avis').innerHTML = vrais.map((t) => `<article class="avis">${sceau(t.id)}<div><h3>${t.etat === 'garde' ? e(t.lieu.nom) : `<a href="lieu.html?id=${encodeURIComponent(t.lieu.id)}">${e(t.lieu.nom)}</a>`}</h3>${t.etat === 'garde' ? `<p class="doux">${e(t.lieu.adresse)}</p>` : ''}${t.note ? note(t.note) : ''}${t.texte ? `<p class="texte">${e(t.texte).replaceAll('&#10;', '<br>').replaceAll('\n', '<br>')}</p>` : ''}${t.date ? `<p class="doux">Vécu le ${date(t.date)}</p>` : ''}${t.visite && t.etat !== 'retire' ? '<p class="doux">Visite confirmée.<br>Elle ne compte pas dans la note.</p>' : ''}${t.sansTicket && t.etat !== 'retire' && t.etat !== 'garde' ? '<p class="doux">Achat non prouvé.<br>Affiché à part, il ne compte pas dans la note.</p>' : ''}<p class="doux">${resume[t.etat]?.(t) ?? ''}</p>${arrive(t) && !tropVieux(t) ? `<button class="bouton" type="button" data-envoyer="${e(t.id)}" style="margin:12px 0 4px">Relire et publier</button>` : ''}${t.reponse ? `<div class="reponse"><strong>Réponse du commerce</strong>${e(t.reponse.texte).replaceAll('\n', '<br>')}</div>` : ''}${t.etat === 'retire' ? '' : actions('ticket', t.id, t.lieu.nom)}</div></article>`).join('')
         + avis.map((a) => { const c = trouver(a.commerce); return `<article class="avis">${sceau(a.sceau)}<div><h3><a href="commerce.html?id=${encodeURIComponent(c.id)}">${e(c.nom)}</a></h3>${note(a.note)}<p class="texte">${e(a.texte)}</p><p class="doux">Vécu le ${date(a.vecu)}</p>${actions('exemple', a.commerce, c.nom)}</div></article>`; }).join('')
         || '<p class="doux" style="margin-top:18px">Tu n’as pas encore laissé d’avis.</p>';
     }
 
     const saisie = $('#saisie'), formulaire = $('[data-saisie=avis]'), photo = $('#photo'), oups = $('#saisie-erreur');
     function ouvrirSaisie(etape) { oups.textContent = ''; saisie.hidden = false; for (const d of saisie.querySelectorAll('[data-saisie]')) d.hidden = d.dataset.saisie !== etape; const h = $(`[data-saisie=${etape}] h3`); h.focus({ preventScroll: true }); saisie.scrollIntoView({ block: 'nearest' }); }
-    function fermerSaisie() { edition = null; saisie.hidden = true; oups.textContent = photo.value = ''; formulaire.reset(); }
+    function fermerSaisie() { edition = null; saisie.hidden = true; oups.textContent = photo.value = champLieu.value = etatLieu.textContent = ''; tourLieu++; clearTimeout(attenteLieu); montrerLieux({}); formulaire.reset(); }
     function remplir({ nom, adresse = '', n, texte = '', jour, min = '', max = '', suite, bouton, dateFixe = false }) {
       const auj = new Date().toLocaleDateString('sv-SE'), champ = $('#saisie-date'); formulaire.reset();
       $('#saisie-lieu').textContent = nom; $('#saisie-adresse').textContent = adresse; $('#saisie-texte').value = texte; if (n) formulaire.elements.note.value = n;
@@ -400,7 +407,41 @@ const pages = {
     function editerExemple(id, preuve) { const c = trouver(id), a = avis.find((x) => x.commerce === id); edition = { exemple: id, preuve: a?.preuve ?? preuve }; remplir({ nom: c.nom, adresse: c.adresse, n: a?.note, texte: a?.texte, jour: a?.vecu, suite: 'Commerce fictif\u00a0: cet avis reste dans ton compte.', bouton: 'Enregistrer mon avis' }); }
     const finDeMois = (mois) => { const [a, m] = mois.split('-').map(Number); return new Date(Date.UTC(a, m, 0)).toISOString().slice(0, 10); };
     const ilYA11Mois = () => { const j = new Date(); return new Date(Date.UTC(j.getFullYear(), j.getMonth() - 11, 1)).toISOString().slice(0, 10); };
-    function editerTicket(t) { edition = { ticket: t }; const parti = enLigne(t); remplir({ nom: t.lieu.nom, adresse: t.lieu.adresse, n: t.note, texte: t.texte, jour: t.date, min: t.sansTicket ? ilYA11Mois() : `${t.mois}-01`, dateFixe: parti, max: t.visite ? finDeMois(t.mois) : '', suite: parti ? 'Le nouveau texte est relu avant d’être visible.<br>L’ancien disparaît tout de suite.' : (t.visite ? 'Une visite ne compte pas dans la note.<br><br>' : t.sansTicket ? 'Sans ticket, ton avis est affiché à part.<br>Il ne compte pas dans la note.<br><br>' : '') + ATTENTE, bouton: parti ? 'Envoyer la modification' : 'Enregistrer mon avis' }); }
+    function editerTicket(t) {
+      edition = { ticket: t }; const parti = enLigne(t);
+      if (t.lieu.id.startsWith('siret-')) return remplir({ nom: t.lieu.nom, adresse: t.lieu.adresse, n: t.note, texte: t.texte, jour: t.date, suite: 'Ce commerce n’est pas encore sur LegitBy.<br>Ton avis est gardé dans ton compte, chiffré.<br>Rien n’est publié, et rien ne partira sans ton accord.', bouton: 'Garder mon avis' });
+      remplir({ nom: t.lieu.nom, adresse: t.lieu.adresse, n: t.note, texte: t.texte, jour: t.date, min: t.sansTicket ? ilYA11Mois() : `${t.mois}-01`, dateFixe: parti, max: t.visite ? finDeMois(t.mois) : '', suite: parti ? 'Le nouveau texte est relu avant d’être visible.<br>L’ancien disparaît tout de suite.' : (t.visite ? 'Une visite ne compte pas dans la note.<br><br>' : t.sansTicket ? 'Sans ticket, ton avis est affiché à part.<br>Il ne compte pas dans la note.<br><br>' : '') + ATTENTE, bouton: parti ? 'Envoyer la modification' : 'Enregistrer mon avis' });
+    }
+
+    /* Chercher un commerce : les inscrits, puis tout l'annuaire public. Sans serveur, seulement les exemples. */
+    const champLieu = $('#lieu-q'), etatLieu = $('#lieu-etat'), zoneLieux = $('#lieu-trouves'); let proposes = [], tourLieu = 0, attenteLieu;
+    const manquePiece = () => { if (!contenu.retrait) throw new Error('Il manque ta pièce d’identité.\nLis-la une fois dans l’appli LegitBy, puis reviens ici.'); };
+    /** Un seul avis sans ticket par commerce : le deuxième rouvre le premier. */
+    async function choisirLieu(l) {
+      if (l.exemple) return editerExemple(l.exemple, 'aucune');
+      const m = await charger(), cle = l.id ?? `siret-${l.siret}`, deja = tickets().find((t) => t.sansTicket && t.etat !== 'retire' && (t.lieu.id === cle || (l.siret && t.lieu.id === `siret-${l.siret}`)));
+      if (l.id && !enLigne(deja ?? {})) manquePiece();
+      if (deja?.etat === 'garde' && l.id) return publierGarde(deja, l);
+      editerTicket(deja ?? m.sansTicket(l)); if (l.id) enFile(() => prendreBons(m)).catch(() => {});
+    }
+    /** Le commerce est arrivé. La personne relit, puis envoie : fermer la fenêtre laisse l'avis gardé. */
+    function publierGarde(t, { id, nom, adresse }) { manquePiece(); editerTicket({ ...t, etat: 'aEcrire', lieu: { id, nom, adresse } }); }
+    function montrerLieux({ inscrits = [], autres = [], exemples = [] }) {
+      proposes = [...inscrits, ...autres, ...exemples]; let i = 0;
+      const groupe = (titre, liste) => (liste.length ? `<h4>${titre}</h4><ul class="trouves">${liste.map((l) => `<li><button type="button" data-lieu="${i++}"><strong>${e(l.nom)}</strong><span>${e(l.adresse)}</span></button></li>`).join('')}</ul>` : '');
+      zoneLieux.innerHTML = groupe('Sur LegitBy', inscrits) + groupe('Pas encore sur LegitBy', autres) + groupe('Exemples fictifs', exemples);
+    }
+    function chercherLieu(delai) {
+      const q = champLieu.value.trim(), n = ++tourLieu; clearTimeout(attenteLieu); etatLieu.innerHTML = ''; if (q.length < 3) return montrerLieux({});
+      const mots = sansAccent(q).split(/\s+/), exemples = commerces.filter((c) => mots.every((x) => sansAccent([c.nom, c.type, c.ville].join(' ')).includes(x))).map((c) => ({ exemple: c.id, nom: c.nom, adresse: `${c.adresse}, ${c.ville}` }));
+      if (!serveur) { montrerLieux({ exemples }); etatLieu.innerHTML = `${exemples.length ? '' : 'Aucun exemple trouvé.<br>'}Cette démonstration ne connaît que des commerces fictifs.<br>À l’ouverture, tu pourras chercher tous les commerces de France.`; return; }
+      etatLieu.textContent = 'Recherche en cours…';
+      attenteLieu = setTimeout(async () => {
+        const r = await charger().then((m) => m.chercher(q)).catch(() => null); if (n !== tourLieu) return;
+        montrerLieux({ ...r, exemples }); const rien = r && !r.inscrits.length && !r.autres.length;
+        etatLieu.innerHTML = !r ? 'La recherche ne répond pas.<br>Réessaie dans un instant.' : r.panne ? 'L’annuaire des entreprises ne répond pas.<br>Seuls les commerces déjà sur LegitBy sont affichés.' : rien ? 'Aucun commerce trouvé.<br>Essaie avec le nom de l’enseigne et la ville.' : '';
+      }, delai);
+    }
 
     /** Ce que le QR code ouvre. Lire un code ne l'utilise pas. */
     async function ouvrirCode(lu) {
@@ -411,7 +452,7 @@ const pages = {
       const meme = (x) => x.id === t.id || (visite && x.visite && x.lieu.id === t.lieu.id && x.date === t.date && x.etat !== 'retire'), deja = tickets().find(meme);
       if (deja?.etat === 'retire') throw new Error(`Tu as retiré ton avis sur ${visite ? 'cette visite' : 'cet achat'}.\nLe code a déjà servi.`);
       if (deja) return editerTicket(deja);
-      if (!contenu.retrait) throw new Error('Il manque ta pièce d’identité.\nLis-la une fois dans l’appli LegitBy, puis reviens ici.');
+      manquePiece();
       let chantier = ici.chantiers.find(meme);
       if (visite && !chantier?.achat) { chantier = await m.echanger(t); await garderIci({ chantiers: remplacer(ici.chantiers, chantier) }); } // Tout de suite : dans dix minutes, ce code ne vaudra plus rien.
       editerTicket(chantier ?? t); enFile(() => prendreBons(m)).catch(() => {}); // D'avance : pas au moment où l'avis s'écrit.
@@ -420,7 +461,8 @@ const pages = {
     async function enregistrer() {
       const n = Number(formulaire.elements.note.value), texte = $('#saisie-texte').value, jour = $('#saisie-date').value, { exemple, preuve } = edition;
       if (exemple) return garder((c) => { const a = c.avis.find((x) => x.commerce === exemple); return { avis: [{ sceau: enB64(crypto.getRandomValues(new Uint8Array(16))), ...a, commerce: exemple, note: n, texte: texte.trim(), vecu: jour, preuve, ecrit: Date.now() / 1000 - 978_307_200 }, ...c.avis.filter((x) => x !== a)] }; });
-      const m = await charger(); fusion = m.fusionner; let t = tickets().find((x) => x.id === edition.ticket.id) ?? edition.ticket;
+      const m = await charger(); fusion = m.fusionner; const la = tickets().find((x) => x.id === edition.ticket.id); let t = la && la.etat !== 'garde' ? la : edition.ticket;
+      if (t.lieu.id.startsWith('siret-')) { const g = m.garder(t, { note: n, texte, date: jour }); await garder((c) => ({ tickets: m.fusionner([g], c.tickets ?? []) })); arrives = await m.inscrits().catch(() => arrives); return; }
       if (m.du(t)) t = await m.suivre(t).catch((x) => { if (x.statut !== 404) throw x; return t; }); // Peut-être déjà envoyé par un autre appareil.
       if (enLigne(t)) return apprendre(await m.modifier(t, n, texte));
       if ((!t.achat && !t.sansTicket) || !t.personne || !m.encoreBon(t.personne) || t.etat === 'echec') { // Chaque étape est gardée avant la suivante : une coupure ne perd pas le ticket.
@@ -439,21 +481,29 @@ const pages = {
       if (enLigne(t)) return apprendre(await m.effacer(t));
       const fin = m.annuler(t); await garder((c) => ({ tickets: m.fusionner([fin], c.tickets ?? []) }));
     }
-    /** Le lien « Laisser un avis sur ce site » de la page du ticket. Le code quitte aussitôt la barre d'adresse. */
-    let recu = location.hash.match(/^#(?:ticket=([\w-]{22})|visite=([\w-]{1,40}\.[\w-]{22}))$/)?.slice(1).find(Boolean); if (recu) history.replaceState(null, '', location.pathname);
-    function ouvrirLien() { if (!recu || !compte) return; const code = recu; recu = null; tenter(() => ouvrirCode({ code })); }
+    /** Les liens « Laisser un avis » des autres pages. Ce qu'ils disent quitte aussitôt la barre d'adresse. */
+    let recu = location.hash.match(/^#(?:ticket=(?<ticket>[\w-]{22})|visite=(?<visite>[\w-]{1,40}\.[\w-]{22})|lieu=(?<lieu>[\w-]{1,40})|chercher=(?<q>.*))$/)?.groups; if (recu) history.replaceState(null, '', location.pathname);
+    function ouvrirLien() {
+      if (!recu || !compte) return; const { ticket, visite, lieu, q } = recu, code = ticket ?? visite; recu = null;
+      if (q !== undefined) { ouvrirRecherche(); try { champLieu.value = decodeURIComponent(q).slice(0, 80); } catch { /* lien abîmé */ } chercherLieu(0); }
+      else tenter(async () => (code ? ouvrirCode({ code }) : choisirLieu(commerces.some((c) => c.id === lieu) ? { exemple: lieu } : await (await charger()).lieu(lieu))));
+    }
+    function ouvrirRecherche() { fermerSaisie(); ouvrirSaisie('photo'); }
     const dire = (x) => (x.name === 'NotAllowedError' ? 'Demande annulée ou expirée.' : x instanceof TypeError ? 'Le serveur ne répond pas. Réessaie.' : x.name === 'NotSupportedError' ? 'Ce navigateur est trop ancien pour signer un avis.\nMets-le à jour, ou utilise l’appli.' : x.name === 'OperationError' ? 'Tes avis n’ont pas pu être déchiffrés.' : x.message);
     /** Comme `agir`, avec l'erreur affichée là où la personne écrit. */
     async function tenter(action) {
       const tous = [...boutons, ...saisie.querySelectorAll('button'), ...$('#mes-avis').querySelectorAll('button')]; oups.textContent = ''; for (const b of tous) b.disabled = true;
       try { await enFile(action); return true; } catch (x) { if (saisie.hidden) ouvrirSaisie('photo'); oups.textContent = dire(x); return false; } finally { for (const b of tous) b.disabled = false; }
     }
-    $('#ajouter-avis').addEventListener('click', () => { fermerSaisie(); ouvrirSaisie('photo'); });
+    $('#ajouter-avis').addEventListener('click', () => { ouvrirRecherche(); champLieu.focus({ preventScroll: true }); });
+    champLieu.addEventListener('input', () => chercherLieu(400)); champLieu.addEventListener('keydown', (ev) => { if (ev.key === 'Enter') chercherLieu(0); });
+    zoneLieux.addEventListener('click', (ev) => { const b = ev.target.closest('[data-lieu]'); if (b) tenter(() => choisirLieu(proposes[b.dataset.lieu])); });
     for (const b of saisie.querySelectorAll('[data-fermer]')) b.addEventListener('click', () => { fermerSaisie(); $('#ajouter-avis').focus(); });
     photo.addEventListener('change', async () => { const f = photo.files[0]; if (!f) return; await tenter(async () => ouvrirCode(await (await charger()).lirePhoto(f, location.hostname))); photo.value = ''; });
     formulaire.addEventListener('submit', async (ev) => { ev.preventDefault(); if (await tenter(enregistrer)) { fermerSaisie(); montrer(); } });
     $('#mes-avis').addEventListener('click', async (ev) => {
-      const { modifier, retirer: genre, id } = ev.target.closest('button')?.dataset ?? {};
+      const { modifier, retirer: genre, envoyer, id } = ev.target.closest('button')?.dataset ?? {};
+      if (envoyer) { fermerSaisie(); const t = tickets().find((x) => x.id === envoyer); await tenter(async () => publierGarde(t, arrive(t))); }
       if (modifier) { fermerSaisie(); if (modifier === 'exemple') editerExemple(id); else editerTicket(tickets().find((t) => t.id === id)); }
       if (genre && await tenter(() => retirer(genre, id))) { fermerSaisie(); montrer(); }
     });
@@ -521,13 +571,14 @@ const pages = {
     };
     const lire = async (recu) => { const m = recu.match(/Preuve LegitBy\s: (.+) \[(.{9})\]/); return m && await preuve(m[1]) === m[2] ? m[1] : null; };
     const canaux = {
-      sms: ['Commande 48213, livraison demain', (site) => `Bonjour Camille, votre commande 48213 arrive demain au 12\u00a0rue des Lilas.\nSuivi\u00a0: ${site}/s?u=8f3a`, null], // le cas le plus courant : l'escroc n'a mis aucune preuve
-      mail: ['Commande 48213, remboursée, 89\u00a0€', (site) => `Bonjour Camille,\nVotre commande 48213 est remboursée.\nRecevoir mes 89\u00a0€\u00a0: ${site}/r?u=8f3a`, 'H2XT-8BWN'],
-      appel: ['Appel en cours, commande 48213', () => '«\u00a0Bonjour Camille, ici Livraisons Martinet. Votre commande 48213 est bloquée.\u00a0»\nPendant l’appel, vous recevez ce SMS\u00a0:', 'P5CR-0ZGJ'],
+      sms: ['Commande 48213, livraison demain', (site) => `Bonjour Camille, votre commande 48213 arrive demain au 12\u00a0rue des Lilas.\nSuivi\u00a0: ${site}/s?u=8f3a`],
+      mail: ['Commande 48213, remboursée, 89\u00a0€', (site) => `Bonjour Camille,\nVotre commande 48213 est remboursée.\nRecevoir mes 89\u00a0€\u00a0: ${site}/r?u=8f3a`],
+      appel: ['Appel en cours, commande 48213', () => '«\u00a0Bonjour Camille, ici Livraisons Martinet. Votre commande 48213 est bloquée.\u00a0»\nPendant l’appel, vous recevez ce SMS\u00a0:'],
     };
+    const INVENTE = 'F4UX-C0D3'; // Un vrai code n'a jamais de U : celui-ci ne peut pas tomber juste.
     let canal = 'sms', recus = [];
     async function montrer() {
-      const choisi = canal, [essentiel, texte, inventee] = canaux[canal], ligne = (p) => `\n${annonce}${essentiel} [${p}]`, vrai = texte('martinet.example') + ligne(await preuve(essentiel)), faux = texte('martinet-colis.example') + (inventee ? ligne(inventee) : '');
+      const choisi = canal, [essentiel, texte] = canaux[canal], ligne = (p) => `\n${annonce}${essentiel} [${p}]`, vrai = texte('martinet.example') + ligne(await preuve(essentiel)), faux = texte('martinet-colis.example') + ligne(INVENTE);
       if (choisi !== canal) return;
       recus = canal === 'mail' ? [vrai, faux] : [faux, vrai]; $('#bilan').hidden = true;
       liste.innerHTML = recus.map((r, i) => `<div class="encadre message"><p>${e(r).replaceAll('&#10;', '<br>').replaceAll('\n', '<br>').replace(new RegExp(`<br>(${annonce}[^<]+)$`), '<span class="ligne-preuve">$1</span>')}</p><button class="bouton" data-recu="${i}" aria-label="Vérifier le message ${i + 1}" style="margin-top:14px">Vérifier ce message</button></div>`).join('');
@@ -537,12 +588,12 @@ const pages = {
       const c = ev.target.closest('[data-canal]'), r = ev.target.closest('[data-recu]');
       if (c) { canal = c.dataset.canal; montrer(); }
       if (!r) return;
-      const recu = recus[r.dataset.recu], code = recu.match(/\[(.{9})\]$/)?.[1], signe = await lire(recu), appel = canal === 'appel', boite = r.parentElement; if (!r.isConnected) return;
+      const recu = recus[r.dataset.recu], code = recu.match(/\[(.{9})\]$/)[1], signe = await lire(recu), attendu = await preuve(canaux[canal][0]), appel = canal === 'appel', boite = r.parentElement; if (!r.isConnected) return;
       const titre = signe ? (appel ? 'C’est bien Livraisons Martinet.' : 'Livraisons Martinet vous a bien écrit.') : appel ? 'Appel non reconnu' : 'Message non reconnu';
       const conseil = !signe ? (appel ? 'Raccrochez.<br>Rappelez au numéro inscrit sur votre facture.' : 'Ne cliquez pas.<br>Ne payez pas.<br>Ouvrez vous-même le site de l’entreprise.')
         : appel ? 'Vous pouvez continuer l’appel.' : 'Le reste du message n’est pas garanti.<br>N’utilisez pas son lien\u00a0: l’appli ouvre le vrai site, martinet.example';
       boite.classList.add(signe ? 'vrai' : 'faux');
-      r.outerHTML = `<div class="verdict" tabindex="-1"><svg viewBox="0 0 24 24" width="34" height="34" aria-hidden="true">${signe ? '<path d="M5 12.5l4.5 4.5L19 7.5"/>' : '<path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/>'}</svg><strong>${titre}</strong><p>${signe ? `Le code ${code} est valable\u00a0: la ligne encadrée est prouvée.<br>Elle date du ${date(jour)}.` : code ? `Le code ${code} est inventé.<br>Un escroc peut recopier la ligne, mais pas créer un code valable.` : 'Ce message ne porte aucune preuve LegitBy.'}</p><p>${conseil}</p></div>`;
+      r.outerHTML = `<div class="verdict" tabindex="-1"><svg viewBox="0 0 24 24" width="34" height="34" aria-hidden="true">${signe ? '<path d="M5 12.5l4.5 4.5L19 7.5"/>' : '<path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/>'}</svg><strong>${titre}</strong><p>Code attendu par votre téléphone\u00a0: ${attendu}<br>Code reçu\u00a0: ${code}<br>${signe ? `C’est le même\u00a0: la ligne encadrée est prouvée.<br>Elle date du ${date(jour)}.` : 'Ce n’est pas le même\u00a0: la ligne encadrée ne vient pas de l’entreprise.'}</p><p>${conseil}</p></div>`;
       boite.querySelector('.verdict').focus({ preventScroll: true }); $('#bilan').hidden = !!liste.querySelector('[data-recu]');
     });
     $('#encore').addEventListener('click', async () => { await montrer(); $('#lequel').focus(); });

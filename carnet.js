@@ -63,7 +63,7 @@ async function repondre(texte) { $('#reponse').replaceChildren(await verifierMes
 $('#verifier').addEventListener('submit', (ev) => { ev.preventDefault(); const t = $('#recu').value; if (t.trim()) repondre(t); else $('#recu').focus(); });
 $('#recu').addEventListener('input', () => $('#reponse').replaceChildren());
 async function exemple(vrai) {
-  const c = contacts.find((x) => x.miroir && x.genre === 'entreprise'), mots = 'Commande 48213, livraison demain', ligne = vrai ? await L.signer(c.miroir, mots, Date.now()) : `Preuve LegitBy : ${mots} [7KQ4-M2XP]`;
+  const c = contacts.find((x) => x.miroir && x.genre === 'entreprise'), mots = 'Commande 48213, livraison demain', ligne = vrai ? await L.signer(c.miroir, mots, Date.now()) : `Preuve LegitBy : ${mots} [F4UX-C0D3]`;
   $('#recu').value = `Bonjour Camille, votre commande 48213 arrive demain au 12 rue des Lilas.\nSuivi\u00a0: ${vrai ? 'martinet.example' : 'martinet-colis.example'}/s?u=8f3a\n\n${ligne}`; await repondre($('#recu').value);
 }
 $('#vrai').addEventListener('click', () => exemple(true)); $('#faux').addEventListener('click', () => exemple(false));
