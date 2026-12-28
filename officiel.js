@@ -9,11 +9,12 @@ export function propre(texte) {
 export function juger(adresse, liste, venuDe, ici = 'legitby.you') {
   const domaine = propre(adresse), source = propre(venuDe || '');
   if (!domaine) return { etat: 'aide' };
-  if (!liste) return { etat: 'panne', domaine };
-  const e = liste.entreprises.find((x) => x.domaine === domaine);
+  const nous = domaine === 'legitby.you'; // Notre propre logo : la fleur sans marque.
+  if (!liste && !nous) return { etat: 'panne', domaine };
+  const e = nous ? { nom: 'LegitBy' } : liste.entreprises.find((x) => x.domaine === domaine);
   if (!e) return { etat: liste.retraits?.some((x) => x.domaine === domaine) ? 'retire' : 'inconnu', domaine };
   const origine = !source || source === ici ? 'inconnue' : source === domaine || source.endsWith(`.${domaine}`) ? 'bonne' : 'autre';
-  return { etat: 'officiel', domaine, nom: e.nom, origine, source, relu: liste.controle };
+  return { etat: 'officiel', domaine, nom: e.nom, origine, source, nous, relu: liste?.controle };
 }
 // À dire tant que c'est vrai : ces sites ne sont pas des clients indépendants.
 const lies = { 'abcdetour.fr': ['ABCDétour et LegitBy ont le même créateur.', 'Ce n’est pas un client indépendant.'] };
@@ -29,14 +30,15 @@ if (typeof document !== 'undefined') {
   const lire = () => {
     let adresse = location.hash.slice(1); try { adresse = decodeURIComponent(adresse); } catch { /* laissée telle quelle */ }
     const r = juger(adresse, liste, venuDe, location.hostname), officiel = r.etat === 'officiel', copie = r.origine === 'autre';
-    for (const x of document.querySelectorAll('[data-officiel]')) x.hidden = !officiel || copie;
-    $('#logo').hidden = !officiel || copie; $('#lien').hidden = true;
+    for (const x of document.querySelectorAll('[data-officiel]')) x.hidden = !officiel || copie || r.nous;
+    $('#billet').hidden = !officiel || copie; $('#lien').hidden = true;
     if (officiel) {
-      montrer(copie ? 'Ce logo semble copié' : `${r.domaine} est un site officiel`, copie ? [`Il désigne ${r.domaine}.`, 'Vous arrivez d’un autre site.'] : [`C’est bien le site ${/^[aeiouyéèêàâîôh]/i.test(r.nom) ? 'd’' : 'de '}${r.nom}.`, 'LegitBy l’a vérifié.'], copie ? 'alerte' : r.origine === 'bonne' ? 'bon' : '',
+      montrer(copie ? 'Ce logo semble copié' : r.nous ? 'legitby.you est notre site' : `${r.domaine} est un site officiel`, copie ? [`Il désigne ${r.domaine}.`, 'Vous arrivez d’un autre site.'] : r.nous ? ['C’est l’adresse de LegitBy.', 'Notre fleur n’a aucune marque.'] : [`C’est bien le site ${/^[aeiouyéèêàâîôh]/i.test(r.nom) ? 'd’' : 'de '}${r.nom}.`, 'LegitBy l’a vérifié.'], copie ? 'alerte' : r.origine === 'bonne' ? 'bon' : '',
         r.origine === 'bonne' ? ['Vous venez bien de ce site', 'Votre navigateur nous le confirme.']
           : copie ? [`Attention, vous venez de ${r.source}`, `Ce n’est pas ${r.domaine}.`, 'Si vous y avez vu notre logo, c’est une copie.', 'N’y donnez ni mot de passe, ni carte bancaire.']
             : ['Comparez l’adresse', 'Regardez en haut du site où vous avez vu ce logo.', `Vous devez y lire exactement\u00a0: ${r.domaine}`]);
-      $('#logo').src = `logos/${r.domaine}-sombre.svg`; $('#logo').alt = `Le logo de ${r.domaine}`; $('#logo').onerror = () => { $('#logo').hidden = true; };
+      $('#logo').src = `logos/${r.domaine}-sombre.svg`; $('#logo').alt = `Le logo de ${r.domaine}`; $('#logo').onerror = () => { $('#billet').hidden = true; };
+      $('#fleur-image').src = `logos/${r.domaine}-fleur.svg`; $('#fleur-image').alt = `La fleur de ${r.domaine}`; $('#fleur-nom').textContent = r.domaine;
       if (copie) { $('#lien').hidden = false; $('#lien').href = `https://${r.domaine}/`; $('#lien').textContent = `Aller sur ${r.domaine}`; }
       $('#relu').replaceChildren(...lignes('Son propriétaire y a déposé une clé.', r.relu ? `Nous l’avons relue le ${jourFr(r.relu)}.` : 'Nous l’avons relue.'));
       const lie = lies[r.domaine]; $('#lie').hidden = !lie; if (lie) $('#lie').replaceChildren(...lignes(...lie));
