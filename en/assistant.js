@@ -486,7 +486,7 @@ export const SUJETS = {
   ],
   "reponse": [
    "Free: your page, unlimited codes, your replies, your reports and the ticket for your official site, for one site.",
-   "Pro, €29 per month excluding VAT: your reviews on your site, codes sent automatically, statistics.",
+   "Pro, €29 per month excluding VAT: your reviews on your site, codes sent automatically, statistics and your payment QR code recognised by the app.",
    "Multi, €99 per month excluding VAT: everything in Pro, for up to 10 locations.",
    "These prices are planned, not final yet. No payment is possible today."
   ],

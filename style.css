@@ -84,7 +84,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .bouton:active { transform: scale(.97); }
 .bouton.fibre { background: var(--fibre); color: var(--nuit); }
 .bouton.leger { background: var(--rose); color: var(--action); }
-.sombre .bouton.leger:not(.carte *) { background: rgb(255 255 255 / .13); color: #fff; }
+.sombre .bouton.leger:not(.carte *, .encadre *) { background: rgb(255 255 255 / .13); color: #fff; }
 .bouton[disabled] { opacity: .45; cursor: default; }
 @media (hover: hover) { .bouton:hover { background: var(--action-2); } .bouton.fibre:hover { background: #f2fb74; } .bouton.leger:hover { background: var(--leger-2); } .sombre .bouton.leger:not(.carte *):hover { background: rgb(255 255 255 / .22); } }
 
@@ -232,7 +232,8 @@ textarea { width: 100%; min-height: 96px; border: 1.5px solid var(--trait); bord
 
 /* Utile seulement sur un téléphone : on ne peut pas scanner son propre écran. */
 @media not (pointer: coarse) { .tactile { display: none; } }
-#piece details, #nom { margin-top: 14px; }
+#piece details { margin-top: 14px; }
+.salut { margin-bottom: 28px; } .salut h1 { margin-bottom: 10px; font-size: clamp(2rem, 4.5vw, 3.2rem); overflow-wrap: anywhere; } #nom { max-width: 460px; } #nom summary { width: fit-content; } #nom form { margin-top: 8px; color: var(--encre); } #nom form .doux { color: var(--encre-2); }
 
 /* Écrire un avis depuis le compte */
 .choix-note { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; margin: 18px 0; padding: 0; border: 0; } .choix-note legend { padding: 0; margin-bottom: 8px; }
@@ -241,8 +242,21 @@ textarea { width: 100%; min-height: 96px; border: 1.5px solid var(--trait); bord
 @media (max-width: 560px) { .choix-note small { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } .choix-note span { min-height: 52px; } }
 .choix-note :checked + span { background: var(--action); border-color: var(--action); color: var(--sur-action); } .choix-note :focus-visible + span { outline: 3px solid var(--vif); outline-offset: 3px; }
 #photo:focus-visible { outline: 0; } label:has(+ #photo:focus-visible) { outline: 3px solid var(--vif); outline-offset: 3px; }
-#saisie-erreur { white-space: pre-line; font-weight: 600; } #saisie-erreur:not(:empty) { margin-top: 14px; padding: 14px 18px; border-radius: 14px; background: var(--fibre); color: var(--nuit); }
-.avis .actions { display: flex; flex-wrap: wrap; gap: 4px 22px; } .avis .actions button { min-height: 44px; padding: 0; border: 0; background: none; color: var(--vif); font-weight: 600; cursor: pointer; text-decoration: underline; text-underline-offset: 4px; } .avis .actions button[disabled] { opacity: .45; }
+#saisie-erreur, .alerte { white-space: pre-line; font-weight: 600; } #saisie-erreur:not(:empty), .alerte:not(:empty) { margin-top: 14px; padding: 14px 18px; border-radius: 14px; background: var(--fibre); color: var(--nuit); }
+.cles { list-style: none; margin: 14px 0 18px; padding: 0; } .cles li { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 16px; align-items: center; padding: 12px 0; border-top: 1.5px solid var(--trait); } .cles li > :not(button) { grid-column: 1; } .cles button { grid-area: 1 / 2 / span 2; }
+.lieux { border: 0; margin: 14px 0 18px; padding: 0; display: grid; gap: 10px; } .lieux label { display: grid; grid-template-columns: 24px minmax(0, 1fr); gap: 12px; align-items: center; min-height: 52px; padding: 10px 16px; border-radius: 14px; background: var(--carte); border: 1.5px solid var(--trait); font-weight: 560; cursor: pointer; } .lieux label:has(:checked) { border-color: var(--vif); } .lieux input { width: 22px; height: 22px; margin: 0; accent-color: var(--vif); }
+.risque { margin-bottom: 18px; padding: 16px 18px; border-radius: 14px; background: var(--fibre); color: var(--nuit); } .risque p { margin: 10px 0 0; } .risque ul { margin: 6px 0 0; padding-left: 20px; } .fini { white-space: pre-line; font-weight: 600; } .fini:empty { display: none; }
+.pas-a-pas { margin: 12px 0 18px; padding-left: 24px; display: grid; gap: 10px; } .pas-a-pas[hidden] { display: none; } .pas-a-pas li::marker { font-weight: 600; } #secours-plus > p { margin: 4px 0 0; } #secours-plus .bouton { margin-top: 16px; } .fini { margin: 0 0 14px; }
+/* Le résultat d'une vérification : rouge ou vert néon, avec un signe et des mots pour qui ne distingue pas les couleurs. */
+.message { --neon: transparent; --lueur: transparent; overflow: hidden; display: flex; flex-direction: column; } .message > .bouton { align-self: start; } .ligne-preuve { display: block; margin-top: 10px; padding: 8px 12px; border: 2px dashed var(--gris); border-radius: 10px; font-weight: 600; } .message.vrai .ligne-preuve, .message.faux .ligne-preuve { border: 2px solid var(--neon); } .message > .verdict { flex: 1; align-content: start; } .message.vrai { --neon: #00e676; --lueur: rgb(0 230 118 / .6); --plein: #00e676; --sur-neon: #2b0716; } .message.faux { --neon: #ff1744; --lueur: rgb(255 23 68 / .6); --plein: #d5002f; --sur-neon: #fff; }
+.message.doute { --neon: #ffb300; --lueur: rgb(255 179 0 / .5); --plein: #ffc21a; --sur-neon: #2b0716; }
+.message:is(.vrai, .faux, .doute) { box-shadow: 0 0 0 3px var(--neon), 0 0 30px 5px var(--lueur); animation: neon .9s ease-out; } #recus { gap: 30px; }
+.verdict { display: grid; grid-template-columns: 34px minmax(0, 1fr); gap: 4px 14px; align-items: center; margin: 18px -22px -20px; padding: 18px 22px 20px; background: var(--plein); color: var(--sur-neon); outline: none; } .verdict svg { fill: none; stroke: currentColor; stroke-width: 3.4; stroke-linecap: round; stroke-linejoin: round; } .verdict strong { font-size: 1.3rem; line-height: 1.2; } .verdict p { grid-column: 2; margin: 4px 0 0; font-weight: 560; }
+@keyframes neon { 0% { box-shadow: 0 0 0 3px var(--neon), 0 0 0 0 var(--lueur); } 45% { box-shadow: 0 0 0 5px var(--neon), 0 0 54px 16px var(--lueur); } }
+/* Côte à côte, les deux messages gardent la même hauteur et leurs réponses commencent sur la même ligne. */
+@media (min-width: 901px) { #recus { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: auto auto; row-gap: 0; } #recus .message { display: grid; grid-row: span 2; grid-template-rows: subgrid; } #recus .message > .bouton { justify-self: start; } }
+#bilan { margin-top: 28px; } #bilan p { margin: 0 0 16px; }
+.avis .actions { display: flex; flex-wrap: wrap; gap: 4px 22px; } .avis .actions button, .cles button { min-height: 44px; padding: 0; border: 0; background: none; color: var(--vif); font-weight: 600; cursor: pointer; text-decoration: underline; text-underline-offset: 4px; } .avis .actions button[disabled], .cles button[disabled] { opacity: .45; }
 
 .titre + .liste, h2 + .liste, .intro + .liste { margin-top: 20px; }
 

@@ -1,5 +1,6 @@
 // LegitBy, site de démonstration. Un seul appel vers l'extérieur : le comptage des visites (compteur.js).
 
+import { clePremiere, fermerCle, ouvrirCle } from './secours.js';
 import { enAnglais } from './erreurs.js';
 import { compter } from '../compteur.js';
 import { rosace } from '../rosace.js';
@@ -218,20 +219,19 @@ const pages = {
     const PAGE = 8192; // Taille arrondie : le serveur ne peut pas compter les avis.
     let compte = null, cle = null, contenu = {}, avis = [], piece = null, demande = false; // piece : date de vérification, rien d'autre.
 
-    async function preparerCle(secret) {
-      const base = await crypto.subtle.importKey('raw', secret, 'HKDF', false, ['deriveKey']);
-      return crypto.subtle.deriveKey({ name: 'HKDF', hash: 'SHA-256', salt: new Uint8Array(), info: SEL }, base, { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']);
-    }
+    const utilisable = (brute) => crypto.subtle.importKey('raw', brute, 'AES-GCM', false, ['encrypt', 'decrypt']), preparerCle = async (secret) => utilisable(await clePremiere(secret));
+    /** La clé des avis, depuis n'importe quelle passkey du compte. */
+    const cleDepuis = (secret, passkey, enveloppe) => (enveloppe ? ouvrirCle(enveloppe, secret, compte.passkey, passkey) : clePremiere(secret));
     async function chiffrer(neuf) {
       const clair = octets(JSON.stringify(neuf)), page = new Uint8Array(Math.ceil((clair.length + 1) / PAGE) * PAGE).fill(32), iv = crypto.getRandomValues(new Uint8Array(12));
       page.set(clair);
       const secret = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv, additionalData: octets(compte.passkey) }, cle, page));
       return enB64([...iv, ...secret]);
     }
-    async function dechiffrer(texte) {
+    async function dechiffrer(texte, avec = cle) {
       if (!texte) return { avis: [], piece: null };
       const tout = deB64(texte);
-      const clair = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: tout.slice(0, 12), additionalData: octets(compte.passkey) }, cle, tout.slice(12));
+      const clair = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: tout.slice(0, 12), additionalData: octets(compte.passkey) }, avec, tout.slice(12));
       const lu = JSON.parse(new TextDecoder().decode(clair));
       return Array.isArray(lu) ? { avis: lu, piece: null } : lu; // Les premiers comptes ne contenaient que la liste d'avis.
     }
@@ -254,7 +254,7 @@ const pages = {
       const reponse = await navigator.credentials.get({ publicKey });
       const secret = reponse.getClientExtensionResults().prf?.results?.first;
       if (!secret) throw new Error('This device cannot decrypt your reviews. Open your account in the app.');
-      compte = await appeler('entrer/fin', sansSecret(reponse)); cle = await preparerCle(secret); lire(await dechiffrer(compte.avisChiffres)); await retenir(); await lireIci(); suivreOuverture();
+      const { enveloppe, ...lu } = await appeler('entrer/fin', sansSecret(reponse)); compte = lu; cle = await utilisable(await cleDepuis(secret, reponse.id, enveloppe)); lire(await dechiffrer(compte.avisChiffres)); await retenir(); await lireIci(); suivreOuverture();
     }
     // On reste connecté jusqu'à « Me déconnecter ». La clé est gardée sous une forme que même cette page ne peut pas lire, seulement utiliser.
     const coffre = (mode, action) => new Promise((ok, non) => {
@@ -276,16 +276,74 @@ const pages = {
       for (const d of document.querySelectorAll('[data-piece]')) d.hidden = d.dataset.piece !== etat;
       if (piece) $('#piece-date').innerHTML = `Checked on ${date(piece)}.<br>You won’t have to show it again.`;
     }
+
+    /* ---------- Les passkeys : en ajouter une de secours, en retirer une ---------- */
+    let pas = null, pret = null; // Le guide : où, 1, 2. Entre 1 et 2 : la clé des avis, à ranger sous la nouvelle passkey, et la demande du serveur.
+    const carte = $('#passkeys'), alerte = $('#erreur-passkeys'), guide = $('#creer-secours'), plus = $('#secours-plus'), lieu = () => guide.querySelector('[name=lieu]:checked')?.value;
+    function montrerPasskeys() {
+      const liste = compte?.passkeys ?? []; carte.hidden = !liste.length; if (!liste.length) { pas = pret = null; $('#passkey-prete').textContent = ''; }
+      const seule = liste.length === 1 && liste[0].copiee === false; $('#cle-copiee').hidden = liste.length !== 1 || !liste[0].copiee; $('#cle-seule').hidden = !seule; $('#facultatif').hidden = seule;
+      plus.hidden = !!pas || liste.length > 2; if (seule) plus.open = true; guide.hidden = !pas; for (const d of guide.querySelectorAll('[data-pas]')) d.hidden = d.dataset.pas !== pas; montrerLieu();
+      $('#liste-passkeys').innerHTML = liste.map((k) => { const nom = k.principale ? 'First passkey' : 'Backup passkey'; return `<li><strong>${nom}</strong><span class="doux">${k.principale ? `Created on ${date(k.creeLe)}` : e(k.nom).replace(/ (?=\d\d:)/, '\u00a0')}</span>${liste.length > 1 ? `<button type="button" data-passkey="${e(k.id)}" aria-label="Remove: ${k.principale ? nom : e(k.nom)}">Remove</button>` : ''}</li>`; }).join('');
+    }
+    function montrerLieu() {
+      const proche = lieu() === 'proche'; $('#risque').hidden = !proche; $('#lieu-suivant').disabled = !lieu(); $('#lieu-suivant').textContent = proche ? 'I accept this risk' : 'Continue';
+      for (const l of guide.querySelectorAll('[data-pour]')) l.hidden = (l.dataset.pour === 'gestionnaire') !== (lieu() === 'gestionnaire');
+    }
+    function allerPas(n) { pas = n; if (n !== '2') pret = null; alerte.textContent = $('#passkey-prete').textContent = ''; if (!n) for (const r of guide.querySelectorAll('[name=lieu]')) r.checked = false; montrerPasskeys(); (n ? guide.querySelector(`[data-pas="${n}"] h3`) : carte.querySelector('h2')).focus({ preventScroll: true }); }
+    /** Le serveur demande une passkey du compte, à l'instant : une session ouverte ne suffit pas. */
+    async function confirmer(corps) {
+      const publicKey = PublicKeyCredential.parseRequestOptionsFromJSON(await appeler('passkey/debut', corps)); publicKey.extensions = prf;
+      const reponse = await navigator.credentials.get({ publicKey }); return { suite: await appeler('passkey/confirmer', sansSecret(reponse)), id: reponse.id, secret: secretDe(reponse) };
+    }
+    const secretDe = (reponse) => reponse.getClientExtensionResults().prf?.results?.first, oublierPasskey = (id) => PublicKeyCredential.signalUnknownCredential?.({ rpId: location.hostname, credentialId: id }).catch(() => {});
+    async function preparerSecours() {
+      const { suite, id, secret } = await confirmer({ pour: 'ajouter' }); if (!secret) throw new Error('This device does not give the key to your reviews.\nTry from another device.');
+      const brute = await cleDepuis(secret, id, suite.enveloppe); await dechiffrer(compte.avisChiffres, await utilisable(brute)); // La bonne clé, avant d'en faire une copie.
+      pret = { brute, options: suite.options }; allerPas('2');
+    }
+    async function creerSecours() {
+      const { brute, options } = pret, publicKey = PublicKeyCredential.parseCreationOptionsFromJSON(options); publicKey.extensions = prf;
+      const neuve = await navigator.credentials.create({ publicKey });
+      try {
+        if (!neuve.getClientExtensionResults().prf?.enabled) throw new Error('This device cannot protect your reviews.\nChoose another one. Nothing was added.');
+        // Certains appareils donnent le secret à la première ouverture seulement.
+        const secret = secretDe(neuve) ?? secretDe(await navigator.credentials.get({ publicKey: { challenge: crypto.getRandomValues(new Uint8Array(32)), rpId: location.hostname, userVerification: 'required', allowCredentials: [{ type: 'public-key', id: neuve.rawId }], extensions: prf } }));
+        if (!secret) throw new Error('This device cannot protect your reviews.\nChoose another one. Nothing was added.');
+        const enveloppe = await fermerCle(brute, secret, compte.passkey, neuve.id); pas = '1'; pret = null; // La demande du serveur ne sert qu'une fois.
+        compte = await appeler('passkey/ajouter', { reponse: sansSecret(neuve), enveloppe }); plus.open = false; allerPas(null); $('#passkey-prete').textContent = 'Your spare is ready.\nTry it once: open your account with it.';
+      } catch (x) { await oublierPasskey(neuve.id); throw x; }
+    }
+    async function retirerPasskey(id) {
+      if (!confirm('Remove this passkey?\nIt will no longer open your account.\nYour other devices will be signed out.\n\nThen confirm with a passkey you are keeping.')) return;
+      ({ suite: compte } = await confirmer({ pour: 'retirer', passkey: id })); await oublierPasskey(id); allerPas(null);
+    }
+    /** L'erreur s'affiche dans la carte, là où la personne regarde. */
+    async function surPasskeys(action, annulee) {
+      const tous = [...boutons, ...carte.querySelectorAll('button')]; alerte.textContent = ''; for (const b of tous) b.disabled = true;
+      try { await enFile(action); } catch (x) { alerte.textContent = x.name === 'InvalidStateError' ? 'There is already a passkey for this account in that place.\nChoose another device or another password manager.' : annulee && x.name === 'NotAllowedError' ? annulee : dire(x); } finally { for (const b of tous) b.disabled = false; }
+      if (compte) montrerPasskeys(); else montrer();
+    }
+    $('#ajouter-passkey').addEventListener('click', () => allerPas('ou'));
+    guide.addEventListener('change', montrerLieu);
+    $('#lieu-suivant').addEventListener('click', () => allerPas('1'));
+    $('#secours-prouver').addEventListener('click', () => surPasskeys(preparerSecours, 'Step cancelled, or wrong passkey.\nUse the passkey you already have, not the new device.'));
+    $('#secours-creer').addEventListener('click', () => surPasskeys(creerSecours, 'Passkey not created. Nothing changed.\nTry again with the new place.'));
+    for (const b of guide.querySelectorAll('[data-annuler]')) b.addEventListener('click', () => allerPas(null));
+    $('#liste-passkeys').addEventListener('click', (ev) => { const b = ev.target.closest('button'); if (b) surPasskeys(() => retirerPasskey(b.dataset.passkey)); });
+
     function demander(oui) { demande = oui; montrerPiece(); $('#piece h2').focus({ preventScroll: true }); }
+    const copie = (k) => (k?.copiee === true ? 'copied to your devices' : k?.copiee === false ? 'on one device only' : 'not known yet');
     const VUE = '[data-etat]:not([hidden]) h2'; let etatFocus = VUE;
     function montrer() {
       for (const d of document.querySelectorAll('[data-etat]')) d.hidden = (d.dataset.etat === 'dedans') !== !!compte;
       lister();
       montrerPiece();
-      $('#nom-titre').textContent = contenu.nom ? `Hello ${contenu.nom}` : 'Add a first name or nickname'; $('#nom-champ').value = contenu.nom ?? '';
+      montrerPasskeys();
+      $('#bonjour').textContent = contenu.nom ? `Hello ${contenu.nom}` : 'Hello'; $('#nom-titre').textContent = contenu.nom ? 'Change name' : 'Add a first name or nickname'; $('#nom-champ').value = contenu.nom ?? '';
       $('#exemples').hidden = avis.length + tickets().length > 0;
       if (!compte) $('#donnees').open = false;
-      $('#garde').innerHTML = compte ? [['Passkey name', compte.passkey], ['Public key', compte.clePublique], ['Created on', date(compte.creeLe)], ['Your reviews and your ID', compte.avisChiffres ? `${compte.avisChiffres.slice(0, 120)}…` : 'nothing']].map(([k, v]) => `<dt>${k}</dt><dd>${e(v)}</dd>`).join('') : '';
+      $('#garde').innerHTML = compte ? [['Passkey name', compte.passkey], ['Public key', compte.clePublique], ['Created on', date(compte.creeLe)], ['Passkey copy', copie(compte.passkeys?.[0])], ...(compte.passkeys ?? []).filter((k) => !k.principale).map((k) => ['Backup passkey', `${k.nom}, ${copie(k)}`]), ['Your reviews and your ID', compte.avisChiffres ? `${compte.avisChiffres.slice(0, 120)}…` : 'nothing']].map(([k, v]) => `<dt>${k}</dt><dd>${e(v)}</dd>`).join('') : '';
       $(etatFocus).focus({ preventScroll: true }); etatFocus = VUE;
     }
 
@@ -443,8 +501,8 @@ const pages = {
     agir('#sortir', async () => { await appeler('sortir'); await oublier(); });
     agir('#supprimer', async () => {
       if (!confirm('Delete your account? This is permanent. Your published reviews stay online: remove them first if you wish.')) return;
-      const { passkey } = compte; await appeler('supprimer'); await coffre('readwrite', (s) => s.delete(`ici:${passkey}`)).catch(() => {}); await oublier();
-      await PublicKeyCredential.signalUnknownCredential?.({ rpId: location.hostname, credentialId: passkey }).catch(() => {});
+      const { passkey, passkeys = [{ id: passkey }] } = compte; await appeler('supprimer'); await coffre('readwrite', (s) => s.delete(`ici:${passkey}`)).catch(() => {}); await oublier();
+      for (const k of passkeys) await oublierPasskey(k.id);
     });
   },
 
@@ -453,40 +511,42 @@ const pages = {
     document.addEventListener('click', (ev) => { const b = ev.target.closest('[data-vers]'); if (b) aller(b.dataset.vers); });
   },
 
-  /** Deux messages presque identiques. La ligne de preuve est vraiment calculée et vérifiée ici, comme dans CodeProche.swift. */
+  /** Deux messages presque identiques, toujours les mêmes et à la même place. La ligne de preuve est vraiment calculée et vérifiée ici, comme dans CodeProche.swift. */
   async fuites() {
-    const aller = parPas(), liste = $('#recus'), signes = '0123456789ABCDEFGHJKMNPQRSTVWXYZ', annonce = 'LegitBy proof: ';
-    const cle = await crypto.subtle.generateKey({ name: 'HMAC', hash: 'SHA-256' }, false, ['sign']), jour = new Date().toLocaleDateString('sv-SE');
+    const liste = $('#recus'), signes = '0123456789ABCDEFGHJKMNPQRSTVWXYZ', annonce = 'LegitBy proof: ', jour = new Date().toLocaleDateString('sv-SE');
+    // Clé de démonstration, publique et fixe : les messages ne changent pas d'une visite à l'autre.
+    const cle = await crypto.subtle.importKey('raw', new TextEncoder().encode('legitby-demonstration-fuites'), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
     const preuve = async (essentiel) => {
       const o = new Uint8Array(await crypto.subtle.sign('HMAC', cle, new TextEncoder().encode(`${jour} ${essentiel}`)));
       const lettres = [...o.slice(0, 8)].map((x) => signes[x & 31]).join(''); return `${lettres.slice(0, 4)}-${lettres.slice(4)}`;
     };
     const lire = async (recu) => { const m = recu.match(/LegitBy proof: (.+) \[(.{9})\]/); return m && await preuve(m[1]) === m[2] ? m[1] : null; };
     const canaux = {
-      sms: ['Order 48213, delivery tomorrow', (site) => `Hello Camille, your order 48213 arrives tomorrow at 12 rue des Lilas.\nTracking: ${site}/s?u=8f3a`],
-      mail: ['Order 48213, refunded, €89', (site) => `Hello Camille,\nYour order 48213 has been refunded.\nGet my €89: ${site}/r?u=8f3a`],
-      appel: ['Call in progress, order 48213', () => '“Hello Camille, this is Livraisons Martinet. Your order 48213 is on hold.”\nDuring the call, you get this text:'],
+      sms: ['Order 48213, delivery tomorrow', (site) => `Hello Camille, your order 48213 arrives tomorrow at 12\u00a0rue des Lilas.\nTracking: ${site}/s?u=8f3a`, null], // le cas le plus courant : l'escroc n'a mis aucune preuve
+      mail: ['Order 48213, refunded, €89', (site) => `Hello Camille,\nYour order 48213 has been refunded.\nGet my €89: ${site}/r?u=8f3a`, 'H2XT-8BWN'],
+      appel: ['Call in progress, order 48213', () => '“Hello Camille, this is Livraisons Martinet. Your order 48213 is on hold.”\nDuring the call, you get this text:', 'P5CR-0ZGJ'],
     };
     let canal = 'sms', recus = [];
     async function montrer() {
-      const [essentiel, texte] = canaux[canal], ligne = (p) => `\n${annonce}${essentiel} [${p}]`, inventee = [...crypto.getRandomValues(new Uint8Array(8))].map((x) => signes[x & 31]).join('');
-      recus = [texte('martinet.example') + ligne(await preuve(essentiel)), texte('martinet-colis.example') + ligne(`${inventee.slice(0, 4)}-${inventee.slice(4)}`)];
-      if (crypto.getRandomValues(new Uint8Array(1))[0] & 1) recus.reverse();
-      liste.innerHTML = recus.map((r, i) => `<div class="encadre"><p>${e(r).replaceAll('&#10;', '<br>').replaceAll('\n', '<br>')}</p><button class="bouton" data-recu="${i}" aria-label="Check message ${i + 1}" style="margin-top:14px">Check this message</button></div>`).join('');
+      const choisi = canal, [essentiel, texte, inventee] = canaux[canal], ligne = (p) => `\n${annonce}${essentiel} [${p}]`, vrai = texte('martinet.example') + ligne(await preuve(essentiel)), faux = texte('martinet-colis.example') + (inventee ? ligne(inventee) : '');
+      if (choisi !== canal) return;
+      recus = canal === 'mail' ? [vrai, faux] : [faux, vrai]; $('#bilan').hidden = true;
+      liste.innerHTML = recus.map((r, i) => `<div class="encadre message"><p>${e(r).replaceAll('&#10;', '<br>').replaceAll('\n', '<br>').replace(new RegExp(`<br>(${annonce}[^<]+)$`), '<span class="ligne-preuve">$1</span>')}</p><button class="bouton" data-recu="${i}" aria-label="Check message ${i + 1}" style="margin-top:14px">Check this message</button></div>`).join('');
       for (const b of document.querySelectorAll('[data-canal]')) b.setAttribute('aria-pressed', b.dataset.canal === canal);
     }
     document.addEventListener('click', async (ev) => {
       const c = ev.target.closest('[data-canal]'), r = ev.target.closest('[data-recu]');
       if (c) { canal = c.dataset.canal; montrer(); }
       if (!r) return;
-      const signe = await lire(recus[r.dataset.recu]), appel = canal === 'appel';
-      $('#verdict h2').textContent = !signe ? 'No proof.' : appel ? 'It really is Livraisons Martinet.' : 'Livraisons Martinet did write to you.';
-      $('#signe').hidden = !signe; $('#signe').innerHTML = signe ? `<strong>${e(signe)}</strong><br>On ${date(jour)}` : '';
-      $('#conseil').innerHTML = !signe ? (appel ? 'Hang up.<br>Call back the number on your invoice.' : 'Don’t click.<br>Don’t pay.<br>Open the company’s site yourself.')
-        : appel ? 'You can carry on with the call.' : 'If the message says anything else, don’t believe it.<br>The app opens the real site: martinet.example';
-      aller('2');
+      const recu = recus[r.dataset.recu], code = recu.match(/\[(.{9})\]$/)?.[1], signe = await lire(recu), appel = canal === 'appel', boite = r.parentElement; if (!r.isConnected) return;
+      const titre = signe ? (appel ? 'It really is Livraisons Martinet.' : 'Livraisons Martinet did write to you.') : appel ? 'Call not recognised' : 'Message not recognised';
+      const conseil = !signe ? (appel ? 'Hang up.<br>Call back the number on your invoice.' : 'Don’t click.<br>Don’t pay.<br>Open the company’s site yourself.')
+        : appel ? 'You can carry on with the call.' : 'The rest of the message is not guaranteed.<br>Don’t use its link: the app opens the real site, martinet.example';
+      boite.classList.add(signe ? 'vrai' : 'faux');
+      r.outerHTML = `<div class="verdict" tabindex="-1"><svg viewBox="0 0 24 24" width="34" height="34" aria-hidden="true">${signe ? '<path d="M5 12.5l4.5 4.5L19 7.5"/>' : '<path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/>'}</svg><strong>${titre}</strong><p>${signe ? `The code ${code} is valid: the framed line is proven.<br>It is dated ${date(jour)}.` : code ? `The code ${code} is made up.<br>A scammer can copy the line, but cannot create a valid code.` : 'This message carries no LegitBy proof.'}</p><p>${conseil}</p></div>`;
+      boite.querySelector('.verdict').focus({ preventScroll: true }); $('#bilan').hidden = !!liste.querySelector('[data-recu]');
     });
-    $('#encore').addEventListener('click', async () => { await montrer(); aller('1'); });
+    $('#encore').addEventListener('click', async () => { await montrer(); $('#lequel').focus(); });
     await montrer();
   },
 };

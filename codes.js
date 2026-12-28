@@ -4,8 +4,8 @@ let courant = null; // l'établissement affiché
 const appeler = api('commerce'), agir = (nom, corps, commerce = courant.id) => appeler(nom, { ...corps, commerce }), vue = (nom) => { for (const v of document.querySelectorAll('[data-vue]')) v.hidden = v.dataset.vue !== nom; };
 function montrer(c) {
   if (c?.id !== courant?.id || !c) { $('#planche').hidden = true; $('#liste-codes').replaceChildren(); for (const b of ['achat', 'visite']) $(`#recus-${b}`).replaceChildren(); } // rien d'un autre établissement ne reste à l'écran
-  courant = c; vue(c?.etat ?? 'nouveau'); $('#ma-fiche').hidden = !c; $('#boutique').hidden = $('#comptoir').hidden = $('#mes-avis-recus').hidden = c?.etat !== 'actif'; if (!c) return;
-  cle(c.cleApi); comptoir(c.comptoir);
+  courant = c; vue(c?.etat ?? 'nouveau'); $('#ma-fiche').hidden = !c; $('#boutique').hidden = $('#comptoir').hidden = $('#paiement').hidden = $('#mes-avis-recus').hidden = c?.etat !== 'actif'; if (!c) return;
+  cle(c.cleApi); comptoir(c.comptoir); paiement(c.paiement);
   $('#cadre').value = `<iframe src="${location.origin}/encart.html?id=${encodeURIComponent(c.id)}" title="Avis LegitBy" loading="lazy" style="width:100%;height:460px;border:0"></iframe>`;
   $('#fiche-nom').textContent = c.nom;
   $('#fiche-detail').replaceChildren(...lignes(c.adresse, `SIRET ${c.siret}`, `Codes créés : ${c.codes}`));
@@ -19,11 +19,17 @@ function comptoir(existe, neuf) {
   $('#retirer-comptoir').hidden = !existe; $('#creer-comptoir').textContent = existe ? 'Remplacer l’affichage' : 'Ouvrir un affichage';
   $('#etat-comptoir').replaceChildren(...(neuf ? lignes('Cette adresse ne sera plus affichée.', 'Elle montre seulement le code : elle n’ouvre pas votre compte.', 'Ne la donnez pas à vos clients.') : lignes(existe ? 'Un affichage est ouvert.' : 'Aucun affichage n’est ouvert.', existe && 'Tablette perdue ou volée ? Retirez l’affichage.')));
 }
+function paiement({ active, demande, refusee }) {
+  $('#page-paiement').value = ''; $('#retirer-paiement').hidden = !active && !demande;
+  $('#etat-paiement').replaceChildren(...(active ? [el('strong', {}, 'Reconnue par l’appli'), el('br'), active] : []), ...(active && (demande || refusee) ? [el('br'), el('br')] : []),
+    ...(demande ? [el('strong', {}, 'En cours de contrôle'), el('br'), demande, el('br'), 'Nous vous appelons avant de l’accepter.'] : refusee ? [el('strong', {}, 'Nous n’avons pas pu contrôler la page demandée.')] : []));
+}
 const surClic = (id, action) => $(id).addEventListener('click', async (ev) => { $('#erreur-codes').textContent = ''; ev.target.disabled = $('#choix').disabled = true; try { await action(); } catch (x) { $('#erreur-codes').textContent = x.message; } finally { ev.target.disabled = $('#choix').disabled = false; } });
 surClic('#creer-cle', async () => { if ($('#annuler-cle').hidden || confirm('L’ancienne clé ne marchera plus. Continuer ?')) cle(true, (await agir('cle')).cle); });
 surClic('#annuler-cle', async () => { if (!confirm('Votre boutique ne pourra plus créer de codes. Continuer ?')) return; await agir('annuler'); cle(false); });
 surClic('#creer-comptoir', async () => { if ($('#retirer-comptoir').hidden || confirm('L’affichage actuel s’éteindra. Continuer ?')) comptoir(true, await agir('comptoir')); });
 surClic('#retirer-comptoir', async () => { if (!confirm('L’écran n’affichera plus de code. Continuer ?')) return; await agir('comptoir/retirer'); comptoir(false); });
+surClic('#retirer-paiement', async () => { if (!confirm('L’appli ne reconnaîtra plus votre QR code de paiement. Continuer ?')) return; paiement(await agir('paiement/retirer')); });
 async function charger(voulu = courant?.id ?? location.hash.slice(1)) {
   try {
     const { multi, max, commerces } = await appeler('miens'), c = commerces.find((x) => x.id === voulu) ?? commerces[0] ?? null;
@@ -60,6 +66,7 @@ const envoyer = (id, action) => $(id).addEventListener('submit', async (ev) => {
   try { await action(); } catch (x) { erreur.textContent = x.message; } finally { b.disabled = $('#choix').disabled = false; }
 });
 envoyer('#form-siret', async () => { const { id } = await appeler('inscrire', { siret: $('#siret').value }); $('#siret').value = ''; await charger(id); });
+envoyer('#paiement', async () => paiement(await agir('paiement', { page: $('#page-paiement').value })));
 envoyer('#form-codes', async () => {
   const { fin, codes } = await agir('codes', { nombre: $('#nombre').valueAsNumber }), nom = $('#fiche-nom').textContent;
   $('#liste-codes').replaceChildren(...codes.map(({ qr }) => el('div', {}, el('strong', {}, nom), el('img', { src: `data:image/svg+xml,${encodeURIComponent(qr)}`, width: 150, height: 150, alt: 'Code de ticket' }), el('small', {}, ...lignes('Votre avis, si vous le souhaitez.', `Valable jusqu’au ${jourFr(fin)}`)))));
