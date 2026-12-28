@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Relecture | LegitBy</title>
+<meta name="description" content="Relire les avis avant leur publication.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#4a0f26">
+<link rel="icon" href="icone.svg" type="image/svg+xml">
+<link rel="preload" href="polices/mona-sans.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css?v=2b8bc60488">
+<script type="module" src="legitby.js?v=2b8bc60488"></script>
+<script type="module" src="relecture.js?v=2b8bc60488"></script>
+</head>
+<body data-page="relecture">
+<a class="saut" href="#contenu">Aller au contenu</a>
+<nav class="nav sur sombre" aria-label="Principale"><a class="marque" href="index.html" translate="no">LegitBy</a><a href="index.html#explorer">Explorer</a><a href="promesse.html">La promesse</a><a href="fuites.html">Fuites<span class="large"> de données</span></a><a href="commercants.html">Commerçants</a><a href="age.html">Preuve d’âge</a><a class="compte" href="compte.html">Mon compte</a></nav>
+<main id="contenu">
+
+<section class="bande rosee" style="padding-top:36px"><div><h1 style="font-size:clamp(1.9rem,4vw,2.8rem)">Relecture</h1><p class="intro">Un avis négatif se publie comme un avis positif.<br>Un refus demande toujours un motif de la liste.</p></div>
+<p id="erreur-relecture" role="alert" style="margin-top:20px;font-weight:560"></p>
+<div id="listes" hidden style="display:grid;gap:28px;margin-top:28px"><section class="carte"><h2 style="font-size:1.5rem">Avis à relire</h2><div id="liste-avis"></div></section><section class="carte"><h2 style="font-size:1.5rem">Réponses des commerces</h2><div id="liste-reponses"></div></section><section class="carte"><h2 style="font-size:1.5rem">Signalements</h2><div id="liste-signalements"></div></section></div></section>
+
+</main>
+<footer class="pied"><a class="marque" href="index.html" translate="no">LegitBy</a><span>Site de démonstration. Commerces, avis et chiffres fictifs.</span><a href="promesse.html">La promesse</a><a href="espace.html">Espace commerçant</a></footer>
+</body>
+</html>

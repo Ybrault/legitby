@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Mes codes de ticket | LegitBy</title>
+<meta name="description" content="Créer les codes à remettre à chaque vente.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#4a0f26">
+<link rel="icon" href="icone.svg" type="image/svg+xml">
+<link rel="preload" href="polices/mona-sans.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css?v=2b8bc60488">
+<script type="module" src="legitby.js?v=2b8bc60488"></script>
+<script type="module" src="codes.js?v=2b8bc60488"></script>
+</head>
+<body data-page="codes">
+<a class="saut" href="#contenu">Aller au contenu</a>
+<nav class="nav sur sombre" aria-label="Principale"><a class="marque" href="index.html" translate="no">LegitBy</a><a href="index.html#explorer">Explorer</a><a href="promesse.html">La promesse</a><a href="fuites.html">Fuites<span class="large"> de données</span></a><a href="commercants.html">Commerçants</a><a href="age.html">Preuve d’âge</a><a class="compte" href="compte.html">Mon compte</a></nav>
+<main id="contenu">
+
+<section class="bande rosee" style="padding-top:36px"><div class="pas-imprime"><h1 style="font-size:clamp(1.9rem,4vw,2.8rem)">Vos codes de ticket</h1><p class="intro">Un code par vente, remis à tous vos clients.<br>Il confirme l’achat et ne sert qu’une fois.</p></div>
+<p id="erreur-codes" role="alert" class="pas-imprime" style="margin-top:20px;font-weight:560"></p>
+<div class="espace pas-imprime" style="margin-top:28px">
+<div class="carte" data-vue="absent"><h2 style="font-size:1.5rem">Bientôt</h2><p class="doux" style="margin-top:8px">Les vrais codes ne sont pas encore ouverts.<br>En attendant, essayez la démonstration.</p><p style="margin-top:18px"><a class="bouton leger" href="espace.html">Voir la démonstration</a></p></div>
+<div class="carte" data-vue="dehors" hidden><h2 style="font-size:1.5rem">Ouvrez d’abord votre compte</h2><p class="doux" style="margin-top:8px">Ni e-mail, ni mot de passe : une passkey suffit.<br>Créez un compte réservé à votre commerce, puis revenez ici.</p><p style="margin-top:18px"><a class="bouton" href="compte.html">Ouvrir mon compte</a></p></div>
+<form class="carte" data-vue="nouveau" id="form-siret" hidden><h2 style="font-size:1.5rem">Votre commerce</h2><p class="doux" style="margin:8px 0 18px">Nous cherchons son nom et son adresse dans l’annuaire public de l’État.</p><label for="siret" style="font-weight:600">Numéro SIRET</label><input class="champ" id="siret" name="siret" inputmode="numeric" autocomplete="off" maxlength="20" required aria-describedby="aide-siret erreur-codes"><p class="doux" id="aide-siret" style="margin-bottom:16px">14 chiffres, indiqués sur vos factures.</p><button class="bouton">Ajouter mon commerce</button></form>
+<div class="carte" data-vue="a_verifier" hidden><h2 style="font-size:1.5rem">Vérification en cours</h2><p class="doux" style="margin-top:8px">Nous devons vérifier que vous représentez bien ce commerce.<br>Vous pourrez ensuite créer vos codes ici.</p></div>
+<div class="carte" data-vue="refuse" hidden><h2 style="font-size:1.5rem">Commerce non vérifié</h2><p class="doux" style="margin-top:8px">Nous n’avons pas pu vérifier que vous représentez ce commerce.</p></div>
+<form class="carte" data-vue="actif" id="form-codes" hidden><h2 style="font-size:1.5rem">Créer des codes</h2><p class="doux" style="margin:8px 0 18px">Donnez-en un à chaque vente, pas seulement aux clients contents.</p><label for="nombre" style="font-weight:600">Nombre de codes</label><input class="champ" id="nombre" name="nombre" type="number" min="1" max="200" value="20" required aria-describedby="aide-nombre erreur-codes"><p class="doux" id="aide-nombre" style="margin-bottom:16px">200 au maximum à la fois.</p><button class="bouton">Créer les codes</button></form>
+<div class="carte" id="ma-fiche" hidden><h2 style="font-size:1.35rem" id="fiche-nom"></h2><p class="doux" id="fiche-detail" style="margin-top:8px"></p></div>
+<div class="carte" id="boutique" hidden><h2 style="font-size:1.35rem">Votre site</h2><p class="doux" style="margin:8px 0 14px">Vos avis chez vous, et un code par commande.<br><a href="developpeurs.html">Mode d’emploi</a></p><label for="cadre" style="font-weight:600">À copier dans votre page</label><textarea class="champ" id="cadre" rows="4" readonly style="padding-block:12px;font-family:ui-monospace,Menlo,monospace;font-size:.85rem"></textarea><p style="font-weight:600;margin-top:14px">Clé de votre boutique en ligne</p><p class="doux" id="etat-cle" role="status" style="margin:6px 0 12px"></p><input class="champ" id="cle" readonly hidden aria-label="Votre clé"><div style="display:flex;flex-wrap:wrap;gap:10px"><button class="bouton leger" type="button" id="creer-cle">Créer une clé</button><button class="bouton leger" type="button" id="annuler-cle" hidden>Annuler la clé</button></div></div>
+</div>
+<div id="planche" hidden style="margin-top:36px"><div class="pas-imprime"><h2 style="font-size:1.5rem" tabindex="-1">À imprimer maintenant</h2><p class="doux" style="margin:8px 0 18px">Ces codes ne seront plus affichés : nous n’en gardons pas de copie.</p><button class="bouton" id="imprimer" type="button">Imprimer</button></div><div class="planche" id="liste-codes"></div></div>
+<section class="carte pas-imprime" id="mes-avis-recus" hidden style="margin-top:28px"><h2 style="font-size:1.5rem">Vos avis</h2><p class="doux" id="ma-note" style="margin-top:8px"></p><div id="recus"></div></section>
+</section>
+
+</main>
+<footer class="pied"><a class="marque" href="index.html" translate="no">LegitBy</a><span>Site de démonstration. Commerces, avis et chiffres fictifs.</span><a href="promesse.html">La promesse</a><a href="espace.html">Espace commerçant</a></footer>
+</body>
+</html>

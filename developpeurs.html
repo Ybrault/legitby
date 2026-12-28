@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Développeurs | LegitBy</title>
+<meta name="description" content="Afficher ses avis LegitBy sur son site, et créer les codes de sa boutique en ligne.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#4a0f26">
+<link rel="icon" href="icone.svg" type="image/svg+xml">
+<link rel="preload" href="polices/mona-sans.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css?v=2b8bc60488">
+<script type="module" src="legitby.js?v=2b8bc60488"></script>
+</head>
+<body data-page="developpeurs">
+<a class="saut" href="#contenu">Aller au contenu</a>
+<nav class="nav sur sombre" aria-label="Principale"><a class="marque" href="index.html" translate="no">LegitBy</a><a href="index.html#explorer">Explorer</a><a href="promesse.html">La promesse</a><a href="fuites.html">Fuites<span class="large"> de données</span></a><a href="commercants.html">Commerçants</a><a href="age.html">Preuve d’âge</a><a class="compte" href="compte.html">Mon compte</a></nav>
+<main id="contenu">
+
+<section class="bande sombre"><div class="titre"><h1>LegitBy sur votre site</h1><p class="intro">Affichez vos avis confirmés.<br>Donnez un code à chaque commande.</p></div></section>
+<section class="bande"><div class="titre"><h2>Afficher vos avis</h2><p class="intro">Copiez ces lignes là où vous voulez les voir.<br>Votre identifiant est dans « Vos codes de ticket ».</p></div>
+<pre tabindex="0"><code>&lt;iframe src="https://legitby.you/encart.html?id=VOTRE_IDENTIFIANT"
+  title="Avis LegitBy" loading="lazy"
+  style="width:100%;height:460px;border:0"&gt;&lt;/iframe&gt;</code></pre>
+<ul class="liste"><li>L’encart vient de chez nous : personne ne peut y changer un avis.</li><li>Il ne pose aucun cookie et ne suit pas vos visiteurs.</li><li>Il n’exécute rien dans votre page.</li><li>Si votre site limite les cadres, autorisez <code>frame-src https://legitby.you</code>.</li></ul></section>
+<section class="bande rosee"><div class="titre"><h2>Lire les avis</h2><p class="intro">Pour les présenter à votre façon. Aucune clé n’est demandée.</p></div>
+<pre tabindex="0"><code>GET https://legitby.you/v1/lieux/VOTRE_IDENTIFIANT?page=0</code></pre>
+<pre tabindex="0"><code>{
+  "nom": "Le Fournil",
+  "lien": "https://legitby.you/lieu.html?id=…",
+  "note": { "moyenne": 4.2, "total": 38 },
+  "avis": [
+    { "note": 5, "texte": "Très bon pain.", "date": "2026-12-20", "badge": "achat" }
+  ],
+  "suite": true
+}</code></pre>
+<ul class="liste"><li>Du plus récent au plus ancien, bons ou mauvais. Il n’existe pas de tri par note.</li><li>La moyenne est vide tant qu’il n’y a pas assez d’avis confirmés.</li><li>Ne cachez pas les avis négatifs, et gardez le lien vers la page LegitBy.</li><li>Un avis retiré par son auteur doit disparaître aussi chez vous : relisez la liste au moins une fois par jour.</li></ul></section>
+<section class="bande"><div class="titre"><h2>Un code par commande</h2><p class="intro">Votre serveur demande un code après chaque commande.<br>Vous le mettez dans l’e-mail de confirmation ou sur la facture.</p></div>
+<pre tabindex="0"><code>curl https://legitby.you/v1/codes \
+  -H "Authorization: Bearer VOTRE_CLE" \
+  -d '{"nombre":1}'</code></pre>
+<pre tabindex="0"><code>{ "fin": "2027-01-27", "codes": ["https://legitby.you/ticket.html#…"] }</code></pre>
+<ul class="liste"><li>La clé se crée dans « Vos codes de ticket ». Elle reste sur votre serveur, jamais dans une page.</li><li>Donnez un code à tous vos clients, pas seulement aux clients contents.</li><li>Un code sert une fois, pendant 30 jours. Nous ne vous disons pas s’il a servi.</li><li>N’enregistrez pas quel client a reçu quel code : ce serait le suivre.</li></ul></section>
+<section class="bande rosee"><div class="titre"><h2>Limites et erreurs</h2></div><ul class="liste"><li>120 demandes par minute.</li><li>200 codes par demande, 2 000 par jour.</li><li><code>401</code> : clé absente ou annulée.</li><li><code>404</code> : commerce inconnu.</li><li><code>429</code> : trop de demandes, réessayez plus tard.</li><li>Chaque erreur contient une phrase dans <code>erreur</code>.</li></ul>
+<p class="fictif">Service en préparation. Ces adresses ne répondent pas encore.</p></section>
+
+</main>
+<footer class="pied"><a class="marque" href="index.html" translate="no">LegitBy</a><span>Site de démonstration. Commerces, avis et chiffres fictifs.</span><a href="promesse.html">La promesse</a><a href="espace.html">Espace commerçant</a></footer>
+</body>
+</html>

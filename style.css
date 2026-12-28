@@ -140,7 +140,7 @@ details[open] > summary::after { rotate: 225deg; margin-top: 4px; }
 .tarif b { font-size: 3rem; font-stretch: 112%; letter-spacing: -.045em; line-height: 1; font-weight: 660; }
 .tarif b small { font-size: 1rem; letter-spacing: 0; font-weight: 500; }
 .tarif ul, .liste { margin: 0; padding-left: 1.15em; display: grid; gap: 8px; }
-.tarif ::marker, .liste ::marker { color: var(--bordeaux-vif); } .tarif.choix ::marker { color: var(--fibre); }
+.tarif ::marker, .liste ::marker { color: var(--bordeaux-vif); } .tarif.choix ::marker, .sombre .liste ::marker { color: var(--fibre); }
 
 /* Espace commerçant */
 .espace { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 28px; align-items: start; }
@@ -188,3 +188,12 @@ textarea { width: 100%; min-height: 96px; border: 1.5px solid var(--trait); bord
 #piece details { margin-top: 14px; }
 
 .titre + .liste, h2 + .liste, .intro + .liste { margin-top: 20px; }
+
+/* Codes de ticket */
+pre { margin: 20px 0; padding: 18px 20px; overflow-x: auto; border-radius: 18px; background: var(--nuit); color: #fff; font: .92rem/1.6 ui-monospace, Menlo, monospace; } pre + pre { margin-top: 12px; }
+:not(pre) > code { font: .92em ui-monospace, Menlo, monospace; overflow-wrap: anywhere; }
+.champ { display: block; width: 100%; min-height: 48px; margin: 8px 0; padding: 0 14px; border: 1.5px solid var(--trait); border-radius: 14px; background: #fff; }
+.planche { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 12px; margin-top: 24px; }
+.planche > div { display: grid; justify-items: center; align-content: start; gap: 10px; padding: 18px 12px; background: #fff; border: 1px dashed var(--gris); text-align: center; break-inside: avoid; }
+.planche small { font-size: .85rem; line-height: 1.5; }
+@media print { .nav, .pied, .pas-imprime, .saut { display: none !important; } .bande { padding: 0; background: none; } #planche { margin: 0 !important; } .planche { grid-template-columns: repeat(3, 1fr); gap: 0; margin: 0; } }

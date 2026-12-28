@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Certifier vos messages | LegitBy</title>
+<meta name="description" content="Mode d’emploi pour prouver à ses clients qu’un SMS, un e-mail ou un appel est authentique.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#4a0f26">
+<link rel="icon" href="icone.svg" type="image/svg+xml">
+<link rel="preload" href="polices/mona-sans.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css?v=2b8bc60488">
+<script type="module" src="legitby.js?v=2b8bc60488"></script>
+</head>
+<body data-page="entreprises">
+<a class="saut" href="#contenu">Aller au contenu</a>
+<nav class="nav sur sombre" aria-label="Principale"><a class="marque" href="index.html" translate="no">LegitBy</a><a href="index.html#explorer">Explorer</a><a href="promesse.html">La promesse</a><a href="fuites.html">Fuites<span class="large"> de données</span></a><a href="commercants.html">Commerçants</a><a href="age.html">Preuve d’âge</a><a class="compte" href="compte.html">Mon compte</a></nav>
+<main id="contenu">
+
+<section class="bande sombre"><div class="titre"><h1>Vos clients sauront que c’est vous</h1><p class="intro">Une ligne de preuve dans vos SMS et vos e-mails.<br>Un code pendant vos appels et à la livraison.<br>Aucun fichier client à nous donner.</p><p style="margin-top:28px"><a class="bouton fibre" href="outil-entreprise.js" download="legitby.mjs">Télécharger l’outil</a></p></div></section>
+<section class="bande"><div class="titre"><h2>1. Nous contrôlons votre entreprise</h2><p class="intro">Son existence avec le SIRET, son site, et la personne qui la représente.<br>Sans cet accord, l’appli refuse de vous relier.</p></div></section>
+<section class="bande rosee"><div class="titre"><h2>2. Vous créez vos clés</h2><p class="intro">Une seule fois, sur votre serveur, avec Node 20 ou plus.</p></div>
+<pre tabindex="0"><code>import { nouvellesCles } from './legitby.mjs';
+console.log(nouvellesCles());</code></pre>
+<ul class="liste"><li><code>publique</code> : à déposer sur votre site, à l’adresse <code>/.well-known/legitby.txt</code>.</li><li><code>privee</code> et <code>maitre</code> : à garder dans votre coffre à secrets, à part de votre fichier client. Nous ne les demanderons jamais.</li></ul></section>
+<section class="bande"><div class="titre"><h2>3. Votre client vous relie</h2><p class="intro">Dans son espace client, une fois connecté.<br>Affichez un QR code sur ordinateur, un bouton sur téléphone.</p></div>
+<pre tabindex="0"><code>import { lienClient } from './legitby.mjs';
+const qui = { domaine: 'exemple.fr', maitre, privee, client: '48213' };
+const lien = lienClient({ ...qui, pour: 'Camille D.' });</code></pre>
+<ul class="liste"><li>Le lien expire après 10 minutes : créez-le à chaque affichage.</li><li><code>pour</code> s’affiche dans l’appli. Le client vérifie ainsi que c’est bien son compte.</li><li>N’envoyez jamais ce lien par SMS ou par e-mail, et demandez une connexion forte avant de le montrer.</li></ul></section>
+<section class="bande rosee"><div class="titre"><h2>4. Vous ajoutez la ligne</h2><p class="intro">À la fin de votre SMS ou de votre e-mail.</p></div>
+<pre tabindex="0"><code>import { ligne } from './legitby.mjs';
+sms += '\n' + ligne(qui, 'Commande 48213, livraison demain');</code></pre>
+<ul class="liste"><li>Mettez-y l’essentiel : la commande, le montant, la date. Seule cette ligne est prouvée.</li><li>Elle est valable 60 jours, pour ce client seulement.</li><li>N’y mettez ni lien, ni donnée de santé, ni mot de passe.</li><li>Elle compte dans la longueur du SMS.</li></ul></section>
+<section class="bande"><div class="titre"><h2>5. Pendant un appel</h2><p class="intro">Le conseiller envoie ce SMS. Le client touche le code au-dessus de son clavier.</p></div>
+<pre tabindex="0"><code>import { smsAppel } from './legitby.mjs';
+envoyer(numero, smsAppel(qui, 'Votre entreprise'));</code></pre>
+<ul class="liste"><li>Le code est valable 5 minutes.</li><li>Le conseiller ne demande jamais au client de lui lire un code.</li></ul></section>
+<section class="bande rosee"><div class="titre"><h2>6. Remettre une commande</h2><p class="intro">Le client montre un QR code ou 6 chiffres au livreur.<br>Ils changent toutes les 30 secondes.</p></div>
+<pre tabindex="0"><code>import { remise } from './legitby.mjs';
+const numero = remise(qui, codeLu);
+if (numero === null) refuser();</code></pre>
+<ul class="liste"><li>Le livreur scanne avec votre appli. Votre serveur répond.</li><li>Gardez le numéro avec la commande, et refusez-le s’il revient : le code ne sert alors qu’une fois.</li><li>Bloquez après 3 essais faux.</li><li>Il prouve que le téléphone est celui du compte. Il ne donne pas l’identité de la personne.</li><li>Prévoyez une autre solution pour un téléphone déchargé ou un voisin qui reçoit le colis.</li></ul></section>
+<section class="bande sombre"><div class="titre"><h2>Après une fuite de données</h2><ul class="liste"><li>Si vos clés n’ont pas fuité, la preuve reste fiable, même si votre fichier client circule.</li><li>Si la clé <code>maitre</code> a fuité, un escroc peut écrire de fausses preuves. Prévenez-nous, changez vos clés, et demandez à vos clients de vous relier de nouveau.</li><li>Pour un seul client, augmentez <code>version</code> : son ancien lien ne marche plus.</li></ul></div></section>
+<section class="bande rosee"><div class="titre"><h2>Un forfait selon votre taille</h2><p class="intro">SMS, e-mails, appels et livraisons, sans limite de nombre.<br>L’outil tourne chez vous : nous ne comptons pas vos messages.</p></div>
+<div class="tarifs">
+<div class="tarif"><h3>Moins de 50 salariés</h3><b>49 € <small>HT par mois</small></b><ul><li>Tous les usages</li><li>Contrôle de votre entreprise</li></ul></div>
+<div class="tarif choix"><h3>De 50 à 249 salariés</h3><b>199 € <small>HT par mois</small></b><ul><li>Tous les usages</li><li>Contrôle de votre entreprise</li></ul></div>
+<div class="tarif"><h3>De 250 à 999 salariés</h3><b>990 € <small>HT par mois</small></b><ul><li>Tous les usages</li><li>Contrôle de votre entreprise</li></ul></div>
+</div><p style="margin-top:26px">1 000 salariés et plus : sur devis.</p><p class="fictif">Tarifs envisagés, encore à confirmer avec les premières entreprises.</p></section>
+<section class="bande"><div class="titre"><h2>Ce que nous voyons</h2><p class="intro">Ni vos clients, ni vos messages, ni leur nombre.<br>L’outil fonctionne chez vous et n’appelle personne.<br>L’appli vérifie sur le téléphone du client.</p></div>
+<p class="fictif">Service en préparation. Aucune entreprise réelle n’est encore reliée, et l’outil n’a pas été contrôlé par un laboratoire extérieur.</p></section>
+
+</main>
+<footer class="pied"><a class="marque" href="index.html" translate="no">LegitBy</a><span>Site de démonstration. Commerces, avis et chiffres fictifs.</span><a href="promesse.html">La promesse</a><a href="espace.html">Espace commerçant</a></footer>
+</body>
+</html>

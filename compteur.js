@@ -2,7 +2,7 @@
 // Rien n'est compté ailleurs que sur legitby.you, ni pour qui demande à ne pas être suivi.
 const COMPTE = 'legitby', SITE = 'legitby.you';
 // Le compte, les tickets, les codes et la relecture ne sont jamais comptés.
-const PAGES = ['index', 'promesse', 'fuites', 'commercants', 'commerce', 'lieu', 'age', 'espace'];
+const PAGES = ['index', 'promesse', 'fuites', 'commercants', 'commerce', 'lieu', 'age', 'espace', 'developpeurs', 'entreprises'];
 
 /** L'adresse à appeler, ou null. Ni ce qui suit « ? » ou « # », ni l'adresse complète d'où vient la personne. */
 export function adresse({ hote, chemin, venuDe = '', largeur = 0, refus = false }) {
