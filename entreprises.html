@@ -9,8 +9,8 @@
 <meta name="theme-color" content="#4a0f26">
 <link rel="icon" href="icone.svg" type="image/svg+xml">
 <link rel="preload" href="polices/mona-sans.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="style.css?v=f364155d75">
-<script type="module" src="legitby.js?v=f364155d75"></script>
+<link rel="stylesheet" href="style.css?v=ed1aab2994">
+<script type="module" src="legitby.js?v=ed1aab2994"></script>
 </head>
 <body data-page="entreprises">
 <a class="saut" href="#contenu">Aller au contenu</a>
@@ -41,9 +41,13 @@ envoyer(numero, smsAppel(qui, 'Votre entreprise'));</code></pre>
 const numero = remise(qui, codeLu);
 if (numero === null) refuser();</code></pre>
 <ul class="liste"><li>Le livreur scanne avec votre appli. Votre serveur répond.</li><li>Gardez le numéro avec la commande, et refusez-le s’il revient : le code ne sert alors qu’une fois.</li><li>Bloquez après 3 essais faux.</li><li>Il prouve que le téléphone est celui du compte. Il ne donne pas l’identité de la personne.</li><li>Prévoyez une autre solution pour un téléphone déchargé ou un voisin qui reçoit le colis.</li></ul></section>
-<section class="bande sombre"><div class="titre"><h2>Après une fuite de données</h2><ul class="liste"><li>Si vos clés n’ont pas fuité, la preuve reste fiable, même si votre fichier client circule.</li><li>Si la clé <code>maitre</code> a fuité, un escroc peut écrire de fausses preuves. Prévenez-nous, changez vos clés, et demandez à vos clients de vous relier de nouveau.</li></ul><h3 style="margin-top:36px">Un seul client est touché ?</h3><p style="margin-top:8px">Par exemple, son compte chez vous a été piraté.<br>Annulez son lien, sans toucher aux autres clients : ajoutez <code>version: 2</code> à ses informations.</p>
-<pre tabindex="0"><code>const qui = { domaine: 'exemple.fr', maitre, privee, client: '48213', version: 2 };</code></pre>
-<ul class="liste"><li>Notez ce numéro dans sa fiche : il servira pour tous ses prochains messages.</li><li>Demandez-lui de vous relier de nouveau depuis son espace client.</li><li>La fois suivante, mettez 3.</li></ul></div></section>
+<section class="bande sombre"><div class="titre"><h2>Après une fuite de données</h2><ul class="liste"><li>Si vos clés n’ont pas fuité, la preuve reste fiable, même si votre fichier client circule.</li><li>Si la clé <code>maitre</code> a fuité, un escroc peut écrire de fausses preuves. Prévenez-nous, changez vos clés, et demandez à vos clients de vous relier de nouveau.</li></ul><h3 style="margin-top:36px">Le compte d’un client a été piraté ?</h3><p style="margin-top:8px">Le pirate a pu scanner le QR code affiché dans l’espace client.<br>Il peut alors envoyer à ce client de faux messages, que l’appli croira vrais.<br>Vos autres clients ne risquent rien.</p>
+<p style="margin-top:20px;font-weight:600">Que faire</p>
+<ol class="liste"><li>Le client change son mot de passe chez vous.</li><li>Votre développeur crée un nouveau QR code pour ce client.</li><li>Le client le scanne dans son espace client. Son appli oublie alors l’ancien.</li></ol>
+<p style="margin-top:20px">Tant qu’il ne l’a pas scanné, son appli croit encore le pirate : prévenez-le vite.</p>
+<p style="margin-top:28px;font-weight:600">Pour votre développeur</p><p style="margin-top:8px">Chaque client commence avec le QR code numéro 1.<br>Passez au numéro 2 pour ce client, et gardez ce numéro dans sa fiche.</p>
+<pre tabindex="0"><code>const qui = { domaine: 'exemple.fr', maitre, privee,
+  client: '48213', numeroQR: 2 };</code></pre></div></section>
 <section class="bande rosee"><div class="titre"><h2>Un forfait selon votre taille</h2><p class="intro">Toujours compris : SMS, e-mails, appels et livraisons, sans limite.<br>Nous contrôlons votre entreprise avant de vous ouvrir le service.</p></div>
 <div class="tarifs">
 <div class="tarif"><h3>Moins de 50 salariés</h3><b>49 € <small>HT par mois</small></b><ul><li>1 site ou marque</li><li>Réponse en 3 jours ouvrés</li></ul></div>

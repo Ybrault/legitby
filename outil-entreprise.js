@@ -10,11 +10,11 @@ export function nouvellesCles() {
   const { privateKey, publicKey } = generateKeyPairSync('ed25519');
   return { publique: publicKey.export({ format: 'jwk' }).x, privee: privateKey.export({ type: 'pkcs8', format: 'der' }).toString('base64url'), maitre: randomBytes(32).toString('base64url') };
 }
-/** Le secret d'un client se recalcule : rien à ranger dans votre base. Changer `version` annule l'ancien lien. */
-function secretDe({ domaine, maitre, client, version = 1 }) {
+/** Le secret d'un client se recalcule : rien à ranger dans votre base. Changer `numeroQR` crée un nouveau QR code ; l'ancien reste valable sur un téléphone jusqu'à ce qu'il scanne le nouveau. */
+function secretDe({ domaine, maitre, client, numeroQR = 1 }) {
   if (Buffer.from(maitre ?? '', 'base64url').length !== 32) throw new Error('clé maître absente ou illisible');
   if (client === undefined || client === null || client === '') throw new Error('identifiant du client absent');
-  return createHmac('sha256', Buffer.from(maitre, 'base64url')).update(JSON.stringify(['legitby-client-1', domaine, String(client), version])).digest();
+  return createHmac('sha256', Buffer.from(maitre, 'base64url')).update(JSON.stringify(['legitby-client-1', domaine, String(client), numeroQR])).digest();
 }
 /** À montrer dans l'espace client, une fois la personne connectée : en QR code sur ordinateur, en bouton sur téléphone. Jamais par SMS ou e-mail. */
 export function lienClient(qui, date = new Date()) {
