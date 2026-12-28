@@ -9,15 +9,18 @@
 <meta name="theme-color" content="#4a0f26">
 <link rel="icon" href="icone.svg" type="image/svg+xml">
 <link rel="preload" href="polices/mona-sans.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="style.css?v=f911dad9b8">
-<script type="module" src="legitby.js?v=f911dad9b8"></script>
+<link rel="stylesheet" href="style.css?v=d0d4fa5f76">
+<script type="module" src="legitby.js?v=d0d4fa5f76"></script>
 </head>
 <body data-page="fuites">
 <a class="saut" href="#contenu">Aller au contenu</a>
 <nav class="nav sur sombre" aria-label="Principale"><a class="marque" href="index.html" translate="no">LegitBy</a><a href="index.html#explorer">Explorer</a><a href="promesse.html"><span class="large">La promesse</span><span class="court">Promesse</span></a><a href="fuites.html" aria-current=page>Fuites<span class="large"> de données</span></a><a href="commercants.html">Commerçants</a><a href="entreprises.html">Entreprises</a><a href="age.html"><span class="large">Preuve d’âge</span><span class="court">Âge</span></a><a class="compte" href="compte.html">Mon compte</a></nav>
 <main id="contenu">
 
-<section class="bande sombre"><div class="age"><div><h1>Vos données ont fuité. Ce message est-il vrai ?</h1><p class="intro">Un escroc peut connaître votre nom, votre adresse et votre vraie commande.<br>Il ne peut pas fabriquer la preuve.<br>Faites le test avec un livreur imaginaire.</p></div>
+<section class="bande rosee"><div class="titre"><h1>Votre entreprise a subi une fuite ?</h1><p class="intro">Vos clients ne savent plus si c’est vous.<br>Donnez-leur un moyen de vérifier.</p><ul class="liste"><li>SMS, e-mails et appels.</li><li>Une ligne à ajouter à vos modèles. Vos variables et vos liens de suivi ne gênent pas.</li><li>Vous ne nous transmettez aucun fichier client.</li><li>Avant d’accepter une entreprise, nous contrôlons son existence, son site et son représentant.</li></ul></div>
+<div class="commerces" style="gap:36px"><div><h3>Ce que LegitBy prouve</h3><p class="doux" style="margin-top:8px">Que vous avez bien écrit cette ligne, à ce client, ce jour-là.</p></div><div><h3>Ce que LegitBy ne fait pas</h3><p class="doux" style="margin-top:8px">Garantir le reste du message.<br>Affirmer qu’un message est une arnaque.<br>Protéger un client qui ne vous a pas relié.</p></div></div>
+<p style="margin-top:26px"><a href="entreprises.html">Voir le service pour les entreprises et ses tarifs</a></p><p class="fictif">Service en préparation. Aucune entreprise réelle n’est encore reliée.</p></section>
+<section class="bande sombre"><div class="age"><div><h2>Vos données ont fuité. Ce message est-il vrai ?</h2><p class="intro">Un escroc peut connaître votre nom, votre adresse et votre vraie commande.<br>Il ne peut pas fabriquer la preuve.<br>Faites le test avec un livreur imaginaire.</p></div>
 <div class="carte" style="color:var(--encre)">
 <div data-pas="1"><h2 tabindex="-1" style="font-size:1.6rem">Lequel est vrai ?</h2><div class="filtres" role="group" aria-label="Type de message"><button data-canal="sms" aria-pressed="true">SMS</button><button data-canal="mail" aria-pressed="false">E-mail</button><button data-canal="appel" aria-pressed="false">Appel</button></div><div class="pile" id="recus"></div></div>
 <div data-pas="2" id="verdict" hidden><h2 tabindex="-1" style="font-size:1.6rem"></h2><p class="encadre" id="signe" style="margin-top:16px"></p><p id="conseil" style="margin:16px 0 22px"></p><button class="bouton leger" id="encore">Essayer un autre message</button></div>
@@ -27,9 +30,6 @@
 <div><h3>Ses messages portent une preuve</h3><p class="doux" style="margin-top:8px">Une seule ligne, avec l’essentiel : la commande, le montant.<br>Vous copiez le SMS ou l’e-mail, et vous le collez dans LegitBy.</p></div>
 <div><h3>L’appli vous répond</h3><p class="doux" style="margin-top:8px">Elle montre ce que l’entreprise a vraiment écrit.<br>Elle ouvre le vrai site.<br>Vous n’utilisez jamais le lien reçu.</p></div>
 </div></section>
-<section class="bande rosee"><div class="titre"><h2>Votre entreprise a subi une fuite ?</h2><p class="intro">Vos clients ne savent plus si c’est vous.<br>Donnez-leur un moyen de vérifier.</p><ul class="liste"><li>SMS, e-mails et appels.</li><li>Une ligne à ajouter à vos modèles. Vos variables et vos liens de suivi ne gênent pas.</li><li>Vous ne nous transmettez aucun fichier client.</li><li>Avant d’accepter une entreprise, nous contrôlons son existence, son site et son représentant.</li></ul></div>
-<div class="commerces" style="gap:36px"><div><h3>Ce que LegitBy prouve</h3><p class="doux" style="margin-top:8px">Que vous avez bien écrit cette ligne, à ce client, ce jour-là.</p></div><div><h3>Ce que LegitBy ne fait pas</h3><p class="doux" style="margin-top:8px">Garantir le reste du message.<br>Affirmer qu’un message est une arnaque.<br>Protéger un client qui ne vous a pas relié.</p></div></div>
-<p style="margin-top:26px"><a href="entreprises.html">Voir le service pour les entreprises et ses tarifs</a></p><p class="fictif">Service en préparation. Aucune entreprise réelle n’est encore reliée.</p></section>
 
 </main>
 <footer class="pied"><a class="marque" href="index.html" translate="no">LegitBy</a><span>Site de démonstration. Commerces, avis et chiffres fictifs.</span><a href="promesse.html">La promesse</a><a href="espace.html">Espace commerçant</a></footer>

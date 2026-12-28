@@ -9,9 +9,9 @@
 <meta name="theme-color" content="#4a0f26">
 <link rel="icon" href="icone.svg" type="image/svg+xml">
 <link rel="preload" href="polices/mona-sans.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="style.css?v=f911dad9b8">
-<script type="module" src="legitby.js?v=f911dad9b8"></script>
-<script type="module" src="assistant.js?v=f911dad9b8"></script>
+<link rel="stylesheet" href="style.css?v=d0d4fa5f76">
+<script type="module" src="legitby.js?v=d0d4fa5f76"></script>
+<script type="module" src="assistant.js?v=d0d4fa5f76"></script>
 </head>
 <body data-page="developpeurs">
 <a class="saut" href="#contenu">Aller au contenu</a>
@@ -36,13 +36,28 @@
   "suite": true
 }</code></pre>
 <ul class="liste"><li>Du plus récent au plus ancien, bons ou mauvais. Il n’existe pas de tri par note.</li><li>La moyenne est vide tant qu’il n’y a pas assez d’avis confirmés.</li><li>Ne cachez pas les avis négatifs, et gardez le lien vers la page LegitBy.</li><li>Un avis retiré par son auteur doit disparaître aussi chez vous : relisez la liste au moins une fois par jour.</li></ul></section>
-<section class="bande"><div class="titre"><h2>Un code par commande</h2><p class="intro">Votre serveur demande un code après chaque commande.<br>Vous le mettez dans l’e-mail de confirmation ou sur la facture.</p></div>
+<section class="bande"><div class="titre"><h2>Retrouver un commerce</h2><p class="intro">Votre site connaît déjà des lieux OpenStreetMap ?<br>Demandez lesquels sont sur LegitBy, jusqu’à 50 à la fois.</p></div>
+<pre tabindex="0"><code>GET https://legitby.you/v1/lieux?osm=node/123,way/456</code></pre>
+<pre tabindex="0"><code>{
+  "lieux": [
+    {
+      "osm": "node/123",
+      "id": "…",
+      "nom": "Le Fournil",
+      "ferme": false,
+      "lien": "https://legitby.you/lieu.html?id=…",
+      "note": { "moyenne": 4.2, "total": 38 }
+    }
+  ]
+}</code></pre>
+<ul class="liste"><li>Un lieu absent de la réponse n’est pas sur LegitBy.</li><li>Nous relions nous-mêmes chaque commerce à son lieu, pour que personne ne prenne celui d’un autre.</li></ul></section>
+<section class="bande rosee"><div class="titre"><h2>Un code par commande</h2><p class="intro">Votre serveur demande un code après chaque commande.<br>Vous le mettez dans l’e-mail de confirmation ou sur la facture.</p></div>
 <pre tabindex="0"><code>curl https://legitby.you/v1/codes \
   -H "Authorization: Bearer VOTRE_CLE" \
   -d '{"nombre":1}'</code></pre>
 <pre tabindex="0"><code>{ "fin": "2027-01-27", "codes": ["https://legitby.you/ticket.html#…"] }</code></pre>
 <ul class="liste"><li>La clé se crée dans « Vos codes de ticket ». Elle reste sur votre serveur, jamais dans une page.</li><li>Donnez un code à tous vos clients, pas seulement aux clients contents.</li><li>Un code sert une fois, pendant 30 jours. Nous ne vous disons pas s’il a servi.</li><li>N’enregistrez pas quel client a reçu quel code : ce serait le suivre.</li></ul></section>
-<section class="bande rosee"><div class="titre"><h2>Limites et erreurs</h2></div><ul class="liste"><li>120 demandes par minute.</li><li>200 codes par demande, 2 000 par jour.</li><li><code>401</code> : clé absente ou annulée.</li><li><code>404</code> : commerce inconnu.</li><li><code>429</code> : trop de demandes, réessayez plus tard.</li><li>Chaque erreur contient une phrase dans <code>erreur</code>.</li></ul>
+<section class="bande"><div class="titre"><h2>Limites et erreurs</h2></div><ul class="liste"><li>120 demandes par minute.</li><li>200 codes par demande, 2 000 par jour.</li><li><code>401</code> : clé absente ou annulée.</li><li><code>404</code> : commerce inconnu.</li><li><code>429</code> : trop de demandes, réessayez plus tard.</li><li>Chaque erreur contient une phrase dans <code>erreur</code>.</li></ul>
 <p class="fictif">Service en préparation. Ces adresses ne répondent pas encore.</p></section>
 
 </main>

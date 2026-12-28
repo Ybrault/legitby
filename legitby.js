@@ -185,7 +185,7 @@ const pages = {
     const essai = serveur && location.hostname === 'localhost';
     if (essai) $('#sans-serveur').innerHTML = 'Version d’essai, sur cet ordinateur.<br>Elle a ses propres comptes : ceux de legitby.you ne s’ouvrent pas ici.';
     if (!serveur || essai) $('#sans-serveur').hidden = false;
-    const erreur = $('#erreur-compte'), boutons = [...document.querySelectorAll('#creer, #entrer, #sortir, #supprimer, #exemples, #simuler-piece')];
+    const erreur = $('#erreur-compte'), boutons = [...document.querySelectorAll('#creer, #entrer, #sortir, #supprimer, #exemples, #simuler-piece, #nommer')];
     const enB64 = (o) => btoa(Array.from(o, (x) => String.fromCharCode(x)).join('')).replaceAll('+', '-').replaceAll('/', '_').replaceAll('=', '');
     const deB64 = (s) => Uint8Array.from(atob(s.replaceAll('-', '+').replaceAll('_', '/')), (x) => x.charCodeAt(0));
     const octets = (s) => new TextEncoder().encode(s);
@@ -259,6 +259,7 @@ const pages = {
       for (const d of document.querySelectorAll('[data-etat]')) d.hidden = (d.dataset.etat === 'dedans') !== !!compte;
       $('#mes-avis').innerHTML = avis.map((a) => { const c = trouver(a.commerce); return `<article class="avis">${sceau(a.sceau)}<div><h3><a href="commerce.html?id=${encodeURIComponent(c.id)}">${e(c.nom)}</a></h3>${note(a.note)}<p class="texte">${e(a.texte)}</p><p class="doux">Vécu le ${date(a.vecu)}</p></div></article>`; }).join('') || '<p class="doux">Tu n’as pas encore laissé d’avis.</p>';
       montrerPiece();
+      $('#nom-titre').textContent = contenu.nom ? `Bonjour ${contenu.nom}` : 'Ajouter un prénom ou un pseudo'; $('#nom-champ').value = contenu.nom ?? '';
       $('#exemples').hidden = avis.length > 0;
       $('#garde').innerHTML = compte ? [['Nom de la passkey', compte.passkey], ['Clé publique', compte.clePublique], ['Créé le', date(compte.creeLe)], ['Tes avis et ta pièce', compte.avisChiffres ? `${compte.avisChiffres.slice(0, 120)}…` : 'rien']].map(([k, v]) => `<dt>${k}</dt><dd>${e(v)}</dd>`).join('') : '';
       $(etatFocus).focus({ preventScroll: true }); etatFocus = VUE;
@@ -295,6 +296,9 @@ const pages = {
     $('#ajouter-piece').addEventListener('click', () => demander(true));
     $('#annuler-piece').addEventListener('click', () => demander(false));
     agir('#simuler-piece', async () => { await garder({ piece: new Date().toLocaleDateString('sv-SE') }); etatFocus = '#piece h2'; });
+    // Rangé avec les avis, dans le bloc chiffré : le serveur ne peut pas le lire.
+    $('#nom form').addEventListener('submit', (ev) => ev.preventDefault());
+    agir('#nommer', async () => { const nom = $('#nom-champ').value.trim().replace(/\s+/g, ' ').slice(0, 30); await garder({ nom: nom || undefined }); $('#nom').open = false; etatFocus = '#nom summary'; });
     reprendre();
     agir('#sortir', async () => { await appeler('sortir'); await oublier(); });
     agir('#supprimer', async () => {

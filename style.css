@@ -190,7 +190,7 @@ textarea { width: 100%; min-height: 96px; border: 1.5px solid var(--trait); bord
 
 /* Utile seulement sur un téléphone : on ne peut pas scanner son propre écran. */
 @media not (pointer: coarse) { .tactile { display: none; } }
-#piece details { margin-top: 14px; }
+#piece details, #nom { margin-top: 14px; }
 
 .titre + .liste, h2 + .liste, .intro + .liste { margin-top: 20px; }
 

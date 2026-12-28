@@ -9,8 +9,8 @@
 <meta name="theme-color" content="#4a0f26">
 <link rel="icon" href="icone.svg" type="image/svg+xml">
 <link rel="preload" href="polices/mona-sans.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="style.css?v=f911dad9b8">
-<script type="module" src="legitby.js?v=f911dad9b8"></script>
+<link rel="stylesheet" href="style.css?v=d0d4fa5f76">
+<script type="module" src="legitby.js?v=d0d4fa5f76"></script>
 </head>
 <body data-page="compte">
 <a class="saut" href="#contenu">Aller au contenu</a>
@@ -21,13 +21,14 @@
 <section class="bande sombre" data-etat="dehors"><div class="age"><div><h1>Un compte. <span class="suite">Ni e‑mail, ni numéro, ni mot de passe.</span></h1><p class="intro">Retrouve tous tes avis.<br>Ton appareil crée une passkey, et Face ID, Touch ID ou le code de ton appareil l’ouvre.</p></div>
 <div class="carte" style="color:var(--encre)"><h2 tabindex="-1" style="font-size:1.6rem">Ton compte LegitBy</h2><p class="doux" style="margin:10px 0 22px">Rien à remplir.<br>Rien à retenir.</p><div class="pile"><button class="bouton" id="creer">Créer mon compte</button><button class="bouton leger" id="entrer">J’ai déjà un compte</button></div></div></div></section>
 <section class="bande rosee" data-etat="dedans" hidden><div class="espace">
-<div class="carte"><h2 tabindex="-1" style="font-size:1.8rem">Mes avis</h2><p class="doux" style="margin-top:8px">Personne d’autre ne peut lire cette liste.<br>Pour modifier ou retirer un avis, ouvre l’appli.</p><div id="mes-avis"></div><button class="bouton leger" id="exemples" style="margin-top:18px">Ajouter des avis d’exemple</button></div>
+<div class="carte"><h2 tabindex="-1" style="font-size:1.8rem">Mes avis</h2><p class="doux" style="margin-top:8px">Personne d’autre ne peut lire cette liste.<br>Pour modifier ou retirer un avis, ouvre l’appli.</p>
+<details id="nom"><summary><span id="nom-titre">Ajouter un prénom ou un pseudo</span></summary><form><label for="nom-champ">Prénom ou pseudo</label><input class="champ" id="nom-champ" maxlength="30" autocomplete="nickname"><p class="doux" style="margin-bottom:12px">Toi seul le vois. LegitBy ne peut pas le lire.<br>Il n’apparaît jamais à côté d’un avis.<br>Laisse vide pour l’enlever.</p><button class="bouton leger" id="nommer" type="submit">Enregistrer</button></form></details><div id="mes-avis"></div><button class="bouton leger" id="exemples" style="margin-top:18px">Ajouter des avis d’exemple</button></div>
 <div style="display:grid;gap:22px;align-content:start"><div class="carte" id="piece"><h2 tabindex="-1" style="font-size:1.35rem">Ma pièce d’identité</h2>
 <div data-piece="absente"><p class="doux" style="margin:8px 0 16px">Elle prouve que tu es une vraie personne.<br>Une seule fois, pour toujours.<br>Ton téléphone lit la puce : ne nous envoie jamais de photo.</p><button class="bouton" id="ajouter-piece">Ajouter ma pièce</button></div>
 <div data-piece="demande" hidden><p class="doux" style="margin:8px 0 16px">1. Scanne ce code avec l’appli LegitBy.<br>2. La première fois, pose ta pièce contre le haut du téléphone.<br>3. Reviens ici.</p><div class="qr" style="margin-bottom:16px"><img src="qr/piece.svg" width="190" height="190" alt="QR code pour ajouter ta pièce"></div><div class="pile"><a class="bouton leger tactile" href="legitby://piece/DEMO">Ouvrir l’appli sur ce téléphone</a><button class="bouton" id="simuler-piece">Simuler la lecture</button><button class="bouton lien" id="annuler-piece">Annuler</button></div><p class="doux" style="margin-top:12px">Démonstration : aucune pièce n’est lue.</p></div>
 <div data-piece="ajoutee" hidden><p style="margin:12px 0 14px"><span class="badge achat">Pièce vérifiée</span></p><p class="doux" id="piece-date"></p></div>
 <details><summary>Où va ma pièce ?</summary><p class="doux">Nulle part. La photo, le nom, l’adresse et le numéro restent sur ton téléphone.<br>Nous gardons une seule chose : une empreinte, un code calculé à partir de la pièce.<br>Elle sert à refuser une deuxième inscription avec la même pièce.<br>Elle n’est pas rangée avec ton compte : nous ne savons pas qu’ils vont ensemble.</p></details></div>
-<div class="carte"><h2 style="font-size:1.35rem">Ce que LegitBy voit</h2><p class="doux" style="margin:8px 0 16px">Voici tout ce que le serveur garde avec ton compte.<br>Tes avis et l’état de ta pièce sont chiffrés par ta passkey : nous ne pouvons pas les lire.</p><dl class="recu" id="garde"></dl></div>
+<div class="carte"><h2 style="font-size:1.35rem">Ce que LegitBy voit</h2><p class="doux" style="margin:8px 0 16px">Voici tout ce que le serveur garde avec ton compte.<br>Tes avis, ton prénom et l’état de ta pièce sont chiffrés par ta passkey : nous ne pouvons pas les lire.</p><dl class="recu" id="garde"></dl></div>
 <div class="pile"><button class="bouton leger" id="sortir">Me déconnecter</button><button class="bouton lien" id="supprimer">Supprimer mon compte</button></div></div>
 </div></section>
 <p id="erreur-compte" role="alert"></p>
