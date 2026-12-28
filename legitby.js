@@ -202,11 +202,14 @@ const pages = {
   },
 
   compte() {
-    const appeler = location.hostname === 'localhost' ? async (nom, corps) => {
+    const serveur = 'serveur' in document.body.dataset;
+    const appeler = serveur ? async (nom, corps) => {
       const r = await fetch(`/api/compte/${nom}`, { method: 'POST', body: corps ? JSON.stringify(corps) : undefined });
-      const j = await r.json(); if (!r.ok) throw new Error(j.erreur); return j;
+      const j = await r.json(); if (!r.ok) throw Object.assign(new Error(j.erreur), { statut: r.status }); return j;
     } : sansServeur();
-    if (location.hostname !== 'localhost') $('#sans-serveur').hidden = false;
+    const essai = serveur && location.hostname === 'localhost';
+    if (essai) $('#sans-serveur').innerHTML = 'Version d’essai, sur cet ordinateur.<br>Elle a ses propres comptes : ceux de legitby.you ne s’ouvrent pas ici.';
+    if (!serveur || essai) $('#sans-serveur').hidden = false;
     const erreur = $('#erreur-compte'), boutons = [...document.querySelectorAll('#creer, #entrer, #sortir, #supprimer, #exemples, #simuler-piece')];
     const enB64 = (o) => btoa(Array.from(o, (x) => String.fromCharCode(x)).join('')).replaceAll('+', '-').replaceAll('/', '_').replaceAll('=', '');
     const deB64 = (s) => Uint8Array.from(atob(s.replaceAll('-', '+').replaceAll('_', '/')), (x) => x.charCodeAt(0));
@@ -215,14 +218,14 @@ const pages = {
     // La passkey fournit un secret que le serveur ne reçoit jamais. Il chiffre les avis, ici, dans le navigateur.
     const SEL = octets('legitby-avis-v1'), prf = { prf: { eval: { first: SEL } } };
     const PAGE = 8192; // Taille arrondie : le serveur ne peut pas compter les avis.
-    let compte = null, cle = null, avis = [], piece = null, demande = false; // piece : date de vérification, rien d'autre.
+    let compte = null, cle = null, contenu = {}, avis = [], piece = null, demande = false; // piece : date de vérification, rien d'autre.
 
     async function preparerCle(secret) {
       const base = await crypto.subtle.importKey('raw', secret, 'HKDF', false, ['deriveKey']);
       return crypto.subtle.deriveKey({ name: 'HKDF', hash: 'SHA-256', salt: new Uint8Array(), info: SEL }, base, { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']);
     }
-    async function chiffrer(contenu) {
-      const clair = octets(JSON.stringify(contenu)), page = new Uint8Array(Math.ceil((clair.length + 1) / PAGE) * PAGE).fill(32), iv = crypto.getRandomValues(new Uint8Array(12));
+    async function chiffrer(neuf) {
+      const clair = octets(JSON.stringify(neuf)), page = new Uint8Array(Math.ceil((clair.length + 1) / PAGE) * PAGE).fill(32), iv = crypto.getRandomValues(new Uint8Array(12));
       page.set(clair);
       const secret = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv, additionalData: octets(compte.passkey) }, cle, page));
       return enB64([...iv, ...secret]);
@@ -235,9 +238,15 @@ const pages = {
       return Array.isArray(lu) ? { avis: lu, piece: null } : lu; // Les premiers comptes ne contenaient que la liste d'avis.
     }
     async function garder(neuf) {
-      const contenu = { avis, piece, ...neuf };
-      compte = await appeler('avis', { avisChiffres: await chiffrer(contenu) }); ({ avis, piece } = contenu);
+      for (let essai = 0; ; essai++) {
+        const suite = { ...contenu, avis, piece, ...neuf }; // L'appli range d'autres choses dans ce bloc : on les garde.
+        try { compte = await appeler('avis', { avisChiffres: await chiffrer(suite), version: compte.version }); return lire(suite); } catch (x) {
+          if (x.statut !== 409 || essai > 2) throw x;
+          compte = await appeler('reprendre', { passkey: compte.passkey }); lire(await dechiffrer(compte.avisChiffres)); // Un autre appareil vient d'écrire.
+        }
+      }
     }
+    const lire = (c) => { contenu = c; ({ avis = [], piece = null } = c); };
     /** Retire le secret de chiffrement avant tout envoi au serveur. */
     const sansSecret = (reponse) => ({ ...reponse.toJSON(), clientExtensionResults: {} });
 
@@ -247,7 +256,7 @@ const pages = {
       const reponse = await navigator.credentials.get({ publicKey });
       const secret = reponse.getClientExtensionResults().prf?.results?.first;
       if (!secret) throw new Error('Cet appareil ne sait pas déchiffrer tes avis. Ouvre ton compte dans l’appli.');
-      compte = await appeler('entrer/fin', sansSecret(reponse)); cle = await preparerCle(secret); ({ avis, piece } = await dechiffrer(compte.avisChiffres)); await retenir();
+      compte = await appeler('entrer/fin', sansSecret(reponse)); cle = await preparerCle(secret); lire(await dechiffrer(compte.avisChiffres)); await retenir();
     }
     // On reste connecté jusqu'à « Me déconnecter ». La clé est gardée sous une forme que même cette page ne peut pas lire, seulement utiliser.
     const coffre = (mode, action) => new Promise((ok, non) => {
@@ -260,10 +269,10 @@ const pages = {
       const s = await coffre('readonly', (x) => x.get('ouverte')).catch(() => null); if (!s) return;
       try {
         const c = await appeler('reprendre', { passkey: s.passkey }); if (c?.passkey !== s.passkey) return await oublier();
-        compte = c; cle = s.cle; ({ avis, piece } = await dechiffrer(c.avisChiffres)); montrer();
-      } catch { compte = cle = piece = null; avis = []; }
+        compte = c; cle = s.cle; lire(await dechiffrer(c.avisChiffres)); montrer();
+      } catch { compte = cle = piece = null; avis = []; contenu = {}; }
     }
-    async function oublier() { await coffre('readwrite', (s) => s.delete('ouverte')).catch(() => {}); compte = cle = piece = null; avis = []; demande = false; }
+    async function oublier() { await coffre('readwrite', (s) => s.delete('ouverte')).catch(() => {}); compte = cle = piece = null; avis = []; contenu = {}; demande = false; }
     function montrerPiece() {
       const etat = piece ? 'ajoutee' : demande ? 'demande' : 'absente';
       for (const d of document.querySelectorAll('[data-piece]')) d.hidden = d.dataset.piece !== etat;
@@ -299,9 +308,10 @@ const pages = {
       }
       const cree = await appeler('creer/fin', sansSecret(reponse));
       if (!resultat.results?.first) return ouvrir(); // Certains appareils donnent le secret à la première ouverture seulement.
-      compte = cree; cle = await preparerCle(resultat.results.first); avis = []; piece = null; await retenir();
+      compte = cree; cle = await preparerCle(resultat.results.first); lire({}); await retenir();
     });
-    agir('#entrer', ouvrir);
+    // Le navigateur ne dit pas s'il n'y a aucune passkey ici ou si la personne a annulé : on couvre les deux cas.
+    agir('#entrer', () => ouvrir().catch((x) => { throw x.name === 'NotAllowedError' ? new Error('Aucun compte ouvert.\nUne passkey ne marche qu’à l’adresse où elle a été créée.\nPas encore de compte ici ? Choisis « Créer mon compte ».') : x; }));
     agir('#exemples', async () => {
       const liste = [['fournil', 5, 'Baguette encore tiède, service rapide.', '2026-12-25'], ['table', 4, 'Menu du midi copieux.', '2026-12-18'], ['librairie', 5, 'De bons conseils pour un cadeau.', '2026-11-30']]
         .map(([commerce, n, texte, vecu]) => ({ commerce, note: n, texte, vecu, sceau: enB64(crypto.getRandomValues(new Uint8Array(16))) }));

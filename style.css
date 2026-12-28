@@ -159,7 +159,7 @@ textarea { width: 100%; min-height: 96px; border: 1.5px solid var(--trait); bord
 .recu { font: 500 1.05rem/1.7 ui-monospace, Menlo, monospace; background: var(--nuit); color: #fff; border-radius: 18px; padding: 20px 22px; overflow-x: auto; margin: 0; }
 .recu mark { background: var(--fibre); color: var(--nuit); padding: 1px 6px; border-radius: 5px; }
 .recu dt { color: #f3cfd9; font-size: .85rem; } .recu dd { margin: 0 0 12px; overflow-wrap: anywhere; line-height: 1.45; } .recu dd:last-child { margin: 0; }
-.pile { display: grid; gap: 12px; } .bouton.lien { background: none; color: var(--bordeaux-vif); } #erreur-compte:not(:empty) { padding: 18px var(--bord); background: var(--fibre); color: var(--nuit); font-weight: 560; text-align: center; }
+.pile { display: grid; gap: 12px; } .bouton.lien { background: none; color: var(--bordeaux-vif); } #erreur-compte:not(:empty) { white-space: pre-line; padding: 18px var(--bord); background: var(--fibre); color: var(--nuit); font-weight: 560; text-align: center; }
 .dessins { list-style: none; margin: 36px auto; padding: 0; display: flex; flex-wrap: wrap; gap: 24px clamp(28px, 6vw, 80px); } .dessins li { display: grid; gap: 12px; justify-items: center; font-weight: 560; } .dessins .sceau { width: clamp(84px, 22vw, 150px); height: auto; }
 [hidden] { display: none !important; }
 
