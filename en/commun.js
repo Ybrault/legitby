@@ -19,7 +19,7 @@ export const api = (service, { anonyme = false } = {}) => async (nom, corps) => 
 const dessin = (html) => { const t = document.createElement('template'); t.innerHTML = html; return t.content.firstChild; };
 export const sceau = (id, vide) => dessin(`<svg class="sceau${vide ? ' vide' : ''}" viewBox="0 0 100 100" aria-hidden="true"><path d="${rosace(id, { points: 96 }).map((r) => `${[...r].map((v, i) => { const t = (2 * Math.PI * i) / r.length; return `${i ? 'L' : 'M'}${(50 + Math.cos(t) * v * 50).toFixed(1)} ${(50 + Math.sin(t) * v * 50).toFixed(1)}`; }).join('')}Z`).join('')}"/></svg>`);
 export const note = (n) => el('span', { class: 'note', role: 'img', 'aria-label': `${n} out of 5, ${mots[n - 1].toLowerCase()}` }, ...[1, 2, 3, 4, 5].map((i) => el('i', { class: i <= n ? 'on' : '' })));
-const preuves = { achat: 'Purchase confirmed by the shop', visite: 'Visit confirmed' };
+const preuves = { achat: 'Transaction confirmed by the shop', visite: 'Visit confirmed' };
 export const badge = (b) => el('span', { class: `badge ${preuves[b] ? b : 'aucune'}` }, preuves[b] ?? 'Purchase not proven');
 export const avisEl = (a, ...suite) => el('article', { class: 'avis' }, sceau(a.id, !preuves[a.badge]), el('div', {},
   el('div', { class: 'ligne', style: 'flex-wrap:wrap;gap:4px 14px' }, note(a.note), badge(a.badge)),

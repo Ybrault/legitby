@@ -22,7 +22,7 @@ export const SUJETS = {
   "reponse": [
    "You give each customer a code, with their receipt.",
    "They scan it later, if they feel like it.",
-   "Their review then says “Purchase confirmed by the shop”.",
+   "Their review then says “Transaction confirmed by the shop”.",
    "Setting up takes 6 steps.",
    "Shall I show you?"
   ],

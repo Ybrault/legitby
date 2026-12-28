@@ -4,7 +4,7 @@
 /** Une réponse par sujet. `fort` et `mots` : débuts de mots, sans accent, qui mènent au sujet. */
 export const SUJETS = {
   demarrer: { question: 'Comment ça marche ?', fort: ['comment (ca|cela) (marche|fonctionne)', 'mode d.?emploi', 'commence', 'demarr', 'parametr', 'configur', 'mettre en place'], mots: ['etape', 'fonctionn', 'explique', 'aide'],
-    reponse: ['Vous remettez un code à chaque client, avec son ticket.', 'Il le scanne plus tard, s’il en a envie.', 'Son avis porte alors la mention « Achat confirmé par le commerce ».', 'La mise en place se fait en 6 étapes.', 'Je vous les montre ?'], suite: ['client', 'tarifs'] },
+    reponse: ['Vous remettez un code à chaque client, avec son ticket.', 'Il le scanne plus tard, s’il en a envie.', 'Son avis porte alors la mention « Transaction confirmée par le commerce ».', 'La mise en place se fait en 6 étapes.', 'Je vous les montre ?'], suite: ['client', 'tarifs'] },
   compte: { question: 'Créer mon compte', fort: ['passkey', 'mot de passe', '(creer|ouvrir|supprimer|fermer).{0,12}compte', 'connect', 'identifiant'], mots: ['compte', 'inscri', 'email', 'e-mail'],
     reponse: ['Ouvrez « Mon compte », puis « Créer mon compte ».', 'Pas d’e-mail ni de mot de passe : votre appareil crée une passkey.', 'Une passkey est une clé gardée par votre appareil. Votre visage, votre empreinte ou votre code l’ouvre.', 'Créez un compte réservé à votre commerce, séparé de votre compte personnel.'], suite: ['siret'], lien: ['compte.html', 'Ouvrir « Mon compte »'] },
   siret: { question: 'Ajouter mon commerce', fort: ['siret', '(ajouter|inscrire|enregistrer).{0,8}(commerce|magasin|boutique|restaurant)'], mots: ['siren', 'adresse'],

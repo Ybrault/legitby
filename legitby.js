@@ -24,7 +24,7 @@ const e = (s) => String(s).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 const date = (iso) => iso.split('-').reverse().join(' ');
 const fr = (n) => n.toLocaleString('fr-FR', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
 const mots = ['Décevant', 'Moyen', 'Correct', 'Bien', 'Excellent'];
-const preuves = { achat: 'Achat confirmé par le commerce', visite: 'Visite confirmée', aucune: 'Achat non prouvé' };
+const preuves = { achat: 'Transaction confirmée par le commerce', visite: 'Visite confirmée', aucune: 'Achat non prouvé' };
 const SEUIL = 5;
 const total = (c) => c.repartition.reduce((a, b) => a + b, 0);
 const moyenne = (c) => (total(c) < SEUIL ? null : c.repartition.reduce((s, n, i) => s + n * (i + 1), 0) / total(c));

@@ -11,17 +11,17 @@
 <link rel="preload" href="polices/mona-sans.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="alternate" hreflang="fr" href="https://legitby.you/developpeurs.html">
 <link rel="alternate" hreflang="en" href="https://legitby.you/en/developpeurs.html">
-<link rel="stylesheet" href="style.css?v=f9758d472c">
-<script src="theme.js?v=f9758d472c"></script>
-<script type="module" src="legitby.js?v=f9758d472c"></script>
-<script type="module" src="assistant.js?v=f9758d472c"></script>
+<link rel="stylesheet" href="style.css?v=d0368244c3">
+<script src="theme.js?v=d0368244c3"></script>
+<script type="module" src="legitby.js?v=d0368244c3"></script>
+<script type="module" src="assistant.js?v=d0368244c3"></script>
 </head>
 <body data-page="developpeurs">
 <a class="saut" href="#contenu">Aller au contenu</a>
 <nav class="nav sur sombre" aria-label="Principale"><a class="marque" href="index.html" translate="no">LegitBy</a><div class="pages"><a href="index.html#explorer">Explorer</a><a href="promesse.html"><span class="large">La promesse</span><span class="court">Promesse</span></a><a href="fuites.html">Fuites<span class="large"> de données</span></a><a href="commercants.html">Commerçants</a><a href="entreprises.html">Entreprises</a><a href="age.html"><span class="large">Preuve d’âge</span><span class="court">Âge</span></a></div><button class="burger" type="button" aria-expanded="false" aria-controls="volet" aria-label="Menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button><div class="volet" id="volet"><a class="compte" href="compte.html">Mon compte</a><a class="compte" href="carnet.html">Mon carnet</a><div class="reglages"><p>Langue</p><span class="langues"><span aria-current="true" lang="fr">Français</span><a class="langue" href="en/developpeurs.html" hreflang="en" lang="en">English</a></span><p>Affichage</p></div></div></nav>
 <main id="contenu">
 
-<section class="bande sombre"><div class="titre"><h1>LegitBy sur votre site</h1><p class="intro">Affichez vos avis confirmés.<br>Donnez un code à chaque commande.<br><a href="#ticket">Posez le ticket de votre site officiel.</a></p></div></section>
+<section class="bande sombre"><div class="titre"><h1>LegitBy sur votre site</h1><p class="intro">Affichez vos avis confirmés.<br>Donnez un code à chaque commande.<br><a href="#messages">Envoyez des messages signés.</a><br><a href="#ticket">Posez le ticket de votre site officiel.</a></p></div></section>
 <section class="bande"><div class="titre"><h2>Afficher vos avis</h2><p class="intro">Copiez ces lignes là où vous voulez les voir.<br>Votre identifiant est dans « Vos codes de ticket ».</p></div>
 <pre tabindex="0"><code>&lt;iframe src="https://legitby.you/encart.html?id=VOTRE_IDENTIFIANT"
   title="Avis LegitBy" loading="lazy"
@@ -60,7 +60,34 @@
   -d '{"nombre":1}'</code></pre>
 <pre tabindex="0"><code>{ "fin": "2027-01-27", "codes": ["https://legitby.you/ticket.html#…"] }</code></pre>
 <ul class="liste"><li>La clé se crée dans « Vos codes de ticket ». Elle reste sur votre serveur, jamais dans une page.</li><li>Donnez un code à tous vos clients, pas seulement aux clients contents.</li><li>Un code sert une fois, pendant 30 jours. Nous ne vous disons pas s’il a servi.</li><li>N’enregistrez pas quel client a reçu quel code : ce serait le suivre.</li></ul></section>
-<section class="bande" id="age"><div class="titre"><h2>Demander l’âge</h2><p class="intro">Votre site demande « plus de 18 ans ? »<br>Le téléphone du visiteur répond à votre serveur, sans passer par nous.</p></div>
+<section class="bande" id="messages"><div class="titre"><h2>Envoyer un message signé</h2><p class="intro">Votre logiciel envoie déjà des SMS ou des e-mails ?<br>Une seule demande suffit pour y ajouter la preuve.<br>L’API tourne chez vous : nous ne voyons ni vos clients, ni vos messages.</p></div>
+<pre tabindex="0"><code>curl http://127.0.0.1:8788/v1/messages \
+  -H "Authorization: Bearer $LEGITBY_CLE_API" \
+  -d '{"client":"48213", "canal":"sms", "a":"+33639980012",
+       "message":"Bonjour Camille, votre colis arrive.",
+       "essentiel":"Commande 48213, livraison demain"}'</code></pre>
+<pre tabindex="0"><code>{ "relie": true, "envoye": true,
+  "texte": "Bonjour Camille, votre colis arrive.\n\nPreuve LegitBy : Commande 48213, livraison demain [7K2P-M4XD]" }</code></pre>
+<ul class="liste"><li><code>essentiel</code> est la partie prouvée, en 200 caractères au plus. Mettez-y ce qu’un escroc voudrait changer.</li><li>Sans <code>a</code>, rien ne part : l’API vous rend le texte signé, et vous l’envoyez.</li><li>Un client sans téléphone relié reçoit votre message habituel, sans preuve. <code>relie</code> vaut alors <code>false</code>.</li></ul>
+<h3 style="margin-top:44px">L’installer</h3>
+<p class="doux" style="margin-top:8px">Il faut Node 24, et une <a href="acces.html">entreprise acceptée par LegitBy</a>.<br>Posez les deux fichiers dans le même dossier de votre serveur.</p>
+<p style="margin:20px 0 10px;display:flex;flex-wrap:wrap;gap:10px"><a class="bouton leger" href="outil/legitby.mjs" download>Télécharger legitby.mjs</a><a class="bouton leger" href="outil/legitby-api.mjs" download>Télécharger legitby-api.mjs</a></p><details style="margin-bottom:20px"><summary>Contrôler le fichier de l’API</summary><p class="doux" style="margin-top:8px">Son empreinte SHA-256 :<br><code data-empreinte="legitby-api.mjs">838fd552ef3ef233eaac85287e5f975ecde3e0310944b0a5f3fd1289ecbd3ba9</code></p></details>
+<p class="doux">À côté, créez <code>legitby-reglages.mjs</code> :</p>
+<pre tabindex="0"><code>export const domaine = 'boutique.fr';
+
+// Votre service de SMS ou d’e-mails. Une erreur ici : l’API répond 502.
+export async function envoyer({ canal, a, texte }) { /* … */ }
+
+// Un téléphone est relié ou remplacé : écrivez au client.
+export async function prevenir(client, quoi) { /* … */ }</code></pre>
+<p class="doux">Créez vos clés une seule fois, puis démarrez :</p>
+<pre tabindex="0"><code>node legitby.mjs cles
+node legitby-api.mjs cle
+node --env-file=legitby-secret.env --env-file=legitby-api.env legitby-api.mjs</code></pre>
+<ul class="liste"><li>Vous avez déjà lancé <code>node legitby.mjs cles</code> pour votre demande d’accès ? Gardez ces clés, ne les refaites pas.</li><li>Qui a la clé de l’API peut signer en votre nom. Elle reste sur vos serveurs, jamais dans une page ni dans une appli.</li><li>Le port 8788 est l’API : elle ne répond qu’à votre propre serveur. Ne l’ouvrez pas sur Internet.</li><li>Le port 8787 est pour les téléphones de vos clients. Publiez-le sur votre site, sous <code>/.well-known/legitby/</code>, sans redirection.</li></ul>
+<h3 style="margin-top:44px">Les autres demandes</h3>
+<ul class="liste" style="margin-top:14px"><li><code>/v1/liens</code> avec <code>client</code> et <code>pour</code>, le nom à afficher : le QR code à montrer dans l’espace client, une fois la personne connectée. Jamais par SMS ni par e-mail.</li><li><code>/v1/appels</code> avec <code>client</code>, <code>nom</code> et <code>a</code> : le code à envoyer pendant un appel.</li><li><code>/v1/livraisons</code> avec <code>client</code> et <code>lu</code>, ce que le livreur a scanné. Elle rend <code>bon</code>, <code>faux</code>, <code>bloque</code> ou <code>non_relie</code>.</li></ul></section>
+<section class="bande rosee" id="age"><div class="titre"><h2>Demander l’âge</h2><p class="intro">Votre site demande « plus de 18 ans ? »<br>Le téléphone du visiteur répond à votre serveur, sans passer par nous.</p></div>
 <pre tabindex="0"><code>import { creerAge, rangementSQLite } from './legitby-age.mjs';
 
 const age = creerAge({
@@ -78,11 +105,11 @@ const { lien, suivi } = await age.demander();
 await age.etat(suivi); // 'attente', 'oui' ou 'expire'</code></pre>
 <p style="margin:24px 0 10px"><a class="bouton leger" href="outil/legitby-age.mjs" download>Télécharger l’outil</a></p><details style="margin-bottom:20px"><summary>Contrôler le fichier reçu</summary><p class="doux" style="margin-top:8px">Son empreinte SHA-256 :<br><code data-empreinte="legitby-age.mjs">b19bd1cfdb4249a1990fb4b917cdcdfb57bb3dfe9c9820fe9904ac2a4cd06053</code></p></details>
 <ul class="liste"><li>L’outil est un seul fichier, <code>legitby-age.mjs</code>, sans rien d’autre à installer. Il faut Node 24.</li><li>Montrez <code>lien</code> en QR code sur ordinateur, en bouton sur téléphone. Dessinez le QR code vous-même, pas avec un service en ligne.</li><li>Gardez <code>suivi</code> dans la session du visiteur, jamais dans la page. Lui seul doit entrer.</li><li>L’appli appelle <code>https://boutique.fr/.well-known/legitby/age</code>. Le domaine est celui de la page, en https, sans port. Une redirection n’est pas suivie.</li><li>Une demande dure 10 minutes et sert une fois.</li></ul></section>
-<section class="bande rosee"><div class="titre"><h2>Ce que vaut une réponse</h2><p class="intro">« Oui » veut dire : une vraie pièce, encore valable, d’une personne de 18 ans ou plus, a été lue avec ce téléphone.</p></div>
+<section class="bande"><div class="titre"><h2>Ce que vaut une réponse</h2><p class="intro">« Oui » veut dire : une vraie pièce, encore valable, d’une personne de 18 ans ou plus, a été lue avec ce téléphone.</p></div>
 <ul class="liste"><li>Votre serveur vérifie seul, avec notre clé publique : <code>GET https://legitby.you/v1/age/18</code>. L’outil la relit une fois par jour.</li><li>Un refus, ou un visiteur trop jeune, ne vous envoie rien. La demande expire.</li><li>Deux réponses de la même personne ne se ressemblent pas. N’essayez pas de les relier.</li><li>Le visage n’est pas comparé : une pièce prêtée passe. Un adulte peut aussi répondre à la place d’un mineur.</li><li>Ce service n’est pas certifié, et nous n’affirmons pas qu’il suit le référentiel de l’Arcom. Si la loi vous impose un contrôle, vérifiez d’abord qu’il suffit.</li></ul></section>
-<section class="bande"><div class="titre"><h2>Limites et erreurs</h2></div><ul class="liste"><li>120 demandes par minute.</li><li>200 codes par demande, 2 000 par jour.</li><li><code>401</code> : clé absente ou annulée.</li><li><code>404</code> : commerce inconnu.</li><li><code>429</code> : trop de demandes, réessayez plus tard.</li><li>Chaque erreur contient une phrase dans <code>erreur</code>.</li></ul>
+<section class="bande rosee"><div class="titre"><h2>Limites et erreurs</h2><p class="intro">Pour les adresses de legitby.you.</p></div><ul class="liste"><li>120 demandes par minute.</li><li>200 codes par demande, 2 000 par jour.</li><li><code>401</code> : clé absente ou annulée.</li><li><code>404</code> : commerce inconnu.</li><li><code>429</code> : trop de demandes, réessayez plus tard.</li><li>Chaque erreur contient une phrase dans <code>erreur</code>.</li></ul>
 <p class="fictif">Service en préparation. Ces adresses ne répondent pas encore.</p></section>
-<section class="bande rosee" id="ticket"><div class="titre"><h2>Poser le ticket du site officiel</h2><p class="intro">Remplacez <code>exemple.fr</code> par votre adresse.<br>Le nom ouvre la page de contrôle.<br>Le talon agrandit la fleur, sans script.</p></div>
+<section class="bande" id="ticket"><div class="titre"><h2>Poser le ticket du site officiel</h2><p class="intro">Remplacez <code>exemple.fr</code> par votre adresse.<br>Le nom ouvre la page de contrôle.<br>Le talon agrandit la fleur, sans script.</p></div>
 <pre tabindex="0"><code>&lt;div class="logo-legitby"&gt;
   &lt;a href="https://legitby.you/officiel.html#exemple.fr" target="_blank" rel="noopener" referrerpolicy="origin"&gt;
     &lt;img src="/legitby-clair.svg" height="56" alt="exemple.fr, site officiel vérifié par LegitBy"&gt;

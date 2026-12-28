@@ -11,17 +11,17 @@
 <link rel="preload" href="../polices/mona-sans.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="alternate" hreflang="fr" href="https://legitby.you/developpeurs.html">
 <link rel="alternate" hreflang="en" href="https://legitby.you/en/developpeurs.html">
-<link rel="stylesheet" href="../style.css?v=f9758d472c">
-<script src="theme.js?v=f9758d472c"></script>
-<script type="module" src="legitby.js?v=f9758d472c"></script>
-<script type="module" src="assistant.js?v=f9758d472c"></script>
+<link rel="stylesheet" href="../style.css?v=d0368244c3">
+<script src="theme.js?v=d0368244c3"></script>
+<script type="module" src="legitby.js?v=d0368244c3"></script>
+<script type="module" src="assistant.js?v=d0368244c3"></script>
 </head>
 <body data-page="developpeurs">
 <a class="saut" href="#contenu">Skip to content</a>
 <nav class="nav sur sombre" aria-label="Main"><a class="marque" href="index.html" translate="no">LegitBy</a><div class="pages"><a href="index.html#explorer">Explore</a><a href="promesse.html"><span class="large">Our promise</span><span class="court">Promise</span></a><a href="fuites.html"><span class="large">Data leaks</span><span class="court">Leaks</span></a><a href="commercants.html">Shops</a><a href="entreprises.html">Business</a><a href="age.html"><span class="large">Age check</span><span class="court">Age</span></a></div><button class="burger" type="button" aria-expanded="false" aria-controls="volet" aria-label="Menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button><div class="volet" id="volet"><a class="compte" href="compte.html">My account</a><a class="compte" href="carnet.html">My notebook</a><div class="reglages"><p>Language</p><span class="langues"><a class="langue" href="../developpeurs.html" hreflang="fr" lang="fr">Français</a><span aria-current="true" lang="en">English</span></span><p>Appearance</p></div></div></nav>
 <main id="contenu">
 
-<section class="bande sombre"><div class="titre"><h1>LegitBy on your site</h1><p class="intro">Show your confirmed reviews.<br>Give a code with every order.<br><a href="#ticket">Add the ticket for your official site.</a></p></div></section>
+<section class="bande sombre"><div class="titre"><h1>LegitBy on your site</h1><p class="intro">Show your confirmed reviews.<br>Give a code with every order.<br><a href="#messages">Send signed messages.</a><br><a href="#ticket">Add the ticket for your official site.</a></p></div></section>
 <section class="bande"><div class="titre"><h2>Show your reviews</h2><p class="intro">Copy these lines where you want them to appear.<br>Your identifier is in “Your receipt codes”.</p></div>
 <pre tabindex="0"><code>&lt;iframe src="https://legitby.you/en/encart.html?id=YOUR_ID"
   title="LegitBy reviews" loading="lazy"
@@ -60,7 +60,34 @@
   -d '{"nombre":1}'</code></pre>
 <pre tabindex="0"><code>{ "fin": "2027-01-27", "codes": ["https://legitby.you/ticket.html#…"] }</code></pre>
 <ul class="liste"><li>The key is created in “Your receipt codes”. It stays on your server, never in a page.</li><li>Give a code to all your customers, not only the happy ones.</li><li>A code works once, for 30 days. We don’t tell you whether it was used.</li><li>Don’t record which customer got which code: that would be tracking them.</li></ul></section>
-<section class="bande" id="age"><div class="titre"><h2>Ask for age</h2><p class="intro">Your site asks “over 18?”<br>The visitor’s phone answers your server, without going through us.</p></div>
+<section class="bande" id="messages"><div class="titre"><h2>Send a signed message</h2><p class="intro">Does your software already send texts or emails?<br>One request is enough to add the proof.<br>The API runs on your side: we see neither your customers nor your messages.</p></div>
+<pre tabindex="0"><code>curl http://127.0.0.1:8788/v1/messages \
+  -H "Authorization: Bearer $LEGITBY_CLE_API" \
+  -d '{"client":"48213", "canal":"sms", "a":"+33639980012",
+       "message":"Hello Camille, your parcel is on its way.",
+       "essentiel":"Order 48213, delivery tomorrow"}'</code></pre>
+<pre tabindex="0"><code>{ "relie": true, "envoye": true,
+  "texte": "Hello Camille, your parcel is on its way.\n\nPreuve LegitBy : Order 48213, delivery tomorrow [7K2P-M4XD]" }</code></pre>
+<ul class="liste"><li><code>essentiel</code> is the part that is proven, up to 200 characters. Put in it what a scammer would want to change.</li><li>Without <code>a</code>, nothing is sent: the API returns the signed text, and you send it.</li><li>A customer with no linked phone gets your usual message, without proof. <code>relie</code> is then <code>false</code>.</li></ul>
+<h3 style="margin-top:44px">Installing it</h3>
+<p class="doux" style="margin-top:8px">You need Node 24, and a <a href="acces.html">company accepted by LegitBy</a>.<br>Put both files in the same folder on your server.</p>
+<p style="margin:20px 0 10px;display:flex;flex-wrap:wrap;gap:10px"><a class="bouton leger" href="../outil/legitby.mjs" download>Download legitby.mjs</a><a class="bouton leger" href="../outil/legitby-api.mjs" download>Download legitby-api.mjs</a></p><details style="margin-bottom:20px"><summary>Check the API file</summary><p class="doux" style="margin-top:8px">Its SHA-256 fingerprint:<br><code data-empreinte="legitby-api.mjs">838fd552ef3ef233eaac85287e5f975ecde3e0310944b0a5f3fd1289ecbd3ba9</code></p></details>
+<p class="doux">Next to them, create <code>legitby-reglages.mjs</code>:</p>
+<pre tabindex="0"><code>export const domaine = 'boutique.fr';
+
+// Your text or email service. An error here: the API answers 502.
+export async function envoyer({ canal, a, texte }) { /* … */ }
+
+// A phone was linked or replaced: write to the customer.
+export async function prevenir(client, quoi) { /* … */ }</code></pre>
+<p class="doux">Create your keys once only, then start:</p>
+<pre tabindex="0"><code>node legitby.mjs cles
+node legitby-api.mjs cle
+node --env-file=legitby-secret.env --env-file=legitby-api.env legitby-api.mjs</code></pre>
+<ul class="liste"><li>Already ran <code>node legitby.mjs cles</code> for your access request? Keep those keys, do not create new ones.</li><li>Anyone with the API key can sign in your name. It stays on your servers, never in a page or an app.</li><li>Port 8788 is the API: it only answers your own server. Do not open it to the Internet.</li><li>Port 8787 is for your customers’ phones. Publish it on your site, under <code>/.well-known/legitby/</code>, without redirection.</li></ul>
+<h3 style="margin-top:44px">The other requests</h3>
+<ul class="liste" style="margin-top:14px"><li><code>/v1/liens</code> with <code>client</code> and <code lang="fr">pour</code>, the name to show: the QR code to display in the customer area, once the person is signed in. Never by text or email.</li><li><code>/v1/appels</code> with <code>client</code>, <code>nom</code> and <code>a</code>: the code to send during a call.</li><li><code>/v1/livraisons</code> with <code>client</code> and <code>lu</code>, what the courier scanned. It returns <code>bon</code> (right), <code>faux</code> (wrong), <code>bloque</code> (blocked) or <code>non_relie</code> (not linked).</li></ul></section>
+<section class="bande rosee" id="age"><div class="titre"><h2>Ask for age</h2><p class="intro">Your site asks “over 18?”<br>The visitor’s phone answers your server, without going through us.</p></div>
 <pre tabindex="0"><code>import { creerAge, rangementSQLite } from './legitby-age.mjs';
 
 const age = creerAge({
@@ -78,11 +105,11 @@ const { lien, suivi } = await age.demander();
 await age.etat(suivi); // 'attente' (waiting), 'oui' (yes) or 'expire' (expired)</code></pre>
 <p style="margin:24px 0 10px"><a class="bouton leger" href="../outil/legitby-age.mjs" download>Download the tool</a></p><details style="margin-bottom:20px"><summary>Check the file you received</summary><p class="doux" style="margin-top:8px">Its SHA-256 fingerprint:<br><code data-empreinte="legitby-age.mjs">b19bd1cfdb4249a1990fb4b917cdcdfb57bb3dfe9c9820fe9904ac2a4cd06053</code></p></details>
 <ul class="liste"><li>The tool is a single file, <code>legitby-age.mjs</code>, with nothing else to install. It needs Node 24.</li><li>Show <code>lien</code> as a QR code on a computer, as a button on a phone. Draw the QR code yourself, not with an online service.</li><li>Keep <code>suivi</code> in the visitor’s session, never in the page. Only that visitor must get in.</li><li>The app calls <code>https://boutique.fr/.well-known/legitby/age</code>. The domain is that of the page, over https, without a port. Redirects are not followed.</li><li>A request lasts 10 minutes and works once.</li></ul></section>
-<section class="bande rosee"><div class="titre"><h2>What an answer is worth</h2><p class="intro">“Yes” means: a real ID, still valid, of a person aged 18 or over, was read with this phone.</p></div>
+<section class="bande"><div class="titre"><h2>What an answer is worth</h2><p class="intro">“Yes” means: a real ID, still valid, of a person aged 18 or over, was read with this phone.</p></div>
 <ul class="liste"><li>Your server checks on its own, with our public key: <code>GET https://legitby.you/v1/age/18</code>. The tool reads it again once a day.</li><li>A refusal, or a visitor who is too young, sends you nothing. The request expires.</li><li>Two answers from the same person do not look alike. Don’t try to link them.</li><li>The face is not compared: a borrowed ID gets through. An adult can also answer in place of a minor.</li><li>This service is not certified, and we do not claim that it follows the standard set by Arcom, the French regulator. If the law requires you to check age, first make sure that this is enough.</li></ul></section>
-<section class="bande"><div class="titre"><h2>Limits and errors</h2></div><ul class="liste"><li>120 requests per minute.</li><li>200 codes per request, 2,000 per day.</li><li><code>401</code>: key missing or cancelled.</li><li><code>404</code>: unknown shop.</li><li><code>429</code>: too many requests, try again later.</li><li>Each error contains a sentence, in French, in <code>erreur</code>.</li></ul>
+<section class="bande rosee"><div class="titre"><h2>Limits and errors</h2><p class="intro">For the legitby.you addresses.</p></div><ul class="liste"><li>120 requests per minute.</li><li>200 codes per request, 2,000 per day.</li><li><code>401</code>: key missing or cancelled.</li><li><code>404</code>: unknown shop.</li><li><code>429</code>: too many requests, try again later.</li><li>Each error contains a sentence, in French, in <code>erreur</code>.</li></ul>
 <p class="fictif">Service in preparation. These addresses do not respond yet.</p></section>
-<section class="bande rosee" id="ticket"><div class="titre"><h2>Add the official site ticket</h2><p class="intro">Replace <code>exemple.fr</code> with your address.<br>The name opens the check page.<br>The stub enlarges the flower, with no script.</p></div>
+<section class="bande" id="ticket"><div class="titre"><h2>Add the official site ticket</h2><p class="intro">Replace <code>exemple.fr</code> with your address.<br>The name opens the check page.<br>The stub enlarges the flower, with no script.</p></div>
 <pre tabindex="0"><code>&lt;div class="logo-legitby"&gt;
   &lt;a href="https://legitby.you/en/officiel.html#exemple.fr" target="_blank" rel="noopener" referrerpolicy="origin"&gt;
     &lt;img src="/legitby-clair.svg" height="56" alt="exemple.fr, official site checked by LegitBy"&gt;
