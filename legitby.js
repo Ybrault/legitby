@@ -1,4 +1,7 @@
-// LegitBy, site de démonstration. Aucun suivi, aucun appel vers l'extérieur.
+// LegitBy, site de démonstration. Un seul appel vers l'extérieur : le comptage des visites (compteur.js).
+
+import { compter } from './compteur.js';
+compter();
 
 /* ---------- Le sceau : une rosace tirée d'un pseudonyme ---------- */
 function graine(texte) {
